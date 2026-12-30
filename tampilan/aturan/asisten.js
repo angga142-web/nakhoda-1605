@@ -6,7 +6,7 @@ import * as G from "./permainan.js";
 const LANGKA = 0.25;
 const TERJAUH = 45;
 const hariPerjalanan = (g, ke) => G.lama(g, ke) + 1;
-const ongkos = (g, ke) => hariPerjalanan(g, ke) * (G.upahHarian(g) + g.kru * G.HARGA_BEKAL);
+const ongkos = (g, ke) => hariPerjalanan(g, ke) * (G.ongkosHarian(g) + g.kru * G.HARGA_BEKAL);
 function taksirJual(g, b, ton, ke) {
   const c = g.catatan[ke], x = G.perkiraanJual(g, b, ton, ke);
   if (!c || x === null) return 0;
@@ -75,7 +75,7 @@ function saranRute(g, ke) {
     const untung = isi.reduce((a2, b2) => a2 + taksirJual(g, b2, g.palka[b2].ton, p), 0) - modal - ongkos(g, p) + upahKontrak;
     return { p, untung, perHari: untung / hariPerjalanan(g, p), kontrak: upahKontrak };
   };
-  const gaji = G.hariGajian(g) <= G.lama(g, ke) && G.perkiraanGaji(g) > g.uang ? ` Gajian ${G.rp(G.perkiraanGaji(g))} perak jatuh di jalan, kas kita kurang.` : "", x = hitung(ke), dalam = (p) => `dalam ${G.lama(g, p)} hari`;
+  const gaji = G.hariGajian(g) <= G.lama(g, ke) && G.perkiraanTagihan(g) > g.uang ? ` Upah dan perawatan ${G.rp(G.perkiraanTagihan(g))} perak jatuh di jalan, kas kita kurang.` : "", x = hitung(ke), dalam = (p) => `dalam ${G.lama(g, p)} hari`;
   if (isi.length || x.kontrak) {
     const lain = PELABUHAN.filter((p) => p !== g.di && p !== ke && !G.tutup(g, p) && G.lama(g, p) <= TERJAUH).map(hitung).sort((a2, b2) => b2.perHari - a2.perHari)[0];
     if (lain && lain.untung > 0 && lain.perHari > x.perHari + Math.abs(x.perHari) * 0.25) return { teks: `Lebih bagus ke ${lain.p}.`, alasan: `Di sana kira-kira untung ${G.rp(lain.untung)} perak ${dalam(lain.p)}. Ke ${ke} ${x.untung < 0 ? "rugi" : "untung"} ${G.rp(Math.abs(x.untung))} ${dalam(ke)}.${gaji}`, nada: "biasa", aksi: { jenis: "tujuan", ke: lain.p } };
@@ -86,7 +86,7 @@ function saranRute(g, ke) {
   return { teks: `Belum ada dagangan yang untung ke ${ke}.`, alasan: b ? `Lebih bagus bawa ${b.barang} ke ${b.ke}, kira-kira ${G.rp(b.untung)} perak ${dalam(b.ke)}.` : "Palka kita kosong. Coba cari kontrak di syahbandar.", nada: "waspada", aksi: b ? { jenis: "beli", barang: b.barang, ton: b.ton, ke: b.ke } : { jenis: "tab", tab: "kontrak" } };
 }
 function saatKejadian(g) {
-  const s = g.soal, v = g.laut, boleh = (id) => s.pilihan.some((p) => p.id === id && !p.mati), sehari = G.upahHarian(g) + g.kru * G.HARGA_BEKAL;
+  const s = g.soal, v = g.laut, boleh = (id) => s.pilihan.some((p) => p.id === id && !p.mati), sehari = G.ongkosHarian(g) + g.kru * G.HARGA_BEKAL;
   const pilih = (id, teks, alasan, nada = "biasa") => [{ teks, alasan, nada, aksi: { jenis: "soal", id } }];
   const laju = 147 * G.laju(g), cukup = G.hariBekal(g) - v.sisa / Math.max(40, laju * 0.6);
   switch (s.jenis) {

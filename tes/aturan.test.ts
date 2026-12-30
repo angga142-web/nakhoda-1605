@@ -113,10 +113,10 @@ test("simpanan versi 2 mendapat Palembang dan Aceh, lalu bisa berlayar ke sana",
   g.saingan.forEach((s: { di: string; dari: string }) => { s.di = s.dari = "Gresik"; });
   const b = G.naikkanVersi(g)!; assert.ok(b.catatan.Aceh && b.catatan.Palembang); G.beliBekal(b, 200); assert.ok(G.berangkat(b, "Palembang").ok); b.laut!.rencana = []; for (let i = 0; i < 40 && b.laut; i++) G.hariLaut(b); assert.equal(b.di, "Palembang"); assert.ok(G.sikap(b, "aceh") === 0);
 });
-test("upah dibayar sekali tiap tanggal 1, dan selama sebulan kas tidak tersentuh", () => {
+test("upah dan perawatan kapal dibayar sekali tiap tanggal 1, dan selama sebulan kas tidak tersentuh", () => {
   const g = G.permainanBaru(4, "Gresik"), hari = G.hariGajian(g), kira = G.perkiraanGaji(g), kas = g.uang; assert.ok(hari > 1 && kira > 0);
   G.tungguDiPelabuhan(g, hari - 1); assert.equal(g.uang, kas); assert.ok(Math.abs(g.gaji - kira) < 1e-6);
-  G.tungguDiPelabuhan(g, 1); assert.ok(Math.abs(kas - kira - g.uang) < 1e-6); assert.ok(g.berita.some((t) => t.startsWith("Gajian kru"))); assert.ok(g.gaji > 0 && g.gaji < kira);
+  G.tungguDiPelabuhan(g, 1); assert.ok(Math.abs(kas - kira - G.rawatBulanan(g) - g.uang) < 1e-6); assert.ok(G.rawatBulanan(g, "ghurab") > G.rawatBulanan(g, "padewakang")); assert.ok(g.berita.some((t) => t.startsWith("Gajian kru"))); assert.ok(g.gaji > 0 && g.gaji < kira);
 });
 test("neraca cocok: jumlah semua pos sama dengan perubahan kas, barang, utang, dan upah", () => {
   for (let s = 1; s <= 10; s++) {

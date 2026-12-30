@@ -49,7 +49,7 @@ export interface Permainan {
   hitung: { pelayaran: number; laba: number; ancaman: number; menang: number; kontrak: number; banda: number; selundup: number; voc: number };
   /** upah yang sudah jadi hak kru tapi belum dibayar, lunas tiap tanggal 1 */ gaji: number; buku: Buku[]; capai: Record<string, number | null>; kota: Pelabuhan[]; rekor: Rekor;
 }
-export type Pos = "jual" | "modal" | "kontrak" | "rampasan" | "hadiah" | "upah" | "bekal" | "rawat" | "kru" | "gudang" | "tebusan" | "hilang" | "bunga" | "lain" | "kapal";
+export type Pos = "jual" | "modal" | "kontrak" | "rampasan" | "hadiah" | "upah" | "perawatan" | "bekal" | "rawat" | "kru" | "gudang" | "tebusan" | "hilang" | "bunga" | "lain" | "kapal";
 export interface Buku { bulan: number; pos: Partial<Record<Pos, number>> }
 export interface Rekor { jual: { n: number; teks: string; hari: number } | null; bulan: { n: number; bulan: number } | null; kaya: { n: number; hari: number } }
 export interface Jawab { ok: boolean; pesan: string }
@@ -61,9 +61,9 @@ export const rp = (x: number) => Math.round(x).toLocaleString("id-ID");
 /** Sejarah 1605-1669 dipadatkan: tiap angka adalah satu tahun permainan. */
 export type LamaMain = "pendek" | "sedang" | "panjang" | "bebas";
 export const LAMA: Record<Exclude<LamaMain, "bebas">, { nama: string; ket: string; tahun: number[]; kaya: number; khusus: number; /** ton rempah gelap untuk nilai jalan penuh, naik lebih cepat dari lamanya karena kapal makin besar */ selundup: number }> = {
-  pendek:  { nama: "Pendek",  ket: "Sekitar 80 pelayaran, 4 babak sejarah", tahun: [1605, 1619, 1621, 1668], kaya: 55000, khusus: 1, selundup: 160 },
-  sedang:  { nama: "Sedang",  ket: "Sekitar 140 pelayaran, 8 babak", tahun: [1605, 1607, 1615, 1619, 1621, 1640, 1655, 1668], kaya: 125000, khusus: 2, selundup: 400 },
-  panjang: { nama: "Panjang", ket: "Sekitar 300 pelayaran, 16 babak", tahun: [1605, 1606, 1607, 1610, 1615, 1616, 1619, 1620, 1621, 1622, 1630, 1640, 1654, 1655, 1660, 1668], kaya: 300000, khusus: 4, selundup: 750 },
+  pendek:  { nama: "Pendek",  ket: "Sekitar 80 pelayaran, 4 babak sejarah", tahun: [1605, 1619, 1621, 1668], kaya: 50000, khusus: 1, selundup: 160 },
+  sedang:  { nama: "Sedang",  ket: "Sekitar 140 pelayaran, 8 babak", tahun: [1605, 1607, 1615, 1619, 1621, 1640, 1655, 1668], kaya: 90000, khusus: 2, selundup: 400 },
+  panjang: { nama: "Panjang", ket: "Sekitar 300 pelayaran, 16 babak", tahun: [1605, 1606, 1607, 1610, 1615, 1616, 1619, 1620, 1621, 1622, 1630, 1640, 1654, 1655, 1660, 1668], kaya: 220000, khusus: 4, selundup: 750 },
 };
 const sikapBaru = (): Permainan["sikap"] => ({ banten: {}, jawa: {}, banjar: {}, gowa: {}, banda: {}, palembang: {}, aceh: {}, voc: {} });
 const catatanBaru = (asal: Pelabuhan, hari: number): Pick<Permainan, "gaji" | "buku" | "capai" | "kota" | "rekor"> => ({ gaji: 0, buku: [], capai: {}, kota: [asal], rekor: { jual: null, bulan: null, kaya: { n: 0, hari } } });
@@ -123,6 +123,7 @@ export const labaBulan = (b: Buku) => (Object.keys(b.pos) as Pos[]).reduce((a, p
 /** Berapa hari lagi tanggal 1, dan kira-kira berapa yang harus dibayar saat itu. */
 export function hariGajian(g: Permainan): number { let n = 1; while (bulanKe(g.dunia.hari + n) === bulanKe(g.dunia.hari)) n++; return n; }
 export const perkiraanGaji = (g: Permainan) => g.gaji + upahHarian(g) * (hariGajian(g) - 1);
+export const perkiraanTagihan = (g: Permainan) => perkiraanGaji(g) + rawatBulanan(g);
 export const musim = (hari: number) => { const m = E.muson(hari); return m > 0.35 ? "Angin barat" : m < -0.35 ? "Angin timur" : "Pancaroba"; };
 export const tingkat = (g: Permainan, p: Peran) => g.awak.reduce((a, x) => Math.max(a, x.peran === p ? x.tingkat : 0), 0);
 const isiPalka = (p: Palka) => BARANG.reduce((a, b) => a + (p[b]?.ton ?? 0), 0);
@@ -133,6 +134,11 @@ export const beban = (g: Permainan) => muatDagang(g) + muatKontrak(g) + g.meriam
 export const ruang = (g: Permainan) => KAPAL_DAGANG[g.kapal].muatan - beban(g);
 export const hariBekal = (g: Permainan) => g.bekal / Math.max(1, g.kru);
 export const upahHarian = (g: Permainan) => g.kru * UPAH + g.awak.reduce((a, x) => a + x.upah, 0);
+/** Biaya merawat kapal tiap bulan: ganti tali, dempul, kikis lambung. Makin mahal kapalnya, makin besar. Kerusakan tetap diperbaiki terpisah. */
+export const TARIF_RAWAT = 0.015;
+export const rawatBulanan = (g: Permainan, k: IdKapal = g.kapal) => KAPAL_DAGANG[k].harga * TARIF_RAWAT;
+/** Ongkos satu hari berlayar atau menunggu, di luar bekal. */
+export const ongkosHarian = (g: Permainan) => upahHarian(g) + rawatBulanan(g) / 30;
 export const nilaiGudang = (g: Permainan) => PELABUHAN.reduce((a, p) => a + BARANG.reduce((x, b) => x + (g.gudang[p]?.isi[b]?.biaya ?? 0), 0), 0);
 export const posisi = (g: Permainan) => ({ kas: g.uang, palka: nilaiPalka(g), gudang: nilaiGudang(g), kapal: KAPAL_DAGANG[g.kapal].harga * 0.6 * (g.lambung / 100), utang: -g.utang, gaji: -g.gaji });
 export const kekayaan = (g: Permainan) => Object.values(posisi(g)).reduce((a, x) => a + x, 0);
@@ -459,10 +465,11 @@ export function berangkat(g: Permainan, ke: Pelabuhan): Jawab {
   kabarSendiri(g.dunia, g.papan, g.di);
   return ya();
 }
-/** Tanggal 1: tutup buku bulan lalu dan bayar upah yang terkumpul. */
+/** Tanggal 1: tutup buku bulan lalu, bayar upah yang terkumpul, dan bayar perawatan kapal untuk bulan ini. */
 function gajian(g: Permainan, bulan: number) {
   const b = g.buku[g.buku.length - 1], n = b?.bulan === bulan ? labaBulan(b) : 0; if (n > (g.rekor.bulan?.n ?? 0)) g.rekor.bulan = { n, bulan };
-  if (g.gaji < 0.5) return; g.uang -= g.gaji; g.berita.push(`Gajian kru: ${rp(g.gaji)} perak.${g.uang < 0 ? " Kas minus, kru mulai kesal." : ""}`); g.gaji = 0;
+  const r = rawatBulanan(g); g.uang -= g.gaji + r; bukukan(g, "perawatan", -r);
+  g.berita.push(`Gajian kru ${rp(g.gaji)}, perawatan kapal ${rp(r)} perak.${g.uang < 0 ? " Kas minus, kru mulai kesal." : ""}`); g.gaji = 0;
 }
 function hariDunia(g: Permainan) {
   const r = acakDari(g), th = E.tahun(g.dunia), bl = bulanKe(g.dunia.hari);

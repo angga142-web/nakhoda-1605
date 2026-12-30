@@ -18,7 +18,7 @@ const LANGKA = 0.25;
 /** Perjalanan lebih lama dari ini tidak disarankan: kabarnya keburu basi dan bekalnya memakan palka. */
 const TERJAUH = 45;
 const hariPerjalanan = (g: G.Permainan, ke: Pelabuhan) => G.lama(g, ke) + 1;
-const ongkos = (g: G.Permainan, ke: Pelabuhan) => hariPerjalanan(g, ke) * (G.upahHarian(g) + g.kru * G.HARGA_BEKAL);
+const ongkos = (g: G.Permainan, ke: Pelabuhan) => hariPerjalanan(g, ke) * (G.ongkosHarian(g) + g.kru * G.HARGA_BEKAL);
 /** Hasil jual yang masuk akal. Makin lama kabarnya, makin condong ke harga yang biasa di sana dan makin besar cadangannya. */
 export function taksirJual(g: G.Permainan, b: Barang, ton: number, ke: Pelabuhan): number {
   const c = g.catatan[ke], x = G.perkiraanJual(g, b, ton, ke); if (!c || x === null) return 0;
@@ -77,7 +77,7 @@ export function saranRute(g: G.Permainan, ke: Pelabuhan): Saran {
     const upahKontrak = g.kontrak.reduce((a, k) => a + (k.ke === p && k.jenis !== "pesanan" && g.dunia.hari + G.lama(g, p) <= k.batas ? k.bayar : 0), 0);
     const untung = isi.reduce((a, b) => a + taksirJual(g, b, g.palka[b]!.ton, p), 0) - modal - ongkos(g, p) + upahKontrak; return { p, untung, perHari: untung / hariPerjalanan(g, p), kontrak: upahKontrak };
   };
-  const gaji = G.hariGajian(g) <= G.lama(g, ke) && G.perkiraanGaji(g) > g.uang ? ` Gajian ${G.rp(G.perkiraanGaji(g))} perak jatuh di jalan, kas kita kurang.` : "", x = hitung(ke), dalam = (p: Pelabuhan) => `dalam ${G.lama(g, p)} hari`;
+  const gaji = G.hariGajian(g) <= G.lama(g, ke) && G.perkiraanTagihan(g) > g.uang ? ` Upah dan perawatan ${G.rp(G.perkiraanTagihan(g))} perak jatuh di jalan, kas kita kurang.` : "", x = hitung(ke), dalam = (p: Pelabuhan) => `dalam ${G.lama(g, p)} hari`;
   if (isi.length || x.kontrak) {
     const lain = PELABUHAN.filter((p) => p !== g.di && p !== ke && !G.tutup(g, p) && G.lama(g, p) <= TERJAUH).map(hitung).sort((a, b) => b.perHari - a.perHari)[0];
     if (lain && lain.untung > 0 && lain.perHari > x.perHari + Math.abs(x.perHari) * 0.25) return { teks: `Lebih bagus ke ${lain.p}.`, alasan: `Di sana kira-kira untung ${G.rp(lain.untung)} perak ${dalam(lain.p)}. Ke ${ke} ${x.untung < 0 ? "rugi" : "untung"} ${G.rp(Math.abs(x.untung))} ${dalam(ke)}.${gaji}`, nada: "biasa", aksi: { jenis: "tujuan", ke: lain.p } };
@@ -89,7 +89,7 @@ export function saranRute(g: G.Permainan, ke: Pelabuhan): Saran {
 }
 
 function saatKejadian(g: G.Permainan): Saran[] {
-  const s = g.soal!, v = g.laut!, boleh = (id: string) => s.pilihan.some((p) => p.id === id && !p.mati), sehari = G.upahHarian(g) + g.kru * G.HARGA_BEKAL;
+  const s = g.soal!, v = g.laut!, boleh = (id: string) => s.pilihan.some((p) => p.id === id && !p.mati), sehari = G.ongkosHarian(g) + g.kru * G.HARGA_BEKAL;
   const pilih = (id: string, teks: string, alasan: string, nada: Nada = "biasa"): Saran[] => [{ teks, alasan, nada, aksi: { jenis: "soal", id } }];
   const laju = 147 * G.laju(g), cukup = G.hariBekal(g) - v.sisa / Math.max(40, laju * 0.6);
   switch (s.jenis) {

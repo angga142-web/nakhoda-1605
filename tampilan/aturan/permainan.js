@@ -24,9 +24,9 @@ const ya = (pesan = "") => ({ ok: true, pesan }), tidak = (pesan) => ({ ok: fals
 const batas = (x, a, b) => Math.min(b, Math.max(a, x));
 const rp = (x) => Math.round(x).toLocaleString("id-ID");
 const LAMA = {
-  pendek: { nama: "Pendek", ket: "Sekitar 80 pelayaran, 4 babak sejarah", tahun: [1605, 1619, 1621, 1668], kaya: 55e3, khusus: 1, selundup: 160 },
-  sedang: { nama: "Sedang", ket: "Sekitar 140 pelayaran, 8 babak", tahun: [1605, 1607, 1615, 1619, 1621, 1640, 1655, 1668], kaya: 125e3, khusus: 2, selundup: 400 },
-  panjang: { nama: "Panjang", ket: "Sekitar 300 pelayaran, 16 babak", tahun: [1605, 1606, 1607, 1610, 1615, 1616, 1619, 1620, 1621, 1622, 1630, 1640, 1654, 1655, 1660, 1668], kaya: 3e5, khusus: 4, selundup: 750 }
+  pendek: { nama: "Pendek", ket: "Sekitar 80 pelayaran, 4 babak sejarah", tahun: [1605, 1619, 1621, 1668], kaya: 5e4, khusus: 1, selundup: 160 },
+  sedang: { nama: "Sedang", ket: "Sekitar 140 pelayaran, 8 babak", tahun: [1605, 1607, 1615, 1619, 1621, 1640, 1655, 1668], kaya: 9e4, khusus: 2, selundup: 400 },
+  panjang: { nama: "Panjang", ket: "Sekitar 300 pelayaran, 16 babak", tahun: [1605, 1606, 1607, 1610, 1615, 1616, 1619, 1620, 1621, 1622, 1630, 1640, 1654, 1655, 1660, 1668], kaya: 22e4, khusus: 4, selundup: 750 }
 };
 const sikapBaru = () => ({ banten: {}, jawa: {}, banjar: {}, gowa: {}, banda: {}, palembang: {}, aceh: {}, voc: {} });
 const catatanBaru = (asal, hari) => ({ gaji: 0, buku: [], capai: {}, kota: [asal], rekor: { jual: null, bulan: null, kaya: { n: 0, hari } } });
@@ -142,6 +142,7 @@ function hariGajian(g) {
   return n;
 }
 const perkiraanGaji = (g) => g.gaji + upahHarian(g) * (hariGajian(g) - 1);
+const perkiraanTagihan = (g) => perkiraanGaji(g) + rawatBulanan(g);
 const musim = (hari) => {
   const m = E.muson(hari);
   return m > 0.35 ? "Angin barat" : m < -0.35 ? "Angin timur" : "Pancaroba";
@@ -155,6 +156,9 @@ const beban = (g) => muatDagang(g) + muatKontrak(g) + g.meriam * BERAT_MERIAM + 
 const ruang = (g) => KAPAL_DAGANG[g.kapal].muatan - beban(g);
 const hariBekal = (g) => g.bekal / Math.max(1, g.kru);
 const upahHarian = (g) => g.kru * UPAH + g.awak.reduce((a, x) => a + x.upah, 0);
+const TARIF_RAWAT = 0.015;
+const rawatBulanan = (g, k = g.kapal) => KAPAL_DAGANG[k].harga * TARIF_RAWAT;
+const ongkosHarian = (g) => upahHarian(g) + rawatBulanan(g) / 30;
 const nilaiGudang = (g) => PELABUHAN.reduce((a, p) => a + BARANG.reduce((x, b) => x + (g.gudang[p]?.isi[b]?.biaya ?? 0), 0), 0);
 const posisi = (g) => ({ kas: g.uang, palka: nilaiPalka(g), gudang: nilaiGudang(g), kapal: KAPAL_DAGANG[g.kapal].harga * 0.6 * (g.lambung / 100), utang: -g.utang, gaji: -g.gaji });
 const kekayaan = (g) => Object.values(posisi(g)).reduce((a, x) => a + x, 0);
@@ -598,9 +602,10 @@ function berangkat(g, ke) {
 function gajian(g, bulan) {
   const b = g.buku[g.buku.length - 1], n = b?.bulan === bulan ? labaBulan(b) : 0;
   if (n > (g.rekor.bulan?.n ?? 0)) g.rekor.bulan = { n, bulan };
-  if (g.gaji < 0.5) return;
-  g.uang -= g.gaji;
-  g.berita.push(`Gajian kru: ${rp(g.gaji)} perak.${g.uang < 0 ? " Kas minus, kru mulai kesal." : ""}`);
+  const r = rawatBulanan(g);
+  g.uang -= g.gaji + r;
+  bukukan(g, "perawatan", -r);
+  g.berita.push(`Gajian kru ${rp(g.gaji)}, perawatan kapal ${rp(r)} perak.${g.uang < 0 ? " Kas minus, kru mulai kesal." : ""}`);
   g.gaji = 0;
 }
 function hariDunia(g) {
@@ -988,6 +993,7 @@ export {
   SEJARAH,
   SEWA_GUDANG,
   SKALA,
+  TARIF_RAWAT,
   TUJUAN,
   adu,
   alasanSikap,
@@ -1037,17 +1043,20 @@ export {
   namaBulan,
   nilaiGudang,
   nilaiPalka,
+  ongkosHarian,
   peluangAncaman,
   peluangHindar,
   perbaiki,
   perkiraanGaji,
   perkiraanJual,
+  perkiraanTagihan,
   permainanBaru,
   pihakDi,
   pilihJalan,
   pindahGudang,
   pinjam,
   posisi,
+  rawatBulanan,
   rp,
   ruang,
   serahkanPesanan,

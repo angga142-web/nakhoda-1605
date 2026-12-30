@@ -38,7 +38,7 @@ export function saatDicegat(g: G.Permainan): Saran {
   const s = g.soal!, musuh = KAPAL[s.musuh!].nama.replace("Perahu perompak", "perompak"), boleh = (id: string) => s.pilihan.some((p) => p.id === id && !p.mati);
   const { p, nilai } = caraTerbaik(g, s), gelap = BARANG.reduce((a, b) => a + (g.gelap[b]?.biaya ?? 0), 0);
   const id = s.jenis === "patroli" ? "serah" : "bayar", damai = boleh(id) ? -(s.jenis === "patroli" ? gelap : s.tebusan ?? 0) : -Infinity, terpojok = Math.max(damai, nilai);
-  const hindar = G.peluangHindar(g, s.musuh!), menghindar = boleh("hindar") ? -(G.upahHarian(g) + g.kru * G.HARGA_BEKAL) * hindar + (1 - hindar) * terpojok : -Infinity;
+  const hindar = G.peluangHindar(g, s.musuh!), menghindar = boleh("hindar") ? -(G.ongkosHarian(g) + g.kru * G.HARGA_BEKAL) * hindar + (1 - hindar) * terpojok : -Infinity;
   const jadi = (aksi: string, teks: string, alasan: string): Saran => ({ oleh: "angga", teks, alasan, nada: "waspada", aksi: { jenis: "soal", id: aksi } });
   if (nilai > damai && nilai >= menghindar && (p.menang >= 0.75 || !boleh("hindar") && !boleh(id))) {
     return p.taktik === "lari" ? jadi("oto", "Tidak ada jalan lain, kita kabur.", `Lolos ${persen(p.lolos)} di hitungan gue. Uang kita tidak cukup buat membayar.`)

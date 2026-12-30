@@ -35,7 +35,7 @@ function saatDicegat(g) {
   const s = g.soal, musuh = KAPAL[s.musuh].nama.replace("Perahu perompak", "perompak"), boleh = (id2) => s.pilihan.some((p2) => p2.id === id2 && !p2.mati);
   const { p, nilai } = caraTerbaik(g, s), gelap = BARANG.reduce((a, b) => a + (g.gelap[b]?.biaya ?? 0), 0);
   const id = s.jenis === "patroli" ? "serah" : "bayar", damai = boleh(id) ? -(s.jenis === "patroli" ? gelap : s.tebusan ?? 0) : -Infinity, terpojok = Math.max(damai, nilai);
-  const hindar = G.peluangHindar(g, s.musuh), menghindar = boleh("hindar") ? -(G.upahHarian(g) + g.kru * G.HARGA_BEKAL) * hindar + (1 - hindar) * terpojok : -Infinity;
+  const hindar = G.peluangHindar(g, s.musuh), menghindar = boleh("hindar") ? -(G.ongkosHarian(g) + g.kru * G.HARGA_BEKAL) * hindar + (1 - hindar) * terpojok : -Infinity;
   const jadi = (aksi, teks, alasan) => ({ oleh: "angga", teks, alasan, nada: "waspada", aksi: { jenis: "soal", id: aksi } });
   if (nilai > damai && nilai >= menghindar && (p.menang >= 0.75 || !boleh("hindar") && !boleh(id))) {
     return p.taktik === "lari" ? jadi("oto", "Tidak ada jalan lain, kita kabur.", `Lolos ${persen(p.lolos)} di hitungan gue. Uang kita tidak cukup buat membayar.`) : jadi("oto", p.menang >= 0.75 ? `Lawan! ${NAMA_TAKTIK[p.taktik][0].toUpperCase()}${NAMA_TAKTIK[p.taktik].slice(1)}.` : "Terpaksa melawan.", `Dari 12 duel percobaan lawan ${musuh}, kita menang ${Math.round(p.menang * 12)}.${s.musuh === "perompak" ? "" : " Hubungan dengan VOC bakal memburuk."} Pilih otomatis, atau pegang sendiri kemudinya.`);
