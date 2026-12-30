@@ -161,7 +161,7 @@ export function pelabuhan(kota, { voc = false, galangan = true } = {}) {
 }
 
 /* ---------- kabin nakhoda: bangunannya diganti benda ---------- */
-export const TITIK_KABIN = { neraca: [0.25, 0.345], catatan: [0.27, 0.47], gelar: [0.73, 0.335], capai: [0.74, 0.585], peta: [0.44, 0.685], surat: [0.77, 0.8] };
+export const TITIK_KABIN = { neraca: [0.25, 0.345], catatan: [0.27, 0.47], gelar: [0.73, 0.335], capai: [0.74, 0.585], legenda: [0.22, 0.775], peta: [0.46, 0.685], surat: [0.77, 0.8] };
 export function kabin(W) {
   const a = W * 0.12, b = W * 0.88, t = 112, d = 408, H = 620, jendela = [0, 1, 2, 3].map((i) => W * 0.25 + i * W * 0.13);
   return `${kotak(0, 0, W, H, "#4a1f10")}
@@ -178,7 +178,7 @@ export function kabin(W) {
   <path d="M${W * 0.59} 392h${W * 0.27}v10h${-W * 0.27}z" fill="#c98a3a"/><path d="M${W * 0.59} 402h${W * 0.27}v5h${-W * 0.27}z" fill="#0004"/>${[[0.625, 1], [0.71, 1.2], [0.805, 0.95]].map(([k, n]) => `<g transform="translate(${W * k} 392) scale(${n})"><path d="M-9 0h18v-5h-5v-7h-8v7h-5z" fill="#8a5a1c"/><path d="M-12-38h24q0 24-12 27Q-12-14-12-38z" fill="url(#emas)"/><path d="M-12-34q-9 0-7 8 2 6 10 7M12-34q9 0 7 8-2 6-10 7" fill="none" stroke="#d99a3a" stroke-width="2.6"/></g>`).join("")}
   ${G("papan", bentuk([[W * 0.12, 452], [W * 0.86, 452], [W * 1.02, 560], [-W * 0.04, 560]], "#a3521f"))}${kotak(-W * 0.04, 560, W * 1.06, 16, "#5a2611")}${bentuk([[W * 0.05, 576], [W * 0.15, 576], [W * 0.13, 620], [W * 0.07, 620]], "#6b2f17")}${bentuk([[W * 0.82, 576], [W * 0.92, 576], [W * 0.9, 620], [W * 0.84, 620]], "#6b2f17")}
   ${G("kasar", bentuk([[W * 0.2, 462], [W * 0.6, 459], [W * 0.63, 540], [W * 0.09, 545]], "#e6c684"))}<path d="M${W * 0.22} 488q${W * 0.1} -14 ${W * 0.16} 2t${W * 0.2} -8M${W * 0.17} 524q${W * 0.14} -20 ${W * 0.24} -6t${W * 0.18} -6" stroke="#6b4a1c" stroke-width="4" fill="none"/><path d="M${W * 0.26} 478L${W * 0.42} 512 ${W * 0.55} 492" stroke="#a8281a" stroke-width="3" stroke-dasharray="7 5" fill="none"/>
-  <circle cx="${W * 0.2}" cy="527" r="13" fill="#c98a2c"/><circle cx="${W * 0.2}" cy="527" r="9" fill="#f4e6bd"/><path d="M${W * 0.2 - 6} 532l12-10" stroke="#a8281a" stroke-width="3"/>
+  <g transform="translate(${W * 0.2} 545) scale(1.15)"><ellipse cy="9" rx="44" ry="8" fill="url(#bayang)"/><path d="M-34-20Q-34-44 0-44T34-20z" fill="#8a4a22"/><path d="M-34-20H34V8H-34z" fill="#7a3f1c"/><path d="M-34-20H34v5H-34zM-26-20h6V8h-6zM20-20h6V8h-6z" fill="#d9a441"/><path d="M-6-23H6v13H-6z" fill="#f2c95a"/><circle cy="-16" r="2" fill="#3a1f10"/></g>
   ${bentuk([[W * 0.68, 484], [W * 0.84, 480], [W * 0.89, 528], [W * 0.7, 534]], "#f0dcaa")}${bentuk([[W * 0.72, 500], [W * 0.9, 498], [W * 0.95, 546], [W * 0.74, 550]], "#e3c98c")}<path d="M${W * 0.75} 512h${W * 0.13}M${W * 0.755} 521h${W * 0.13}M${W * 0.76} 530h${W * 0.1}" stroke="#6b4a1c" stroke-width="2.4"/><circle cx="${W * 0.9}" cy="538" r="7" fill="#a8281a"/>${guci(W * 0.65, 486, 0.72, "#2f6a78")}<path d="M${W * 0.655} 458L${W * 0.72} 424q8 12-2 20z" fill="#f4efe0"/>
   ${kotak(0, 0, W, H, "url(#teduh)")}`;
 }

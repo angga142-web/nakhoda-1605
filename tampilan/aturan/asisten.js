@@ -1,6 +1,7 @@
 import { ALAMI, BARANG, INFO_BARANG, KAPAL_DAGANG, PELABUHAN } from "./data.js";
 import { PANGKAT, tahun } from "./ekonomi.js";
 import { KAPAL } from "./perang.js";
+import { LEGENDA } from "./legenda.js";
 import { mendesak, saatDicegat } from "./panglima.js";
 import * as G from "./permainan.js";
 const LANGKA = 0.25;
@@ -112,6 +113,12 @@ function saatKejadian(g) {
       return pilih("rawat", "Rawat mereka.", G.tingkat(g, "tabib") ? "Ada tabib, jadi tidak ada waktu terbuang." : "Sehari lebih murah daripada kehilangan orang.");
     case "ikan":
       return pilih("tangkap", "Tebar jala!", "Bekal dan semangat naik, tidak ada ruginya.", "senang");
+    case "legenda": {
+      const l = LEGENDA[s.legenda], h = KAPAL_DAGANG[g.kapal].harga;
+      const nilai = (a) => (a.uang ?? 0) + (a.semangat ?? 0) * (g.semangat < 50 ? 1 : 0.4) + (a.amanah ?? 0) * 4 + (a.peta && !g.harta ? 30 : 0) + (a.bekal ?? 0) * g.kru * G.HARGA_BEKAL + ((a.hemat ?? 0) - (a.tunda ?? 0)) * sehari * (cukup < 2 ? 3 : 1) + (a.lambung ?? 0) * 16e-4 * h + (a.layar ?? 0) * 6e-4 * h;
+      const [p] = l.pilihan.filter((x) => boleh(x.id)).map((x) => ({ x, n: x.hasil.reduce((a, b) => a + b.p * nilai(b), -(x.bayar ?? 0)) })).sort((a, b) => b.n - a.n);
+      return pilih(p.x.id, `${p.x.label}.`, l.mistis ? "Soal gaibnya gue tidak tahu. Dari untung ruginya, ini yang paling masuk akal." : "Dari peluang yang tertulis, ini yang paling masuk akal.");
+    }
     default:
       return boleh("bayar") ? pilih("bayar", "Bagi uangnya.", "Kalau janji kita tidak dipercaya, mereka menjarah hampir sepertiga muatan.", "waspada") : pilih("janji", "Kita cuma bisa berjanji.", "Uangnya tidak cukup.", "waspada");
   }

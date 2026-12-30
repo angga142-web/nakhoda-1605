@@ -69,8 +69,8 @@ async def main():
         await pg.click("#menu"); await pg.click("[data-a=nama]"); await pg.fill("#nama-asih", "Ratna <b>Sari"); await pg.fill("#nama-angga", ""); await foto("03-nama"); await pg.click("[data-a=simpanNama]"); await pg.click('#nav [data-a="atas:kota"]')
         await pg.click("#asih .muka"); assert await pg.locator("#tirai h2").inner_text() == "Ratna <b>Sari", "nama baru tidak dipakai"; await pg.click("#tirai [data-a=tutup]")
         await pg.click("#jaga"); assert await pg.locator("#tirai h2").inner_text() == "Angga Wirayuda", "nama kosong harus kembali ke nama awal"; await pg.click("#tirai [data-a=tutup]")
-        for i, t in enumerate(["kapal", "kontrak", "kedai", "catatan", "gelar", "surat", "neraca", "capai"]):
-            if t in ("catatan", "gelar", "surat", "neraca", "capai"): await pg.click('#nav [data-a="atas:kabin"]'); await pg.wait_for_timeout(400); await pg.click(f'#papan [data-a="tab:{t}"]')
+        for i, t in enumerate(["kapal", "kontrak", "kedai", "catatan", "gelar", "surat", "neraca", "capai", "legenda"]):
+            if t in ("catatan", "gelar", "surat", "neraca", "capai", "legenda"): await pg.click('#nav [data-a="atas:kabin"]'); await pg.wait_for_timeout(400); await pg.click(f'#papan [data-a="tab:{t}"]')
             else: await pg.click(f'#nav [data-a="tab:{t}"]')
             await pg.wait_for_timeout(300); await foto(f"{4 + i:02}-{t}")
         await pg.click('#nav [data-a="atas:kota"]')
@@ -80,6 +80,8 @@ async def main():
         await pg.click('#nav [data-a="atas:kota"]'); await pg.click('#rute [data-a="atas:peta"]'); await pg.wait_for_timeout(200); await foto("07-nasihat"); assert await pg.locator("#rute .nasihat .bisik").count() == 2, "saran Asih dan Angga tidak ada di peta"
         await pg.click("[data-a=berangkat]"); await pg.evaluate("() => { nakhoda.g.laut.rencana = []; nakhoda.g.laut.tunda = 30; }")
         await pg.wait_for_timeout(5000); await foto("08-kemudi")
+        await kejadian("legenda"); await pg.wait_for_timeout(1200); await foto("09-legenda"); assert await pg.locator("#adegan svg").count() == 1, "gambar legenda tidak muncul"
+        await pg.click(".pilihan button:not([disabled])"); await pg.wait_for_timeout(300); assert await pg.evaluate("Object.keys(nakhoda.g.legenda).length") == 1 and not await pg.locator("#adegan").is_visible(), "legenda tidak tercatat"; await pg.evaluate("() => { nakhoda.g.laut.tunda = 30; }")
         await kejadian("perompak"); await pg.wait_for_timeout(3000); await foto("09-perompak")
         assert await pg.locator(".pilihan .saran").count() == 1, "saran Asih tidak ditandai"
         await pg.click('[data-a="soal:duel"]'); f = None

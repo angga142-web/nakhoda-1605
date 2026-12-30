@@ -131,7 +131,7 @@ test("pencapaian: hadiahnya masuk kas sekali saja dan tanggalnya tercatat", () =
 });
 test("simpanan versi 3 dapat neraca dan pencapaian tanpa hadiah ganda", () => {
   const g = JSON.parse(JSON.stringify(G.permainanBaru(8, "Banten"))); g.versi = 3; g.tujuan = 2; for (const k of ["gaji", "buku", "capai", "kota", "rekor"]) delete g[k];
-  const b = G.naikkanVersi(g)!, kas = b.uang; assert.equal(b.versi, 5); assert.equal(b.tunggak, 0); assert.deepEqual(b.capai, { t0: null, t1: null }); G.cekTujuan(b); assert.equal(b.uang, kas); G.tungguDiPelabuhan(b, 40); assert.ok(b.buku.length >= 2);
+  const b = G.naikkanVersi(g)!, kas = b.uang; assert.equal(b.versi, 6); assert.deepEqual([b.legenda, b.relik, b.harta], [{}, {}, null]); assert.equal(b.tunggak, 0); assert.deepEqual(b.capai, { t0: null, t1: null }); G.cekTujuan(b); assert.equal(b.uang, kas); G.tungguDiPelabuhan(b, 40); assert.ok(b.buku.length >= 2);
 });
 import { saranRute } from "../aturan/asisten.js";
 import { amanRute } from "../aturan/panglima.js";
@@ -165,4 +165,32 @@ test("angin mengikuti delapan mata angin dan melawan angin menambah hari", () =>
   assert.ok(E.lamaBerlayar("Gresik", "Banjarmasin", 15) > E.lamaBerlayar("Gresik", "Banjarmasin", 197));      // ke utara melawan angin barat laut
   for (const a of G.PELABUHAN) for (const b of G.PELABUHAN) if (a !== b) for (let h = 0; h < 365; h += 15) { const f = E.faktorAngin(a, b, h); assert.ok(f > 0.24 && f < 1.06); assert.ok(E.hariTertahan(a, b, h) <= E.lamaBerlayar(a, b, h)); if (E.dorongan(a, b, h) > 0.4) assert.equal(E.hariTertahan(a, b, h), 0, `${a} ${b} ${h}`); }
   const g = G.permainanBaru(3, "Makassar"); while (g.dunia.hari % 365 !== 15) g.dunia.hari++; assert.equal(G.anginKe(g, "Banten"), "melawan angin barat laut"); assert.ok(G.hariTertahan(g, "Banten") >= 5); assert.equal(G.hariTertahan(g, "Banda"), 0); assert.equal(G.anginKe(g, "Banda"), "didorong angin barat laut");
+});
+test("legenda: peluang tiap pilihan berjumlah 1, petunjuk tidak menyebut tempatnya, dan tiap pelabuhan punya relik", () => {
+  for (const i of G.DAFTAR_LEGENDA) for (const p of G.LEGENDA[i].pilihan) { assert.ok(Math.abs(p.hasil.reduce((a: number, b: { p: number }) => a + b.p, 0) - 1) < 1e-9, `${i} ${p.id}`); }
+  for (const i of G.DAFTAR_RELIK) for (const p of G.PELABUHAN) assert.ok(!G.RELIK[i].petunjuk.includes(p), i);
+  assert.equal(new Set(G.DAFTAR_RELIK.map((i) => G.RELIK[i].di)).size, G.PELABUHAN.length);
+});
+test("legenda: semua bisa dijawab, tercatat sekali, uangnya masuk neraca, dan Asih punya saran", () => {
+  for (let s = 1; s <= 160; s++) {
+    const g = G.permainanBaru(s, G.PELABUHAN[s % 7]); g.bekal = 200; assert.ok(G.berangkat(g, G.PELABUHAN[(s * 3 + 1) % 7 === s % 7 ? (s + 1) % 7 : (s * 3 + 1) % 7]).ok); g.laut!.rencana = [{ pada: 0, jenis: "legenda" }]; G.hariLaut(g);
+    const q = g.soal!; assert.equal(q.jenis, "legenda"); assert.ok(q.pilihan.every((p) => p.ket!.length > 5)); const l = G.LEGENDA[q.legenda!] as { wilayah?: string[]; tahun?: number[] }; if (l.wilayah) assert.ok(l.wilayah.includes(g.laut!.dari) || l.wilayah.includes(g.laut!.ke)); assert.ok(!l.tahun);
+    const a = saran(g)[0].aksi!; assert.ok(a.jenis === "soal" && q.pilihan.some((p) => p.id === a.id && !p.mati));
+    const kas = g.uang, buku = () => g.buku.reduce((x, b) => x + (b.pos.harta ?? 0) + (b.pos.hadiah ?? 0), 0), awal = buku(); assert.ok(G.jawab(g, q.pilihan[s % 2].mati ? q.pilihan[1 - s % 2].id : q.pilihan[s % 2].id).ok); assert.ok(Math.abs(g.uang - kas - (buku() - awal)) < 1e-6); assert.equal(Object.keys(g.legenda).length, 1); assert.equal(g.soal, null);
+  }
+  for (const i of G.DAFTAR_LEGENDA) for (const p of G.LEGENDA[i].pilihan) for (let s = 1; s <= 6; s++) {
+    const g = G.permainanBaru(s, "Gresik"); assert.ok(G.berangkat(g, "Makassar").ok); g.laut!.rencana = []; g.soal = { jenis: "legenda", legenda: i, judul: "", teks: "", pilihan: G.LEGENDA[i].pilihan.map((x) => ({ id: x.id, label: x.label })) };
+    const kas = g.uang, buku = () => g.buku.reduce((x, b) => x + (b.pos.harta ?? 0) + (b.pos.hadiah ?? 0), 0), awal = buku(); assert.equal(saran(g)[0].aksi!.jenis, "soal");
+    assert.ok(G.jawab(g, p.id).ok, `${i} ${p.id}`); assert.ok(i in g.legenda); assert.equal(g.soal, null); assert.ok(Math.abs(g.uang - kas - (buku() - awal)) < 1e-6, `${i} ${p.id}`); assert.ok(Number.isFinite(g.uang + g.semangat + g.amanah + g.bekal));
+  }
+});
+test("harta karun: salah tempat hanya membuang waktu, tempat benar memberi relik, peta palsu ketahuan di sana", () => {
+  let palsu = 0;
+  for (let s = 1; s <= 80; s++) {
+    const g = G.permainanBaru(s, "Gresik"); g.uang = 900; g.tawaran.Gresik!.peta = true; assert.ok(G.beliPeta(g).ok); assert.equal(g.uang, 875); assert.ok(!G.beliPeta(g).ok);
+    const h = g.harta!, benar = G.RELIK[h.relik].di; assert.notEqual(benar, "Gresik"); const hari = g.dunia.hari; assert.ok(G.gali(g).ok); assert.equal(g.dunia.hari, hari + G.HARI_GALI); assert.deepEqual(g.harta!.dicari, ["Gresik"]); assert.ok(!G.gali(g).ok);
+    g.di = benar; if (h.palsu) palsu++; assert.ok(G.gali(g).ok); assert.equal(g.harta, null); assert.equal(!!g.relik[h.relik], !h.palsu); if (h.palsu) continue;
+    const kas = g.uang, amanah = g.amanah; if (s % 2) { assert.ok(G.jualRelik(g, h.relik).ok); assert.ok(g.uang >= kas + G.RELIK[h.relik].harga); } else { assert.ok(G.serahRelik(g, h.relik).ok); assert.ok(g.amanah > amanah); } assert.ok(!G.jualRelik(g, h.relik).ok && !G.serahRelik(g, h.relik).ok);
+  }
+  assert.ok(palsu > 8 && palsu < 34, `${palsu}`);
 });

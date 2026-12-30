@@ -5,11 +5,14 @@
 import { acakDari, type Acak } from "./acak.js";
 import { ALAMI, BARANG, INFO_BARANG, KAPAL_DAGANG, LETAK, PELABUHAN, type Barang, type IdKapal, type Pelabuhan } from "./data.js";
 import * as E from "./ekonomi.js";
+import { DAFTAR_LEGENDA, DAFTAR_RELIK, LEGENDA, RELIK, type Akibat, type IdLegenda, type IdRelik, type Legenda, type PilihanLegenda } from "./legenda.js";
 import { bawaKabar, buatPapan, giliran, kabarSendiri, pedagangBaru, UPAH, type Papan, type Pedagang } from "./pedagang.js";
 import { buatLaga, KAPAL, langkah, nakhoda, taktikVOC, tipe, type Bekas, type IdTempur, type Laga, type Taktik } from "./perang.js";
 
 export { BARANG, INFO_BARANG, KAPAL_DAGANG, PELABUHAN };
 export type { Barang, IdKapal, Pelabuhan };
+export { DAFTAR_LEGENDA, DAFTAR_RELIK, LEGENDA, RELIK };
+export type { IdLegenda, IdRelik };
 
 export const SKALA = 0.12, SAINGAN = 13, BERAT_BEKAL = 0.004, HARGA_BEKAL = 0.05, BERAT_MERIAM = 0.5, HARGA_MERIAM = 45;
 export const SEWA_GUDANG = 8, LAMA_GUDANG = 30, MUAT_GUDANG = 40, MAKS_AWAK = 3;
@@ -35,22 +38,24 @@ export interface Kontrak { voc?: boolean; id: number; jenis: "antar" | "pesanan"
 export interface Isi { ton: number; biaya: number }
 type Palka = Partial<Record<Barang, Isi>>;
 export interface Catatan { hari: number; harga: Record<Barang, number> }
-export type JenisSoal = "perompak" | "patroli" | "pungutan" | "badai" | "karam" | "papasan" | "tenang" | "sakit" | "karang" | "ikan" | "berontak";
+export type JenisSoal = "perompak" | "patroli" | "pungutan" | "badai" | "karam" | "papasan" | "tenang" | "sakit" | "karang" | "ikan" | "berontak" | "legenda";
 export interface Pilihan { id: string; label: string; ket?: string; mati?: boolean }
-export interface Soal { jenis: JenisSoal; judul: string; teks: string; musuh?: IdTempur; terpojok?: boolean; tebusan?: number; pilihan: Pilihan[] }
+export interface Soal { jenis: JenisSoal; legenda?: IdLegenda; judul: string; teks: string; musuh?: IdTempur; terpojok?: boolean; tebusan?: number; pilihan: Pilihan[] }
 export interface Pelayaran { dari: Pelabuhan; ke: Pelabuhan; berangkat: number; sisa: number; total: number; tunda: number; rencana: { pada: number; jenis: JenisSoal }[] }
 export interface Permainan {
-  versi: 5; lama: LamaMain; sikap: Record<Pihak, Record<string, number>>; jalan: Jalan | null; tamat: Warisan | null; terus: boolean; rng: number; mulai: number; asal: Pelabuhan; dunia: E.Dunia; saingan: Pedagang[]; papan: Papan;
+  versi: 6; lama: LamaMain; sikap: Record<Pihak, Record<string, number>>; jalan: Jalan | null; tamat: Warisan | null; terus: boolean; rng: number; mulai: number; asal: Pelabuhan; dunia: E.Dunia; saingan: Pedagang[]; papan: Papan;
   uang: number; utang: number; kapal: IdKapal; lambung: number; layar: number; kru: number; meriam: number; bekal: number; semangat: number; amanah: number;
   palka: Palka; gelap: Palka; awak: Awak[]; kontrak: Kontrak[]; nomor: number;
-  tawaran: Partial<Record<Pelabuhan, { hari: number; kontrak: Kontrak[]; awak: Awak[]; ditraktir: boolean }>>;
+  tawaran: Partial<Record<Pelabuhan, { hari: number; kontrak: Kontrak[]; awak: Awak[]; ditraktir: boolean; /** ada pelaut yang menjual peta harta */ peta?: boolean }>>;
   gudang: Partial<Record<Pelabuhan, { sampai: number; isi: Palka }>>; catatan: Partial<Record<Pelabuhan, Catatan>>;
   di: Pelabuhan; laut: Pelayaran | null; soal: Soal | null; berita: string[]; tujuan: number; gelar: number;
   hitung: { pelayaran: number; laba: number; ancaman: number; menang: number; kontrak: number; banda: number; selundup: number; voc: number };
   /** upah yang sudah jadi hak kru tapi belum dibayar, lunas tiap tanggal 1 */ gaji: number; buku: Buku[]; capai: Record<string, number | null>; kota: Pelabuhan[]; rekor: Rekor;
   /** berapa gajian berturut-turut kas minus */ tunggak: number; /** berapa kali kapal pernah disita */ sita: number;
+  /** legenda yang pernah ditemui dan harinya */ legenda: Partial<Record<IdLegenda, number>>; relik: Partial<Record<IdRelik, { hari: number; nasib: "simpan" | "jual" | "serah" }>>;
+  /** peta harta yang sedang dipegang. Palsu tidak boleh dibocorkan ke pemain. */ harta: { relik: IdRelik; palsu: boolean; dicari: Pelabuhan[] } | null;
 }
-export type Pos = "jual" | "modal" | "kontrak" | "rampasan" | "hadiah" | "upah" | "perawatan" | "bekal" | "rawat" | "kru" | "gudang" | "tebusan" | "hilang" | "bunga" | "lain" | "kapal";
+export type Pos = "jual" | "modal" | "kontrak" | "rampasan" | "hadiah" | "upah" | "perawatan" | "bekal" | "rawat" | "kru" | "gudang" | "tebusan" | "hilang" | "bunga" | "lain" | "harta" | "kapal";
 export interface Buku { bulan: number; pos: Partial<Record<Pos, number>> }
 export interface Rekor { jual: { n: number; teks: string; hari: number } | null; bulan: { n: number; bulan: number } | null; kaya: { n: number; hari: number } }
 export interface Jawab { ok: boolean; pesan: string }
@@ -68,9 +73,10 @@ export const LAMA: Record<Exclude<LamaMain, "bebas">, { nama: string; ket: strin
 };
 const sikapBaru = (): Permainan["sikap"] => ({ banten: {}, jawa: {}, banjar: {}, gowa: {}, banda: {}, palembang: {}, aceh: {}, voc: {} });
 const catatanBaru = (asal: Pelabuhan, hari: number): Pick<Permainan, "gaji" | "buku" | "capai" | "kota" | "rekor"> => ({ gaji: 0, buku: [], capai: {}, kota: [asal], rekor: { jual: null, bulan: null, kaya: { n: 0, hari } } });
+const legendaBaru = (): Pick<Permainan, "legenda" | "relik" | "harta"> => ({ legenda: {}, relik: {}, harta: null });
 /** Simpanan versi lama tetap bisa dibuka. */
 export function naikkanVersi(x: unknown): Permainan | null {
-  const g = x as Permainan & { versi: number }; if (!g?.dunia || (g.versi as number) > 5) return null;
+  const g = x as Permainan & { versi: number }; if (!g?.dunia || (g.versi as number) > 6) return null;
   if ((g.versi as number) === 1) { Object.assign(g, { versi: 2, lama: "bebas", sikap: sikapBaru(), jalan: null, tamat: null, terus: true }); g.hitung.selundup = 0; g.hitung.voc = 0; }
   if ((g.versi as number) === 2) {                            // versi 3: Palembang dan Aceh
     const baru = E.buatDunia(g.dunia.skala), papan = buatPapan({ ...baru, hari: g.dunia.hari }); Object.assign(g, { versi: 3 }); g.sikap = { ...sikapBaru(), ...g.sikap };
@@ -82,7 +88,8 @@ export function naikkanVersi(x: unknown): Permainan | null {
     for (let i = 0; i < g.tujuan; i++) g.capai[`t${i}`] = null;
   }
   if ((g.versi as number) === 4) Object.assign(g, { versi: 5, tunggak: 0, sita: 0 });      // versi 5: kapal bisa disita
-  return g.versi === 5 ? g : null;
+  if ((g.versi as number) === 5) Object.assign(g, { versi: 6, ...legendaBaru() });      // versi 6: legenda, relik, peta harta
+  return g.versi === 6 ? g : null;
 }
 
 export function permainanBaru(benih: number, asal: Pelabuhan = "Gresik", lama: LamaMain | number = "sedang"): Permainan {
@@ -92,7 +99,7 @@ export function permainanBaru(benih: number, asal: Pelabuhan = "Gresik", lama: L
   const saingan = Array.from({ length: SAINGAN }, () => pedagangBaru(r, dunia.hari)), papan = buatPapan(dunia);
   for (let i = 0; i < 200; i++) { E.satuHari(dunia, r); for (const s of saingan) giliran(dunia, s, papan, r); }
   const g: Permainan = {
-    versi: 5, tunggak: 0, sita: 0, ...catatanBaru(asal, dunia.hari), lama: typeof lama === "number" ? "bebas" : lama, sikap: sikapBaru(), jalan: null, tamat: null, terus: false, rng: 0, mulai: dunia.hari, asal, dunia, saingan, papan, uang: 600, utang: 500, kapal: "mayang", lambung: 100, layar: 100, kru: 6, meriam: 0, bekal: 60, semangat: 80, amanah: 50,
+    versi: 6, tunggak: 0, sita: 0, ...legendaBaru(), ...catatanBaru(asal, dunia.hari), lama: typeof lama === "number" ? "bebas" : lama, sikap: sikapBaru(), jalan: null, tamat: null, terus: false, rng: 0, mulai: dunia.hari, asal, dunia, saingan, papan, uang: 600, utang: 500, kapal: "mayang", lambung: 100, layar: 100, kru: 6, meriam: 0, bekal: 60, semangat: 80, amanah: 50,
     palka: {}, gelap: {}, awak: [], kontrak: [], nomor: 1, tawaran: {}, gudang: {}, catatan: {}, di: asal, laut: null, soal: null, berita: [], tujuan: 0, gelar: 0,
     hitung: { pelayaran: 0, laba: 0, ancaman: 0, menang: 0, kontrak: 0, banda: 0, selundup: 0, voc: 0 },
   };
@@ -365,7 +372,7 @@ function isiTawaran(g: Permainan) {
   }
   const n = KOTA[g.di].awak, punya = new Set(g.awak.map((a) => a.nama));
   for (let i = 0; i < n; i++) { const nama = pilihDari(r, NAMA[g.di]); if (punya.has(nama)) continue; punya.add(nama); const t = (r() < 0.5 ? 1 : r() < 0.7 ? 2 : 3) as 1 | 2 | 3; awak.push({ nama, asal: g.di, peran: pilihDari(r, ["mudi", "meriam", "dagang", "tabib"] as const), tingkat: t, upah: [0.6, 1.4, 2.8][t - 1] }); }
-  g.tawaran[g.di] = { hari: g.dunia.hari, kontrak, awak, ditraktir: false };
+  g.tawaran[g.di] = { hari: g.dunia.hari, kontrak, awak, ditraktir: false, peta: r() < 0.5 };
 }
 export function terima(g: Permainan, id: number): Jawab {
   const t = g.tawaran[g.di], k = t?.kontrak.find((x) => x.id === id); if (!t || !k) return tidak("Tawaran sudah tidak ada.");
@@ -420,6 +427,9 @@ export const CAPAIAN: { id: string; teks: string; hadiah: number; target: number
   { id: "bandar", teks: "Singgah di semua pelabuhan", hadiah: 50, target: PELABUHAN.length, kini: (g) => g.kota.length },
   { id: "sahabat3", teks: "Bersahabat dengan tiga penguasa", hadiah: 40, target: 3, kini: (g) => (Object.keys(PIHAK) as Pihak[]).filter((p) => sikap(g, p) >= 6).length },
   { id: "menang3", teks: "Menangkan tiga pertempuran", hadiah: 50, target: 3, kini: (g) => g.hitung.menang },
+  { id: "relik1", teks: "Menemukan relik pertama", hadiah: 10, target: 1, kini: (g) => Object.keys(g.relik).length },
+  { id: "relikSemua", teks: "Menemukan semua relik", hadiah: 50, target: DAFTAR_RELIK.length, kini: (g) => Object.keys(g.relik).length },
+  { id: "legenda10", teks: "Mencatat sepuluh legenda dan keanehan", hadiah: 20, target: 10, kini: (g) => Object.keys(g.legenda).length },
 ];
 /** Semua tujuan dan pencapaian untuk ditampilkan. hari kosong berarti belum diraih, null berarti diraih sebelum tanggalnya dicatat. */
 export const daftarCapaian = (g: Permainan): { teks: string; hadiah: number; hari?: number | null; kini?: number; target?: number }[] =>
@@ -467,7 +477,8 @@ export function berangkat(g: Permainan, ke: Pelabuhan): Jawab {
     rencana.push({ pada: 0.3 + r() * 0.45, jenis: gelap && r() < 0.8 ? "patroli" : voc && r() < 0.5 ? "pungutan" : "perompak" });
   }
   const biasa: JenisSoal[] = ["badai", "badai", "karam", "papasan", "papasan", "tenang", "sakit", "karang", "ikan"];
-  if (r() < 0.35 + total / 2600) rencana.push({ pada: 0.12 + r() * 0.75, jenis: pilihDari(r, biasa) });
+  const aneh = (j: JenisSoal): JenisSoal => ["karam", "papasan", "ikan", "tenang"].includes(j) && r() < 0.75 ? "legenda" : j;      // bahaya laut tidak ikut digantikan, supaya game tidak jadi lebih mudah
+  if (r() < 0.35 + total / 2600) rencana.push({ pada: 0.12 + r() * 0.75, jenis: aneh(pilihDari(r, biasa)) });
   rencana.sort((a, b) => a.pada - b.pada);
   g.laut = { dari: g.di, ke, berangkat: g.dunia.hari, sisa: total, total, tunda: 0, rencana }; g.hitung.pelayaran++;
   kabarSendiri(g.dunia, g.papan, g.di);
@@ -573,8 +584,61 @@ function buatSoal(g: Permainan, jenis: JenisSoal): Soal {
     case "tenang": return s("Laut mati", "Tidak ada angin sama sekali.", [{ id: "dayung", label: "Suruh kru mendayung", ket: "Semangat turun" }, { id: "tunggu", label: "Tunggu angin", ket: "Tambah 2 hari" }]);
     case "sakit": return s("Kru jatuh sakit", tingkat(g, "tabib") ? "Tabib lo sudah menyiapkan ramuan." : "Demam menyebar di geladak bawah.", [{ id: "rawat", label: tingkat(g, "tabib") ? "Serahkan ke tabib" : "Istirahatkan", ket: tingkat(g, "tabib") ? "Tidak ada yang gugur" : "Tambah 1 hari" }, { id: "paksa", label: "Tetap bekerja", ket: "Bisa kehilangan orang" }]);
     case "ikan": return s("Kawanan ikan", "Laut di sekitar kapal berkilat perak.", [{ id: "tangkap", label: "Tebar jala", ket: "Bekal bertambah, semangat naik" }]);
+    case "legenda": return soalLegenda(g, r);
     default: return s("Kru memberontak", "Mereka berkumpul di depan kamar lo. Semangat sudah habis.", [{ id: "bayar", label: `Bagi ${rp(g.kru * 1.5)} perak`, ket: "Mereka tenang", mati: g.uang < g.kru * 1.5 }, { id: "janji", label: "Berjanji akan mampir", ket: `Berhasil ${Math.round(batas(g.amanah, 10, 90))}%, sesuai amanah` }]);
   }
+}
+/* ---------- legenda dan harta karun ---------- */
+/** Akibat ditulis dari datanya sendiri, jadi peluang yang dibaca pemain selalu sama dengan yang dipakai. */
+function kataAkibat(a: Akibat): string {
+  const o: string[] = [], hari = (n: number) => `${String(n).replace(".", ",")} hari`, naik = (n: number | undefined, t: string) => { if (n) o.push(`${t} ${n > 0 ? "naik" : "turun"} ${Math.abs(n)}`); };
+  if (a.uang) o.push(a.uang > 0 ? `dapat ${a.uang} perak` : `hilang ${-a.uang} perak`); if (a.peta) o.push("dapat peta harta"); if (a.bekal) o.push(`bekal ${hari(a.bekal)}`); if (a.kru) o.push("tambah 1 kru"); if (a.hemat) o.push(`hemat ${hari(a.hemat)}`);
+  naik(a.semangat, "semangat"); naik(a.amanah, "amanah"); naik(a.lambung, "lambung"); naik(a.layar, "layar"); if (a.tunda) o.push(`tambah ${hari(a.tunda)}`); return o.join(" dan ") || "tidak terjadi apa-apa";
+}
+const kataPilihan = (p: PilihanLegenda) => { const t = `${p.bayar ? `bayar ${p.bayar} perak. ` : ""}${p.hasil.map((a) => `${a.p < 1 ? `${Math.round(a.p * 100)}% ` : ""}${kataAkibat(a)}`).join(", ")}`; return t[0].toUpperCase() + t.slice(1); };
+export const legendaCocok = (g: Permainan): IdLegenda[] => DAFTAR_LEGENDA.filter((i) => { const l: Legenda = LEGENDA[i], v = g.laut!; return (!l.wilayah || l.wilayah.includes(v.dari) || l.wilayah.includes(v.ke)) && (!l.tahun || l.tahun.includes(E.tahun(g.dunia))); });
+/** Yang belum pernah ditemui didahulukan supaya tidak cepat berulang. */
+function soalLegenda(g: Permainan, r: Acak): Soal {
+  const cocok = legendaCocok(g), baru = cocok.filter((i) => !(i in g.legenda)), id = pilihDari(r, baru.length && r() < 0.85 ? baru : cocok), l: Legenda = LEGENDA[id];
+  return { jenis: "legenda", legenda: id, judul: l.nama, teks: l.teks, pilihan: l.pilihan.map((p) => ({ id: p.id, label: p.label, ket: kataPilihan(p), mati: !!p.bayar && g.uang < p.bayar })) };
+}
+function jawabLegenda(g: Permainan, v: Pelayaran, id: IdLegenda, pilih: string, r: Acak): string {
+  const p = (LEGENDA[id] as Legenda).pilihan.find((x) => x.id === pilih)!; let x = r(), a = p.hasil[p.hasil.length - 1]; for (const h of p.hasil) { if (x < h.p) { a = h; break; } x -= h.p; }
+  g.legenda[id] ??= g.dunia.hari; const uang = (a.uang ?? 0) - (p.bayar ?? 0); if (uang) { g.uang += uang; bukukan(g, "harta", uang); }
+  g.semangat = batas(g.semangat + (a.semangat ?? 0), 0, 100); g.amanah = batas(g.amanah + (a.amanah ?? 0), 0, 100); rusak(g, -(a.lambung ?? 0), -(a.layar ?? 0));
+  v.tunda += a.tunda ?? 0; v.sisa -= 147 * (a.hemat ?? 0);
+  if (a.bekal) g.bekal += Math.min(Math.ceil(g.kru * a.bekal), Math.max(0, Math.floor(ruang(g) / BERAT_BEKAL)));
+  if (a.kru && Math.floor(g.kru) < KAPAL_DAGANG[g.kapal].kru) g.kru += a.kru;
+  if (a.peta && !dapatPeta(g, r)) { g.uang += 15; bukukan(g, "harta", 15); return `${a.pesan} Tidak berguna buat lo, tapi laku 15 perak.`; }
+  return a.pesan;
+}
+export const HARGA_PETA = 25, SEWA_GALI = 10, HARI_GALI = 3, PETA_PALSU = 0.25;
+const belumKetemu = (g: Permainan) => DAFTAR_RELIK.filter((i) => !(i in g.relik));
+/** Satu peta dalam satu waktu. Reliknya diusahakan bukan di pelabuhan tempat lo sekarang. */
+function dapatPeta(g: Permainan, r: Acak): boolean {
+  const sisa = belumKetemu(g), jauh = sisa.filter((i) => RELIK[i].di !== g.di); if (g.harta || !sisa.length) return false;
+  g.harta = { relik: pilihDari(r, jauh.length ? jauh : sisa), palsu: r() < PETA_PALSU, dicari: [] }; return true;
+}
+export const adaPenjualPeta = (g: Permainan) => !g.laut && !!g.tawaran[g.di]?.peta && !g.harta && belumKetemu(g).length > 0;
+export function beliPeta(g: Permainan): Jawab {
+  if (!adaPenjualPeta(g)) return tidak("Tidak ada yang menjual peta di sini."); if (g.uang < HARGA_PETA) return tidak("Uang tidak cukup.");
+  g.uang -= HARGA_PETA; bukukan(g, "harta", -HARGA_PETA); g.tawaran[g.di]!.peta = false; dapatPeta(g, acakDari(g)); return ya("Petanya jadi milik lo. Baca di Kabin, Legenda.");
+}
+/** Menggali di pelabuhan ini. Salah tempat hanya membuang waktu dan sewa, dan peta palsu baru ketahuan di tempat yang benar. */
+export function gali(g: Permainan): Jawab {
+  const h = g.harta; if (!h || g.laut) return tidak("Lo tidak memegang peta harta."); if (h.dicari.includes(g.di)) return tidak("Di sini sudah digali."); if (g.uang < SEWA_GALI) return tidak("Uang tidak cukup buat menyewa penggali.");
+  g.uang -= SEWA_GALI; bukukan(g, "harta", -SEWA_GALI); tungguDiPelabuhan(g, HARI_GALI);
+  if (RELIK[h.relik].di !== g.di) { h.dicari.push(g.di); return ya(`Tiga hari menggali di ${g.di}, tidak ada apa-apa. Baca lagi petunjuknya.`); }
+  g.harta = null; if (h.palsu) return ya("Tempatnya cocok, tapi cuma ada batu bertulis: tertipu. Petanya palsu.");
+  g.relik[h.relik] = { hari: g.dunia.hari, nasib: "simpan" }; cekTujuan(g); return ya(`Ketemu! ${RELIK[h.relik].nama}.`);
+}
+export function jualRelik(g: Permainan, i: IdRelik): Jawab {
+  const x = g.relik[i]; if (g.laut || x?.nasib !== "simpan") return tidak("Tidak bisa dijual."); x.nasib = "jual"; g.uang += RELIK[i].harga; bukukan(g, "harta", RELIK[i].harga); cekTujuan(g); return ya(`${RELIK[i].nama} terjual ${rp(RELIK[i].harga)} perak.`);
+}
+/** Relik hanya bisa diserahkan ke penguasa tempat asalnya. */
+export function serahRelik(g: Permainan, i: IdRelik): Jawab {
+  const x = g.relik[i]; if (g.laut || x?.nasib !== "simpan" || RELIK[i].di !== g.di) return tidak("Serahkan di pelabuhan asalnya."); const p = pihakDi(g, g.di);
+  x.nasib = "serah"; ubahSikap(g, p, "Mengembalikan pusaka", 3, 5); g.amanah = batas(g.amanah + 6, 0, 100); cekTujuan(g); return ya(`${PIHAK[p]} menerima ${RELIK[i].nama}. Amanah naik 6.`);
 }
 function rusak(g: Permainan, l: number, y: number) { g.lambung = batas(g.lambung - l, 8, 100); g.layar = batas(g.layar - y, 10, 100); }
 
@@ -583,6 +647,7 @@ export function jawab(g: Permainan, id: string): Jawab {
   const s = g.soal, v = g.laut; if (!s || !v) return tidak("Tidak ada kejadian.");
   const r = acakDari(g), tab = tingkat(g, "tabib"), p = s.pilihan.find((x) => x.id === id); if (!p || p.mati) return tidak("Tidak bisa memilih itu.");
   let pesan = ""; g.soal = null;
+  if (s.legenda) { pesan = jawabLegenda(g, v, s.legenda, id, r); cekTujuan(g); if (v.sisa <= 0 && v.tunda <= 0) tiba(g); return ya(pesan); }
   switch (`${s.jenis}:${id}`) {
     case "perompak:hindar": case "patroli:hindar": case "pungutan:hindar":
       if (r() < peluangHindar(g, s.musuh!)) { v.tunda++; pesan = "Lolos. Layar mereka hilang di belakang."; }

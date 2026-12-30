@@ -1,6 +1,7 @@
 import { acakDari } from "./acak.js";
 import { ALAMI, BARANG, INFO_BARANG, KAPAL_DAGANG, LETAK, PELABUHAN } from "./data.js";
 import * as E from "./ekonomi.js";
+import { DAFTAR_LEGENDA, DAFTAR_RELIK, LEGENDA, RELIK } from "./legenda.js";
 import { bawaKabar, buatPapan, giliran, kabarSendiri, pedagangBaru, UPAH } from "./pedagang.js";
 import { buatLaga, KAPAL, langkah, nakhoda, taktikVOC, tipe } from "./perang.js";
 const SKALA = 0.12, SAINGAN = 13, BERAT_BEKAL = 4e-3, HARGA_BEKAL = 0.05, BERAT_MERIAM = 0.5, HARGA_MERIAM = 45;
@@ -30,9 +31,10 @@ const LAMA = {
 };
 const sikapBaru = () => ({ banten: {}, jawa: {}, banjar: {}, gowa: {}, banda: {}, palembang: {}, aceh: {}, voc: {} });
 const catatanBaru = (asal, hari) => ({ gaji: 0, buku: [], capai: {}, kota: [asal], rekor: { jual: null, bulan: null, kaya: { n: 0, hari } } });
+const legendaBaru = () => ({ legenda: {}, relik: {}, harta: null });
 function naikkanVersi(x) {
   const g = x;
-  if (!g?.dunia || g.versi > 5) return null;
+  if (!g?.dunia || g.versi > 6) return null;
   if (g.versi === 1) {
     Object.assign(g, { versi: 2, lama: "bebas", sikap: sikapBaru(), jalan: null, tamat: null, terus: true });
     g.hitung.selundup = 0;
@@ -55,7 +57,8 @@ function naikkanVersi(x) {
     for (let i = 0; i < g.tujuan; i++) g.capai[`t${i}`] = null;
   }
   if (g.versi === 4) Object.assign(g, { versi: 5, tunggak: 0, sita: 0 });
-  return g.versi === 5 ? g : null;
+  if (g.versi === 5) Object.assign(g, { versi: 6, ...legendaBaru() });
+  return g.versi === 6 ? g : null;
 }
 function permainanBaru(benih, asal = "Gresik", lama2 = "sedang") {
   const inti = { rng: benih >>> 0 }, r = acakDari(inti), dunia = E.buatDunia(SKALA);
@@ -67,9 +70,10 @@ function permainanBaru(benih, asal = "Gresik", lama2 = "sedang") {
     for (const s of saingan) giliran(dunia, s, papan, r);
   }
   const g = {
-    versi: 5,
+    versi: 6,
     tunggak: 0,
     sita: 0,
+    ...legendaBaru(),
     ...catatanBaru(asal, dunia.hari),
     lama: typeof lama2 === "number" ? "bebas" : lama2,
     sikap: sikapBaru(),
@@ -469,7 +473,7 @@ function isiTawaran(g) {
     const t = r() < 0.5 ? 1 : r() < 0.7 ? 2 : 3;
     awak.push({ nama, asal: g.di, peran: pilihDari(r, ["mudi", "meriam", "dagang", "tabib"]), tingkat: t, upah: [0.6, 1.4, 2.8][t - 1] });
   }
-  g.tawaran[g.di] = { hari: g.dunia.hari, kontrak, awak, ditraktir: false };
+  g.tawaran[g.di] = { hari: g.dunia.hari, kontrak, awak, ditraktir: false, peta: r() < 0.5 };
 }
 function terima(g, id) {
   const t = g.tawaran[g.di], k = t?.kontrak.find((x) => x.id === id);
@@ -549,7 +553,10 @@ const CAPAIAN = [
   { id: "kontrak10", teks: "Menepati sepuluh kontrak", hadiah: 20, target: 10, kini: (g) => g.hitung.kontrak },
   { id: "bandar", teks: "Singgah di semua pelabuhan", hadiah: 50, target: PELABUHAN.length, kini: (g) => g.kota.length },
   { id: "sahabat3", teks: "Bersahabat dengan tiga penguasa", hadiah: 40, target: 3, kini: (g) => Object.keys(PIHAK).filter((p) => sikap(g, p) >= 6).length },
-  { id: "menang3", teks: "Menangkan tiga pertempuran", hadiah: 50, target: 3, kini: (g) => g.hitung.menang }
+  { id: "menang3", teks: "Menangkan tiga pertempuran", hadiah: 50, target: 3, kini: (g) => g.hitung.menang },
+  { id: "relik1", teks: "Menemukan relik pertama", hadiah: 10, target: 1, kini: (g) => Object.keys(g.relik).length },
+  { id: "relikSemua", teks: "Menemukan semua relik", hadiah: 50, target: DAFTAR_RELIK.length, kini: (g) => Object.keys(g.relik).length },
+  { id: "legenda10", teks: "Mencatat sepuluh legenda dan keanehan", hadiah: 20, target: 10, kini: (g) => Object.keys(g.legenda).length }
 ];
 const daftarCapaian = (g) => [...TUJUAN.map((t, i) => ({ teks: t.teks, hadiah: t.hadiah, hari: g.capai[`t${i}`] })), ...CAPAIAN.map((c) => ({ teks: c.teks, hadiah: c.hadiah, hari: g.capai[c.id], kini: Math.min(c.target, Math.floor(c.kini(g))), target: c.target }))];
 function hadiahi(g, id, teks, hadiah) {
@@ -603,7 +610,8 @@ function berangkat(g, ke) {
     rencana.push({ pada: 0.3 + r() * 0.45, jenis: gelap && r() < 0.8 ? "patroli" : voc && r() < 0.5 ? "pungutan" : "perompak" });
   }
   const biasa = ["badai", "badai", "karam", "papasan", "papasan", "tenang", "sakit", "karang", "ikan"];
-  if (r() < 0.35 + total / 2600) rencana.push({ pada: 0.12 + r() * 0.75, jenis: pilihDari(r, biasa) });
+  const aneh = (j) => ["karam", "papasan", "ikan", "tenang"].includes(j) && r() < 0.75 ? "legenda" : j;
+  if (r() < 0.35 + total / 2600) rencana.push({ pada: 0.12 + r() * 0.75, jenis: aneh(pilihDari(r, biasa)) });
   rencana.sort((a, b) => a.pada - b.pada);
   g.laut = { dari: g.di, ke, berangkat: g.dunia.hari, sisa: total, total, tunda: 0, rencana };
   g.hitung.pelayaran++;
@@ -786,9 +794,124 @@ function buatSoal(g, jenis) {
       return s("Kru jatuh sakit", tingkat(g, "tabib") ? "Tabib lo sudah menyiapkan ramuan." : "Demam menyebar di geladak bawah.", [{ id: "rawat", label: tingkat(g, "tabib") ? "Serahkan ke tabib" : "Istirahatkan", ket: tingkat(g, "tabib") ? "Tidak ada yang gugur" : "Tambah 1 hari" }, { id: "paksa", label: "Tetap bekerja", ket: "Bisa kehilangan orang" }]);
     case "ikan":
       return s("Kawanan ikan", "Laut di sekitar kapal berkilat perak.", [{ id: "tangkap", label: "Tebar jala", ket: "Bekal bertambah, semangat naik" }]);
+    case "legenda":
+      return soalLegenda(g, r);
     default:
       return s("Kru memberontak", "Mereka berkumpul di depan kamar lo. Semangat sudah habis.", [{ id: "bayar", label: `Bagi ${rp(g.kru * 1.5)} perak`, ket: "Mereka tenang", mati: g.uang < g.kru * 1.5 }, { id: "janji", label: "Berjanji akan mampir", ket: `Berhasil ${Math.round(batas(g.amanah, 10, 90))}%, sesuai amanah` }]);
   }
+}
+function kataAkibat(a) {
+  const o = [], hari = (n) => `${String(n).replace(".", ",")} hari`, naik = (n, t) => {
+    if (n) o.push(`${t} ${n > 0 ? "naik" : "turun"} ${Math.abs(n)}`);
+  };
+  if (a.uang) o.push(a.uang > 0 ? `dapat ${a.uang} perak` : `hilang ${-a.uang} perak`);
+  if (a.peta) o.push("dapat peta harta");
+  if (a.bekal) o.push(`bekal ${hari(a.bekal)}`);
+  if (a.kru) o.push("tambah 1 kru");
+  if (a.hemat) o.push(`hemat ${hari(a.hemat)}`);
+  naik(a.semangat, "semangat");
+  naik(a.amanah, "amanah");
+  naik(a.lambung, "lambung");
+  naik(a.layar, "layar");
+  if (a.tunda) o.push(`tambah ${hari(a.tunda)}`);
+  return o.join(" dan ") || "tidak terjadi apa-apa";
+}
+const kataPilihan = (p) => {
+  const t = `${p.bayar ? `bayar ${p.bayar} perak. ` : ""}${p.hasil.map((a) => `${a.p < 1 ? `${Math.round(a.p * 100)}% ` : ""}${kataAkibat(a)}`).join(", ")}`;
+  return t[0].toUpperCase() + t.slice(1);
+};
+const legendaCocok = (g) => DAFTAR_LEGENDA.filter((i) => {
+  const l = LEGENDA[i], v = g.laut;
+  return (!l.wilayah || l.wilayah.includes(v.dari) || l.wilayah.includes(v.ke)) && (!l.tahun || l.tahun.includes(E.tahun(g.dunia)));
+});
+function soalLegenda(g, r) {
+  const cocok = legendaCocok(g), baru = cocok.filter((i) => !(i in g.legenda)), id = pilihDari(r, baru.length && r() < 0.85 ? baru : cocok), l = LEGENDA[id];
+  return { jenis: "legenda", legenda: id, judul: l.nama, teks: l.teks, pilihan: l.pilihan.map((p) => ({ id: p.id, label: p.label, ket: kataPilihan(p), mati: !!p.bayar && g.uang < p.bayar })) };
+}
+function jawabLegenda(g, v, id, pilih, r) {
+  const p = LEGENDA[id].pilihan.find((x2) => x2.id === pilih);
+  let x = r(), a = p.hasil[p.hasil.length - 1];
+  for (const h of p.hasil) {
+    if (x < h.p) {
+      a = h;
+      break;
+    }
+    x -= h.p;
+  }
+  g.legenda[id] ??= g.dunia.hari;
+  const uang = (a.uang ?? 0) - (p.bayar ?? 0);
+  if (uang) {
+    g.uang += uang;
+    bukukan(g, "harta", uang);
+  }
+  g.semangat = batas(g.semangat + (a.semangat ?? 0), 0, 100);
+  g.amanah = batas(g.amanah + (a.amanah ?? 0), 0, 100);
+  rusak(g, -(a.lambung ?? 0), -(a.layar ?? 0));
+  v.tunda += a.tunda ?? 0;
+  v.sisa -= 147 * (a.hemat ?? 0);
+  if (a.bekal) g.bekal += Math.min(Math.ceil(g.kru * a.bekal), Math.max(0, Math.floor(ruang(g) / BERAT_BEKAL)));
+  if (a.kru && Math.floor(g.kru) < KAPAL_DAGANG[g.kapal].kru) g.kru += a.kru;
+  if (a.peta && !dapatPeta(g, r)) {
+    g.uang += 15;
+    bukukan(g, "harta", 15);
+    return `${a.pesan} Tidak berguna buat lo, tapi laku 15 perak.`;
+  }
+  return a.pesan;
+}
+const HARGA_PETA = 25, SEWA_GALI = 10, HARI_GALI = 3, PETA_PALSU = 0.25;
+const belumKetemu = (g) => DAFTAR_RELIK.filter((i) => !(i in g.relik));
+function dapatPeta(g, r) {
+  const sisa = belumKetemu(g), jauh = sisa.filter((i) => RELIK[i].di !== g.di);
+  if (g.harta || !sisa.length) return false;
+  g.harta = { relik: pilihDari(r, jauh.length ? jauh : sisa), palsu: r() < PETA_PALSU, dicari: [] };
+  return true;
+}
+const adaPenjualPeta = (g) => !g.laut && !!g.tawaran[g.di]?.peta && !g.harta && belumKetemu(g).length > 0;
+function beliPeta(g) {
+  if (!adaPenjualPeta(g)) return tidak("Tidak ada yang menjual peta di sini.");
+  if (g.uang < HARGA_PETA) return tidak("Uang tidak cukup.");
+  g.uang -= HARGA_PETA;
+  bukukan(g, "harta", -HARGA_PETA);
+  g.tawaran[g.di].peta = false;
+  dapatPeta(g, acakDari(g));
+  return ya("Petanya jadi milik lo. Baca di Kabin, Legenda.");
+}
+function gali(g) {
+  const h = g.harta;
+  if (!h || g.laut) return tidak("Lo tidak memegang peta harta.");
+  if (h.dicari.includes(g.di)) return tidak("Di sini sudah digali.");
+  if (g.uang < SEWA_GALI) return tidak("Uang tidak cukup buat menyewa penggali.");
+  g.uang -= SEWA_GALI;
+  bukukan(g, "harta", -SEWA_GALI);
+  tungguDiPelabuhan(g, HARI_GALI);
+  if (RELIK[h.relik].di !== g.di) {
+    h.dicari.push(g.di);
+    return ya(`Tiga hari menggali di ${g.di}, tidak ada apa-apa. Baca lagi petunjuknya.`);
+  }
+  g.harta = null;
+  if (h.palsu) return ya("Tempatnya cocok, tapi cuma ada batu bertulis: tertipu. Petanya palsu.");
+  g.relik[h.relik] = { hari: g.dunia.hari, nasib: "simpan" };
+  cekTujuan(g);
+  return ya(`Ketemu! ${RELIK[h.relik].nama}.`);
+}
+function jualRelik(g, i) {
+  const x = g.relik[i];
+  if (g.laut || x?.nasib !== "simpan") return tidak("Tidak bisa dijual.");
+  x.nasib = "jual";
+  g.uang += RELIK[i].harga;
+  bukukan(g, "harta", RELIK[i].harga);
+  cekTujuan(g);
+  return ya(`${RELIK[i].nama} terjual ${rp(RELIK[i].harga)} perak.`);
+}
+function serahRelik(g, i) {
+  const x = g.relik[i];
+  if (g.laut || x?.nasib !== "simpan" || RELIK[i].di !== g.di) return tidak("Serahkan di pelabuhan asalnya.");
+  const p = pihakDi(g, g.di);
+  x.nasib = "serah";
+  ubahSikap(g, p, "Mengembalikan pusaka", 3, 5);
+  g.amanah = batas(g.amanah + 6, 0, 100);
+  cekTujuan(g);
+  return ya(`${PIHAK[p]} menerima ${RELIK[i].nama}. Amanah naik 6.`);
 }
 function rusak(g, l, y) {
   g.lambung = batas(g.lambung - l, 8, 100);
@@ -801,6 +924,12 @@ function jawab(g, id) {
   if (!p || p.mati) return tidak("Tidak bisa memilih itu.");
   let pesan = "";
   g.soal = null;
+  if (s.legenda) {
+    pesan = jawabLegenda(g, v, s.legenda, id, r);
+    cekTujuan(g);
+    if (v.sisa <= 0 && v.tunda <= 0) tiba(g);
+    return ya(pesan);
+  }
   switch (`${s.jenis}:${id}`) {
     case "perompak:hindar":
     case "patroli:hindar":
@@ -1015,30 +1144,39 @@ export {
   BERAT_BEKAL,
   BERAT_MERIAM,
   CAPAIAN,
+  DAFTAR_LEGENDA,
+  DAFTAR_RELIK,
   GELAR,
   HARGA_BEKAL,
   HARGA_KRU,
   HARGA_MERIAM,
+  HARGA_PETA,
   HARGA_TRAKTIR,
+  HARI_GALI,
   INFO_BARANG,
   JALAN,
   KAPAL_DAGANG,
   KOTA,
   LAMA,
   LAMA_GUDANG,
+  LEGENDA,
   MAKS_AWAK,
   MODAL_ULANG,
   MUAT_GUDANG,
   PELABUHAN,
   PERAN,
+  PETA_PALSU,
   PIHAK,
   RAMPASAN,
+  RELIK,
   SAINGAN,
   SEJARAH,
+  SEWA_GALI,
   SEWA_GUDANG,
   SKALA,
   TARIF_RAWAT,
   TUJUAN,
+  adaPenjualPeta,
   adu,
   alasanSikap,
   anginKe,
@@ -1053,6 +1191,7 @@ export {
   beli,
   beliBekal,
   beliKapal,
+  beliPeta,
   belumSiap,
   berangkat,
   biayaPerbaikan,
@@ -1061,6 +1200,7 @@ export {
   cekTujuan,
   daftarCapaian,
   fmtTon,
+  gali,
   gelapDi,
   hargaTukar,
   hariBekal,
@@ -1070,6 +1210,7 @@ export {
   jamu,
   jawab,
   jual,
+  jualRelik,
   kabarKedai,
   kataSikap,
   kekayaan,
@@ -1078,6 +1219,7 @@ export {
   labaBulan,
   laju,
   lama,
+  legendaCocok,
   lengkapiKru,
   lepasAwak,
   maksBeli,
@@ -1105,6 +1247,7 @@ export {
   rawatBulanan,
   rp,
   ruang,
+  serahRelik,
   serahkanPesanan,
   sewaAwak,
   sewaGudang,

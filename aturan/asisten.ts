@@ -5,6 +5,7 @@
 import { ALAMI, BARANG, INFO_BARANG, KAPAL_DAGANG, PELABUHAN, type Barang, type Pelabuhan } from "./data.js";
 import { PANGKAT, tahun } from "./ekonomi.js";
 import { KAPAL } from "./perang.js";
+import { LEGENDA, type Akibat, type Legenda } from "./legenda.js";
 import { mendesak, saatDicegat } from "./panglima.js";
 import * as G from "./permainan.js";
 
@@ -106,6 +107,12 @@ function saatKejadian(g: G.Permainan): Saran[] {
     case "tenang": return cukup < 2 || g.semangat > 55 ? pilih("dayung", "Dayung saja.", cukup < 2 ? "Bekal kita tidak cukup buat menunggu." : `Semangat kru masih ${Math.round(g.semangat)}, mereka kuat.`) : pilih("tunggu", "Tunggu angin.", `Semangat kru tinggal ${Math.round(g.semangat)}, jangan dipaksa.`);
     case "sakit": return pilih("rawat", "Rawat mereka.", G.tingkat(g, "tabib") ? "Ada tabib, jadi tidak ada waktu terbuang." : "Sehari lebih murah daripada kehilangan orang.");
     case "ikan": return pilih("tangkap", "Tebar jala!", "Bekal dan semangat naik, tidak ada ruginya.", "senang");
+    case "legenda": {
+      const l: Legenda = LEGENDA[s.legenda!], h = KAPAL_DAGANG[g.kapal].harga;      // peluangnya sama dengan yang tertulis di tombol
+      const nilai = (a: Akibat) => (a.uang ?? 0) + (a.semangat ?? 0) * (g.semangat < 50 ? 1 : 0.4) + (a.amanah ?? 0) * 4 + (a.peta && !g.harta ? 30 : 0) + (a.bekal ?? 0) * g.kru * G.HARGA_BEKAL + ((a.hemat ?? 0) - (a.tunda ?? 0)) * sehari * (cukup < 2 ? 3 : 1) + (a.lambung ?? 0) * 0.0016 * h + (a.layar ?? 0) * 0.0006 * h;
+      const [p] = l.pilihan.filter((x) => boleh(x.id)).map((x) => ({ x, n: x.hasil.reduce((a, b) => a + b.p * nilai(b), -(x.bayar ?? 0)) })).sort((a, b) => b.n - a.n);
+      return pilih(p.x.id, `${p.x.label}.`, l.mistis ? "Soal gaibnya gue tidak tahu. Dari untung ruginya, ini yang paling masuk akal." : "Dari peluang yang tertulis, ini yang paling masuk akal.");
+    }
     default: return boleh("bayar") ? pilih("bayar", "Bagi uangnya.", "Kalau janji kita tidak dipercaya, mereka menjarah hampir sepertiga muatan.", "waspada") : pilih("janji", "Kita cuma bisa berjanji.", "Uangnya tidak cukup.", "waspada");
   }
 }
