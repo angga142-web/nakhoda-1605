@@ -37,6 +37,7 @@ function diPelabuhan(g) {
   const o = mendesak(g), t = KAPAL_DAGANG[g.kapal];
   if (G.tutup(g, g.di)) return [{ teks: `${g.di} sedang ditutup. Kita pindah pelabuhan dulu.`, alasan: "Selama ditutup tidak ada jual beli di sini.", nada: "waspada" }];
   for (const k of g.kontrak) if (k.jenis === "pesanan" && k.ke === g.di && k.barang && (g.palka[k.barang]?.ton ?? 0) >= k.ton - 0.05) o.push({ teks: `Pesanan ${k.siapa} sudah bisa diserahkan.`, alasan: `Bayarannya ${G.rp(k.bayar)} perak.`, nada: "senang", aksi: { jenis: "tab", tab: "kontrak" } });
+  if (g.tunggak && g.uang < 0) o.push({ teks: "Kas kita minus, kapal bisa disita.", alasan: G.peringatanSita(g), nada: "waspada", aksi: { jenis: "tab", tab: "kapal" } });
   if (g.semangat < 40) o.push({ teks: "Jamu kru sebentar, mereka capek.", alasan: `Semangat tinggal ${Math.round(g.semangat)}. Di bawah 18 mereka bisa memberontak.`, nada: "waspada", aksi: { jenis: "tab", tab: "kapal" } });
   for (const b of BARANG) {
     const x = g.palka[b];

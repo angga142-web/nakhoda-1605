@@ -9,7 +9,7 @@ Rencana lengkap, riset, dan sumber sejarah ada di `RENCANA.md` (salinan 29 Des 2
 ## Perintah
 
     npm ci
-    npm run tes        # 23 tes aturan, sekitar 15 detik
+    npm run tes        # 25 tes aturan, sekitar 15 detik
     npm run cek        # tipe TypeScript, hanya aturan/ simulasi/ tes/
     npm run bangun     # aturan/*.ts -> tampilan/aturan/*.js
     npm run layar      # main satu putaran penuh di browser, gambar ke hasil/layar/ (butuh Playwright Python)
@@ -57,7 +57,8 @@ Main dari HP: https://angga142-web.github.io/nakhoda-1605/ . Tiap push ke `main`
 - Setiap perubahan uang atau nilai barang harus lewat `bukukan(g, pos, n)` supaya neraca cocok, ada tesnya. Pos `kapal` (kapal dan meriam) tidak masuk laba rugi. Buku disimpan 36 bulan.
 - `TUJUAN` berurutan, `CAPAIAN` boleh diraih kapan saja. Tanggal keduanya ada di `g.capai`; `null` berarti diraih sebelum tanggalnya dicatat.
 - Tombol Berlayar hanya ada di peta. `belumSiap(g, ke)` memberi alasan untuk layar konfirmasi. Di peta Asih memakai `saranRute`, Angga memakai `amanRute`.
-- `Permainan` versi 4 menambah upah bulanan, buku, dan pencapaian. Versi 3 menambah Palembang dan Aceh. Jalur peta untuk tiap pasang pelabuhan ada di `JALUR` (`peta.js`).
+- Kas minus di 3 gajian berturut-turut (`g.tunggak`, `BATAS_TUNGGAK`) berarti `sitaKapal`: kapal, meriam, dan muatan dilelang setengah harga, titipan batal, amanah turun 10, mulai lagi dari mayang dengan kas minimal 300. Gudang tetap. Utang sesudahnya dibatasi `BATAS_UTANG`, karena tanpa itu bisa jadi belasan ribu dan mustahil dilunasi. Di laut, penyitaan menunggu sampai lewat sehari di pelabuhan.
+- `Permainan` versi 5 menambah `tunggak` dan `sita`. Versi 4 menambah upah bulanan, buku, dan pencapaian. Versi 3 menambah Palembang dan Aceh. Jalur peta untuk tiap pasang pelabuhan ada di `JALUR` (`peta.js`).
 - `u.atas` menentukan layar: `kota`, `kabin`, `peta`, atau `ruang` (isi ruang dari `u.tab`). Di laut memakai `u.dilaut`.
 - `window.nakhoda.g` membuka keadaan permainan di konsol. Berguna untuk tes.
 
@@ -67,7 +68,7 @@ Main dari HP: https://angga142-web.github.io/nakhoda-1605/ . Tiap push ke `main`
 - Mata uang bernama perak (dulu real).
 - Kapal tidak boleh berangkat dari pasar atau kota, karena pemain pernah salah tekan.
 - Dagang adalah inti. Duel harus singkat dan selalu bisa dilewati (hindari, bayar, otomatis).
-- Kalah tidak pernah menghapus kapal. Paling banyak separuh muatan dan 15% uang hilang.
+- Kalah duel tidak pernah menghapus kapal. Satu-satunya cara kehilangan kapal adalah disita karena kas minus, supaya pemain hati-hati berdagang. Kalah duel paling banyak separuh muatan dan 15% uang hilang.
 - Tidak menjual uang game atau kapal. Pemasukan nanti hanya dari hiasan.
 - Orang tidak pernah jadi barang dagangan. Tragedi Banda 1621 ditulis serius.
 - Nama, gambar, teks, dan musik High Seas Trader tidak dipakai. Semua aset dibuat sendiri. "Nakhoda 1605" nama kerja, ketersediaannya belum dicek.
@@ -84,7 +85,7 @@ Dari hasil simulasi terakhir:
 - Gambar kota adalah gambaran bebas arsitektur daerah, belum dicek ke ahli sejarah.
 - Padewakang selalu kalah lawan perompak kalau bertarung. Mungkin wajar, belum diputuskan.
 - Warisan dengan perawatan kapal 2,4% dan target kekayaan 45.000, 75.000, dan 170.000 di `LAMA`: sedang bebas 66, penyelundup 67, VOC 68 (80 permainan); pendek 65, 65, 67 (60); panjang 61, 60, 64 (24). Hasil 16 permainan di `hasil/pemain.txt` meleset sampai sekitar 10 angka, jadi pakai minimal 60 benih untuk menyetel. Target penyelundup ada di `LAMA[..].selundup`.
-- Bot asal-asalan punya sekitar 6.200 perak setelah 2 tahun, 3 dari 240 bangkrut. Bot pintar 17.500. Angga memutuskan bangkrut boleh terjadi. Kampanye penuh berakhir minus: VOC 5 dari 60 (pendek) dan 8 dari 80 (sedang), penyelundup 3 dan 4, bebas 1 dan 0. Kas minus belum punya akibat selain semangat kru turun.
+- Bot asal-asalan punya sekitar 6.200 perak setelah 2 tahun, 3 dari 240 bangkrut. Bot pintar 17.500. Angga memutuskan bangkrut boleh terjadi. Yang pernah disita: asal-asalan 6 dari 240 dalam 2 tahun, pintar 0 dari 100. Kampanye penuh: VOC 5 dari 60 (pendek) dan 8 dari 80 (sedang), penyelundup 8 dan 5, bebas 1 dan 0.
 - Di dunia 100 bot, 2 sampai 3 dari 10 pendatang setelah 1621 bangkrut. Tidak terjadi di mode solo, tapi penting untuk online.
 - Dagang pertama yang mengejar angka hijau terbesar rugi di 10% dunia (Gresik ke Makassar) sampai 29% (Makassar ke Gresik), karena kabarnya lama. Saran pertama Asih rugi di sekitar 2% (4 dari 239 dunia, 7 pelabuhan), ada tesnya.
 - Pemain yang selalu menurut Asih punya sekitar 11.900 perak setelah 2 tahun (24 dunia, terendah 5.200, diukur sebelum upah bulanan). Asih terlalu sering menyuruh menunggu: sekitar 110 kali menginap dalam 2 tahun.

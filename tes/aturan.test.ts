@@ -131,7 +131,7 @@ test("pencapaian: hadiahnya masuk kas sekali saja dan tanggalnya tercatat", () =
 });
 test("simpanan versi 3 dapat neraca dan pencapaian tanpa hadiah ganda", () => {
   const g = JSON.parse(JSON.stringify(G.permainanBaru(8, "Banten"))); g.versi = 3; g.tujuan = 2; for (const k of ["gaji", "buku", "capai", "kota", "rekor"]) delete g[k];
-  const b = G.naikkanVersi(g)!, kas = b.uang; assert.equal(b.versi, 4); assert.deepEqual(b.capai, { t0: null, t1: null }); G.cekTujuan(b); assert.equal(b.uang, kas); G.tungguDiPelabuhan(b, 40); assert.ok(b.buku.length >= 2);
+  const b = G.naikkanVersi(g)!, kas = b.uang; assert.equal(b.versi, 5); assert.equal(b.tunggak, 0); assert.deepEqual(b.capai, { t0: null, t1: null }); G.cekTujuan(b); assert.equal(b.uang, kas); G.tungguDiPelabuhan(b, 40); assert.ok(b.buku.length >= 2);
 });
 import { saranRute } from "../aturan/asisten.js";
 import { amanRute } from "../aturan/panglima.js";
@@ -143,4 +143,20 @@ test("peta: Asih dan Angga berpendapat untuk tiap jalur tanpa mengubah permainan
     assert.equal(JSON.stringify(g), a);
   }
   assert.ok(teks.size >= 3, [...teks].join());
+});
+test("kas minus tiga gajian berturut-turut: kapal disita sekali, neraca cocok, dan pemain masih bisa main", () => {
+  const siap = () => { const g = G.permainanBaru(9, "Gresik"); g.kapal = "pencalang"; g.kru = 25; g.meriam = 2; g.uang = 5000; assert.ok(G.beli(g, "beras", 10).ok); g.uang = -200; return g; }, gajian = (g: G.Permainan) => G.tungguDiPelabuhan(g, G.hariGajian(g));
+  const g = siap(), n = (x: G.Permainan) => { const p = G.posisi(x); return p.kas + p.palka + p.gudang + p.utang + p.gaji; }, awal = n(g), catat = g.buku.reduce((a, b) => a + Object.values(b.pos).reduce((x, y) => x + y, 0), 0);
+  gajian(g); assert.equal(g.tunggak, 1); gajian(g); assert.equal(g.tunggak, 2); assert.equal(g.kapal, "pencalang"); assert.ok(g.berita.some((t) => t.startsWith("Kas minus"))); assert.ok(G.belumSiap(g, "Banten").some((t) => t.includes("disita")));
+  gajian(g); assert.equal(g.kapal, "mayang"); assert.equal(g.sita, 1); assert.equal(g.tunggak, 0); assert.equal(G.muatDagang(g), 0); assert.ok(g.uang >= 295); assert.ok(g.berita.some((t) => t.startsWith("Kapal disita: ")));
+  const buku = g.buku.reduce((a, b) => a + Object.values(b.pos).reduce((x, y) => x + y, 0), 0) - catat; assert.ok(Math.abs(n(g) - awal - buku) < 1e-3, `${n(g) - awal} lawan ${buku}`); assert.ok(G.berangkat(g, "Banten").ok);
+  const x = siap(); x.uang = -20000; x.tunggak = 2; gajian(x); assert.equal(x.sita, 1); assert.ok(x.utang <= G.BATAS_UTANG && x.uang >= 295);
+  const h = siap(); gajian(h); gajian(h); h.uang = 9000; gajian(h); assert.equal(h.tunggak, 0); assert.equal(h.kapal, "pencalang");
+});
+test("sita menunggu kapal berlabuh, dan batal kalau kas sempat ditutup", () => {
+  for (const lunas of [true, false]) {
+    const g = G.permainanBaru(9, "Gresik"); g.kapal = "padewakang"; g.kru = 15; g.bekal = 900; G.tungguDiPelabuhan(g, G.hariGajian(g) - 1); g.uang = -500; g.tunggak = 2; assert.ok(G.berangkat(g, "Banten").ok); g.laut!.rencana = [];
+    G.hariLaut(g); assert.equal(g.tunggak, 3); assert.equal(g.kapal, "padewakang"); g.semangat = 100; while (g.laut) G.hariLaut(g);
+    assert.equal(g.kapal, "padewakang"); assert.ok(!G.berangkat(g, "Gresik").ok); if (lunas) g.uang = 50; G.tungguDiPelabuhan(g, 1); assert.equal(g.kapal, lunas ? "padewakang" : "mayang"); assert.equal(g.tunggak, 0);
+  }
 });
