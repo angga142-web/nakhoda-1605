@@ -65,7 +65,7 @@ function diPelabuhan(g) {
   if (d[0]) o.push({ teks: `Bawa ${G.fmtTon(d[0].ton)} ${d[0].barang} ke ${d[0].ke}.`, alasan: `Perkiraan untung bersih ${G.rp(d[0].untung)} perak dalam ${G.lama(g, d[0].ke)} hari. Kabar harganya dari ${kabar(d[0].ke)}, jadi bisa meleset.`, nada: "senang", aksi: { jenis: "beli", barang: d[0].barang, ton: d[0].ton, ke: d[0].ke } });
   const l = d.find((x) => x.ke !== d[0].ke);
   if (l) o.push({ teks: `Pilihan lain: ${G.fmtTon(l.ton)} ${l.barang} ke ${l.ke}.`, alasan: `Kira-kira ${G.rp(l.untung)} perak dalam ${G.lama(g, l.ke)} hari, bahaya ${G.bahaya(g, l.ke)}.`, nada: "biasa", aksi: { jenis: "beli", barang: l.barang, ton: l.ton, ke: l.ke } });
-  if (!d[0] && !o.length) o.push({ teks: "Belum ada dagangan yang pasti untung dari sini.", alasan: "Cek kontrak di syahbandar, atau menginap sambil menunggu harga berubah.", nada: "biasa", aksi: { jenis: "tab", tab: "kontrak" } });
+  if (!d[0] && !o.length) o.push({ teks: "Belum ada dagangan yang pasti untung dari sini.", alasan: "Stok di sini mungkin lagi tipis. Cek kontrak di syahbandar, atau pindah ke pelabuhan yang sedang panen.", nada: "biasa", aksi: { jenis: "tab", tab: "kontrak" } });
   if (g.utang > 0 && g.uang > g.utang * 2.5) o.push({ teks: "Uang kita cukup buat melunasi utang.", alasan: `Utang ${G.rp(g.utang)} perak, bunganya 2% per bulan.`, nada: "biasa", aksi: { jenis: "tab", tab: "kapal" } });
   return o.slice(0, 4);
 }

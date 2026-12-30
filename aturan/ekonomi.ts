@@ -46,6 +46,9 @@ const musim = (d: Dunia, b: Barang) => {
   return 1 - i.ayun * Math.cos((2 * Math.PI * ((d.hari % HARI_SETAHUN) - i.panen)) / HARI_SETAHUN);
 };
 
+/** 1 di puncak panen, 0 di puncak paceklik. */
+export const panen = (hari: number, b: Barang) => (1 + Math.cos((2 * Math.PI * ((hari % HARI_SETAHUN) - INFO_BARANG[b].panen)) / HARI_SETAHUN)) / 2;
+
 /** P = dasar × (target / stok)^0,6 × musim × kejadian, dibatasi 0,4 sampai 3 kali dasar. */
 export function harga(d: Dunia, p: Pelabuhan, b: Barang, stok = d.stok[p][b]): number {
   const i = INFO_BARANG[b];

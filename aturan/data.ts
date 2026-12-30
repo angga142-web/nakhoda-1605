@@ -4,15 +4,15 @@ export type Barang = (typeof BARANG)[number];
 export const PELABUHAN = ["Banten", "Gresik", "Banjarmasin", "Makassar", "Banda", "Palembang", "Aceh"] as const;
 export type Pelabuhan = (typeof PELABUHAN)[number];
 
-/** dasar = perak per ton, target = stok wajar per pelabuhan (ton), panen = hari puncak panen. */
+/** dasar = perak per ton, target = stok wajar per pelabuhan (ton), panen = hari puncak panen, untuk kain saat kapal dari India ramai datang. Sumber bulannya di RENCANA.md. */
 export const INFO_BARANG: Record<Barang, { dasar: number; target: number; panen: number; ayun: number }> = {
   beras:   { dasar: 22,  target: 2600, panen: 110, ayun: 0.22 },
   garam:   { dasar: 18,  target: 1700, panen: 270, ayun: 0.22 },
   lada:    { dasar: 52,  target: 1100, panen: 230, ayun: 0.15 },
-  pala:    { dasar: 130, target: 800,  panen: 200, ayun: 0.15 },
-  fuli:    { dasar: 260, target: 320,  panen: 200, ayun: 0.15 },
-  cengkih: { dasar: 135, target: 600,  panen: 300, ayun: 0.18 },
-  kain:    { dasar: 110, target: 420,  panen: 30,  ayun: 0.12 },
+  pala:    { dasar: 130, target: 800,  panen: 105, ayun: 0.15 },
+  fuli:    { dasar: 260, target: 320,  panen: 105, ayun: 0.15 },
+  cengkih: { dasar: 135, target: 600,  panen: 250, ayun: 0.18 },
+  kain:    { dasar: 110, target: 420,  panen: 200, ayun: 0.12 },
   cendana: { dasar: 110, target: 500,  panen: 150, ayun: 0.10 },
 };
 

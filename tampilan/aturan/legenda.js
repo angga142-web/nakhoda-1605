@@ -13,7 +13,7 @@ const LEGENDA = {
     nama: "Nyanyian duyung",
     mistis: true,
     teks: "Dari balik kabut terdengar nyanyian perempuan. Juru mudi mulai memutar kemudi tanpa disuruh.",
-    kisah: "Legenda, tapi hewannya ada. Dugong menyusui di permukaan dan sering dikira putri duyung. Kata dugong sendiri berasal dari duyung.",
+    kisah: "Legenda, tapi hewannya ada. Duyung juga nama lain dugong, mamalia laut pemakan lamun. Kedua kata itu satu akar, dan di beberapa bahasa Nusantara artinya sekaligus putri duyung.",
     pilihan: [
       { id: "ikuti", label: "Ikuti suaranya", hasil: [{ p: 0.35, pesan: "Di atas karang ada tabung bambu berisi peta tua.", peta: true, tunda: 1 }, { p: 0.4, pesan: "Cuma dua ekor dugong dan anaknya.", semangat: 5, tunda: 1 }, { p: 0.25, pesan: "Lambung menggesek karang.", lambung: -12 }] },
       { id: "sumbat", label: "Sumbat telinga kru", hasil: [{ p: 1, pesan: "Suaranya hilang bersama kabut." }] }
@@ -23,7 +23,7 @@ const LEGENDA = {
     nama: "Gajah mina",
     mistis: true,
     teks: "Seekor ikan sebesar rumah mengangkat kepalanya. Ada belalai dan gading.",
-    kisah: "Legenda. Makhluk berkepala gajah dan bertubuh ikan ini ada di relief candi dan batik Jawa.",
+    kisah: "Legenda. Makhluk berkepala gajah dan berekor ikan ini kerabat makara, hiasan yang sering dipahat di candi.",
     pilihan: [
       { id: "ikuti", label: "Ikuti jejak airnya", hasil: [{ p: 0.6, pesan: "Ia berenang mengikuti arus kencang, kapal ikut terbawa.", hemat: 1 }, { p: 0.4, pesan: "Jejaknya berputar-putar.", tunda: 1 }] },
       { id: "jalan", label: "Beri jalan", hasil: [{ p: 1, pesan: "Kru bercerita soal ini semalaman.", semangat: 6 }] }
@@ -44,7 +44,7 @@ const LEGENDA = {
     mistis: true,
     wilayah: ["Banjarmasin"],
     teks: "Di pantai yang seharusnya hutan, berdiri kota terang dengan menara emas. Ada orang melambai dari dermaga.",
-    kisah: "Legenda dari Pulau Laut di Kalimantan Selatan: kota gaib yang hanya terlihat oleh orang tertentu.",
+    kisah: "Legenda kota gaib di Pulau Laut, Kalimantan Selatan. Nama Saranjana baru tercatat di peta tahun 1845, sebagai nama tanjung. Kotanya tidak pernah terbukti ada.",
     pilihan: [
       { id: "singgah", label: "Singgah semalam", hasil: [{ p: 0.45, pesan: "Pedagangnya membayar bekal lo dengan emas. Paginya kota itu hilang.", uang: 70, tunda: 1 }, { p: 0.55, pesan: "Paginya cuma ada bakau dan dua hari yang hilang.", tunda: 2 }] },
       { id: "lewat", label: "Teruskan berlayar", hasil: [{ p: 1, pesan: "Cahayanya padam begitu lo berpaling." }] }
@@ -54,7 +54,7 @@ const LEGENDA = {
     nama: "Pulau yang bergerak",
     mistis: true,
     teks: "Pulau kecil berumput ini tidak ada di peta. Dan kelihatannya ia berpindah sejak tadi pagi.",
-    kisah: "Legenda lama para pelaut. Cerita penyu atau ikan raksasa yang dikira pulau juga ada di kisah Sindbad.",
+    kisah: "Legenda lama para pelaut. Di kisah Sindbad, pulau tempat ia mendarat ternyata seekor paus raksasa. Di cerita lain hewannya penyu.",
     pilihan: [
       { id: "turun", label: "Turun cari air tawar", hasil: [{ p: 0.6, pesan: "Ada mata air dan kelapa. Pulaunya bergeser sedikit.", bekal: 5 }, { p: 0.4, pesan: "Pulaunya menyelam! Semua berenang ke kapal.", tunda: 1, semangat: -6 }] },
       { id: "amati", label: "Amati dari jauh", hasil: [{ p: 1, pesan: "Sebuah mata sebesar gong berkedip.", semangat: 3 }] }
@@ -65,7 +65,7 @@ const LEGENDA = {
     mistis: true,
     wilayah: ["Banten", "Gresik"],
     teks: "Kabut turun dan ombak berhenti. Kru diam-diam melipat semua kain hijau mereka.",
-    kisah: "Kepercayaan yang masih hidup. Ratu Laut Selatan dihormati di pesisir Jawa, dan orang pantang memakai hijau di lautnya.",
+    kisah: "Kepercayaan yang masih hidup. Ratu Laut Selatan dihormati terutama di pesisir selatan Jawa, dan orang pantang memakai hijau di sana. Sejak kapan pantangan itu ada masih diperdebatkan.",
     pilihan: [
       { id: "hormat", label: "Beri hormat", hasil: [{ p: 1, pesan: "Angin kembali. Kru percaya nakhodanya tahu adat.", semangat: 6, amanah: 1 }] },
       { id: "terus", label: "Terus saja", hasil: [{ p: 0.5, pesan: "Tidak terjadi apa-apa." }, { p: 0.5, pesan: "Kru gelisah semalaman.", semangat: -10 }] }
@@ -76,7 +76,7 @@ const LEGENDA = {
     mistis: true,
     wilayah: ["Palembang"],
     teks: "Seorang tua di rakit minta tumpangan. Di sekitarnya, batu-batu karang berbentuk seperti orang.",
-    kisah: "Legenda Sumatera Selatan. Si Pahit Lidah bisa mengubah apa saja jadi batu dengan ucapannya.",
+    kisah: "Legenda Sumatera Selatan. Ucapan Si Pahit Lidah konon mengubah apa saja jadi batu. Arca batu tua di Besemah dipercaya korbannya, padahal peninggalan zaman megalitik.",
     pilihan: [
       { id: "antar", label: "Antar dengan sopan", hasil: [{ p: 0.45, pesan: "Ia turun dan meninggalkan gulungan peta.", peta: true, tunda: 1, amanah: 2 }, { p: 0.55, pesan: "Ia turun tanpa bicara. Kru lega.", tunda: 1, amanah: 2 }] },
       { id: "tolak", label: "Tolak halus", hasil: [{ p: 0.65, pesan: "Ia hanya mengangguk." }, { p: 0.35, pesan: "Jangkar cadangan berubah jadi batu dan menghantam lambung.", lambung: -10 }] }
@@ -140,7 +140,7 @@ const LEGENDA = {
     mistis: false,
     wilayah: ["Banda", "Makassar"],
     teks: "Pedagang dari timur menawarkan burung berbulu emas. Katanya burung ini tidak punya kaki dan tidak pernah hinggap.",
-    kisah: "Nyata. Bulu cenderawasih dijual tanpa kaki, jadi orang Eropa mengira burungnya selalu terbang. Sekarang satwa ini dilindungi.",
+    kisah: "Nyata. Kulit cenderawasih diawetkan dan dijual tanpa kaki, jadi orang Eropa mengira burungnya selalu terbang. Sekarang satwa ini dilindungi.",
     pilihan: [
       { id: "tolak", label: "Biarkan lewat", hasil: [{ p: 1, pesan: "Ia mendayung ke kapal berikutnya." }] },
       { id: "beli", label: "Beli seekor", bayar: 25, hasil: [{ p: 0.55, pesan: "Seorang bangsawan membelinya dari lo.", uang: 60 }, { p: 0.45, pesan: "Kena hujan, warnanya luntur. Ternyata ayam dicat." }] }
@@ -151,7 +151,7 @@ const LEGENDA = {
     mistis: false,
     wilayah: ["Aceh"],
     teks: "Sebuah rakit lepas dari tambatannya. Di atasnya ada seekor gajah istana dan pawang yang panik.",
-    kisah: "Rakitnya rekaan, gajahnya nyata. Kesultanan Aceh terkenal memelihara banyak gajah untuk perang dan upacara.",
+    kisah: "Rakitnya rekaan, gajahnya nyata. Seorang pedagang Prancis yang datang tahun 1621 menyebut Sultan Aceh punya sekitar 900 gajah.",
     pilihan: [
       { id: "tarik", label: "Tarik rakitnya", hasil: [{ p: 0.7, pesan: "Gajahnya selamat dan istana mengirim hadiah.", uang: 45, amanah: 3, tunda: 1 }, { p: 0.3, pesan: "Gajahnya selamat, tapi sempat menyeruduk lambung.", lambung: -10, amanah: 3, tunda: 1 }] },
       { id: "lewat", label: "Terlalu berbahaya", hasil: [{ p: 1, pesan: "Perahu istana akhirnya datang menolong." }] }
@@ -161,7 +161,7 @@ const LEGENDA = {
     nama: "Orang Bajau",
     mistis: false,
     teks: "Beberapa rumah perahu berkumpul di atas karang. Penyelamnya melambaikan segenggam mutiara.",
-    kisah: "Nyata. Orang Bajau hidup di laut dan terkenal sebagai penyelam ulung.",
+    kisah: "Nyata. Orang Bajau hidup di laut dan terkenal sebagai penyelam. Catatan Belanda menyebut banyak yang tinggal di sekitar Makassar pada awal abad ke-17.",
     pilihan: [
       { id: "jalur", label: "Tanya jalur terbaik", hasil: [{ p: 1, pesan: "Mereka menunjukkan arus yang tidak ada di peta.", hemat: 0.5 }] },
       { id: "mutiara", label: "Beli mutiaranya", bayar: 20, hasil: [{ p: 0.6, pesan: "Mutiaranya bagus dan cepat laku.", uang: 45 }, { p: 0.4, pesan: "Mutiaranya kecil, laku murah.", uang: 10 }] }
@@ -210,14 +210,14 @@ const LEGENDA = {
 };
 const DAFTAR_LEGENDA = Object.keys(LEGENDA);
 const RELIK = {
-  dirham: { nama: "Dirham emas Pasai", di: "Aceh", harga: 90, petunjuk: "Gali di ujung barat, tempat kapal pertama melihat pulau besar ini setelah menyeberang samudra.", kisah: "Koin emas kecil dari Samudra Pasai, kerajaan Islam awal di utara Sumatera." },
-  astrolab: { nama: "Astrolab Flor de la Mar", di: "Aceh", harga: 180, petunjuk: "Kapal Portugis yang karam membawa harta Melaka. Nelayan di kota para gajah menyimpan sepotongnya.", kisah: "Flor de la Mar karam di lepas pantai Sumatera tahun 1511 bersama rampasan dari Melaka. Bangkainya tidak pernah dipastikan ditemukan. Benda ini rekaan." },
-  arca: { nama: "Arca perunggu Sriwijaya", di: "Palembang", harga: 140, petunjuk: "Mudik ke sungai besar. Di bawah kota yang sekarang menjual lada, ada kerajaan yang dulu menguasai selat.", kisah: "Sriwijaya berpusat di sekitar Sungai Musi dan banyak meninggalkan arca Buddha." },
-  guci: { nama: "Guci biru putih Ming", di: "Banten", harga: 110, petunjuk: "Cari di dekat pecinan, di kota lada paling barat di pulau Jawa, tidak jauh dari selat yang berapi.", kisah: "Porselen dari Tiongkok banyak ditemukan di bekas kota pelabuhan ini." },
-  keris: { nama: "Keris lama Majapahit", di: "Gresik", harga: 130, petunjuk: "Tertanam di kota pasar beras dan garam, dekat makam para wali.", kisah: "Majapahit berpusat di Jawa Timur. Keris tua diwariskan sebagai pusaka." },
-  intan: { nama: "Intan mentah Martapura", di: "Banjarmasin", harga: 160, petunjuk: "Ikuti sungai di pulau besar tempat orang mendulang batu yang berkilau.", kisah: "Pendulangan intan di sekitar Martapura sudah dikenal sejak lama." },
-  nekara: { nama: "Nekara perunggu", di: "Makassar", harga: 170, petunjuk: "Genderang berhias katak dikubur di negeri para pembuat perahu, di kaki barat daya pulau berlengan empat.", kisah: "Nekara dibuat lebih dari seribu tahun sebelum masa ini. Yang besar sekali ada di Selayar, selatan Sulawesi." },
-  lontar: { nama: "Lontar La Galigo", di: "Makassar", harga: 100, petunjuk: "Kisah Sawerigading tersimpan di kota yang raja-rajanya membuka laut untuk semua bangsa.", kisah: "La Galigo ditulis dalam aksara lontara dan disalin turun-temurun." },
+  dirham: { nama: "Dirham emas Pasai", di: "Aceh", harga: 90, petunjuk: "Gali di ujung barat, tempat kapal pertama melihat pulau besar ini setelah menyeberang samudra.", kisah: "Samudra Pasai, kerajaan Islam awal di utara Sumatera, mencetak koin emas kecil. Beratnya sekitar setengah gram. Aceh menaklukkannya tahun 1524." },
+  astrolab: { nama: "Astrolab Flor de la Mar", di: "Aceh", harga: 180, petunjuk: "Kapal Portugis yang karam membawa harta Melaka. Nelayan di kota para gajah menyimpan sepotongnya.", kisah: "Flor de la Mar karam di lepas pantai utara Sumatera, kemungkinan akhir 1511, bersama rampasan dari Melaka. Letak bangkainya masih diperdebatkan. Benda ini rekaan." },
+  arca: { nama: "Arca perunggu Sriwijaya", di: "Palembang", harga: 140, petunjuk: "Mudik ke sungai besar. Di bawah kota yang sekarang menjual lada, ada kerajaan yang dulu menguasai selat.", kisah: "Arca Buddha dari abad ke-7 sampai ke-9 tersebar di aliran Sungai Musi, daerah awal Sriwijaya. Beberapa terbuat dari perunggu." },
+  guci: { nama: "Guci biru putih Ming", di: "Banten", harga: 110, petunjuk: "Cari di dekat pecinan, di kota lada paling barat di pulau Jawa, tidak jauh dari selat yang berapi.", kisah: "Banten ramai oleh pedagang dari Laut Tiongkok dan punya kampung pecinan. Gucinya rekaan." },
+  keris: { nama: "Keris lama Majapahit", di: "Gresik", harga: 130, petunjuk: "Tertanam di kota pasar beras dan garam, dekat makam para wali.", kisah: "Bentuk keris seperti sekarang dikenal sejak sekitar abad ke-14, zaman Majapahit, lalu menyebar ke luar Jawa. Keris ini rekaan." },
+  intan: { nama: "Intan mentah Martapura", di: "Banjarmasin", harga: 160, petunjuk: "Ikuti sungai di pulau besar tempat orang mendulang batu yang berkilau.", kisah: "Orang Belanda sudah mengenal intan Kalimantan pada awal abad ke-17. Sejak kapan intan didulang di sana masih diperdebatkan." },
+  nekara: { nama: "Nekara perunggu", di: "Makassar", harga: 170, petunjuk: "Genderang berhias katak dikubur di negeri para pembuat perahu, di kaki barat daya pulau berlengan empat.", kisah: "Nekara sudah berumur lebih dari seribu tahun pada masa ini. Yang terkenal ada di Selayar, dengan empat hiasan katak, dan kabarnya baru ditemukan warga tahun 1686." },
+  lontar: { nama: "Lontar La Galigo", di: "Makassar", harga: 100, petunjuk: "Kisah Sawerigading tersimpan di kota yang raja-rajanya membuka laut untuk semua bangsa.", kisah: "La Galigo lama hidup sebagai cerita lisan dan naskah beraksara lontara. Naskah yang masih ada sekarang kebanyakan dari abad ke-18 sampai ke-20, jadi lontar ini rekaan." },
   lonceng: { nama: "Lonceng kapal Portugis", di: "Banda", harga: 120, petunjuk: "Berlayarlah ke timur sampai tercium pala. Loncengnya tenggelam di kaki gunung api kecil.", kisah: "Kapal Portugis pertama sampai ke kepulauan pala ini tahun 1512. Loncengnya rekaan." }
 };
 const DAFTAR_RELIK = Object.keys(RELIK);

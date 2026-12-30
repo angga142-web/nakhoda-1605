@@ -1,50 +1,50 @@
-10 dunia, 100 bot + 30 pendatang, 64 tahun, 206.1 detik
+10 dunia, 100 bot + 30 pendatang, 64 tahun, 139.2 detik
 
 Jalur juara (untung per ton per hari), per tahun dan per triwulan:
-  seed 1: tahunan Banda ke Makassar: fuli 34% dari 19 juara | triwulan Banda ke Makassar: fuli 19% dari 50 juara | bangkrut 122
-  seed 2: tahunan Banda ke Makassar: fuli 30% dari 25 juara | triwulan Banda ke Makassar: fuli 16% dari 44 juara | bangkrut 143
-  seed 3: tahunan Banda ke Makassar: fuli 31% dari 20 juara | triwulan Banda ke Makassar: fuli 20% dari 49 juara | bangkrut 134
-  seed 4: tahunan Banda ke Makassar: fuli 31% dari 16 juara | triwulan Banda ke Makassar: fuli 21% dari 41 juara | bangkrut 113
-  seed 5: tahunan Banda ke Makassar: fuli 36% dari 14 juara | triwulan Banda ke Makassar: fuli 19% dari 49 juara | bangkrut 114
-  seed 6: tahunan Banda ke Makassar: fuli 30% dari 21 juara | triwulan Banda ke Makassar: fuli 15% dari 47 juara | bangkrut 128
-  seed 7: tahunan Banda ke Makassar: fuli 30% dari 16 juara | triwulan Banda ke Makassar: fuli 16% dari 52 juara | bangkrut 126
-  seed 8: tahunan Banda ke Makassar: fuli 33% dari 16 juara | triwulan Banda ke Makassar: fuli 17% dari 53 juara | bangkrut 133
-  seed 9: tahunan Banda ke Makassar: fuli 22% dari 19 juara | triwulan Banda ke Makassar: fuli 15% dari 44 juara | bangkrut 113
-  seed 10: tahunan Banda ke Gresik: fuli 16% dari 22 juara | triwulan Makassar ke Banjarmasin: cengkih 12% dari 54 juara | bangkrut 142
+  seed 1: tahunan Banda ke Makassar: fuli 33% dari 19 juara | triwulan Banda ke Makassar: fuli 18% dari 44 juara | bangkrut 130
+  seed 2: tahunan Banda ke Makassar: fuli 33% dari 16 juara | triwulan Banda ke Makassar: fuli 19% dari 52 juara | bangkrut 135
+  seed 3: tahunan Banda ke Makassar: fuli 27% dari 17 juara | triwulan Banda ke Makassar: fuli 15% dari 55 juara | bangkrut 115
+  seed 4: tahunan Banda ke Makassar: fuli 28% dari 16 juara | triwulan Banda ke Makassar: fuli 18% dari 50 juara | bangkrut 134
+  seed 5: tahunan Banda ke Makassar: fuli 38% dari 24 juara | triwulan Banda ke Makassar: fuli 19% dari 59 juara | bangkrut 106
+  seed 6: tahunan Banda ke Makassar: fuli 25% dari 25 juara | triwulan Banda ke Makassar: fuli 18% dari 52 juara | bangkrut 112
+  seed 7: tahunan Banda ke Makassar: fuli 25% dari 21 juara | triwulan Banda ke Makassar: fuli 15% dari 52 juara | bangkrut 131
+  seed 8: tahunan Banda ke Makassar: fuli 31% dari 20 juara | triwulan Banda ke Makassar: fuli 15% dari 50 juara | bangkrut 115
+  seed 9: tahunan Banda ke Gresik: fuli 22% dari 24 juara | triwulan Banda ke Makassar: fuli 14% dari 50 juara | bangkrut 144
+  seed 10: tahunan Banda ke Makassar: fuli 34% dari 16 juara | triwulan Banda ke Makassar: fuli 16% dari 55 juara | bangkrut 119
 
-Syarat: tidak ada jalur yang juara di lebih dari 50% tahun. Terburuk 36% -> LULUS
+Syarat: tidak ada jalur yang juara di lebih dari 50% tahun. Terburuk 38% -> LULUS
 
 Kekayaan (perak, median antar dunia):
-  1605: p10 3864  median 7336  p90 13561  total 910 rb
-  1609: p10 5853  median 14258  p90 39481  total 2073 rb
-  1614: p10 5324  median 15274  p90 39460  total 2129 rb
-  1624: p10 2293  median 8402  p90 27170  total 1350 rb
-  1634: p10 1058  median 6461  p90 26621  total 1260 rb
-  1644: p10 1296  median 6994  p90 25003  total 1303 rb
-  1654: p10 1020  median 5881  p90 23552  total 1274 rb
-  1668: p10 1014  median 6081  p90 24473  total 1336 rb
+  1605: p10 3835  median 7554  p90 15061  total 920 rb
+  1609: p10 5834  median 13527  p90 39631  total 2114 rb
+  1614: p10 5437  median 15375  p90 39223  total 2115 rb
+  1624: p10 2140  median 8893  p90 26120  total 1362 rb
+  1634: p10 1202  median 7127  p90 24680  total 1290 rb
+  1644: p10 1120  median 7020  p90 25174  total 1292 rb
+  1654: p10 1036  median 6149  p90 23352  total 1220 rb
+  1668: p10 1136  median 6200  p90 23670  total 1349 rb
 
 Pemain baru, kelipatan modal setelah 2 tahun:
-  masuk 1605: 12.8x, bangkrut rata-rata 0.0 dari 10
-  masuk 1626: 1.9x, bangkrut rata-rata 1.8 dari 10
-  masuk 1647: 1.8x, bangkrut rata-rata 2.2 dari 10
+  masuk 1605: 14.8x, bangkrut rata-rata 0.0 dari 10
+  masuk 1626: 1.7x, bangkrut rata-rata 1.8 dari 10
+  masuk 1647: 1.7x, bangkrut rata-rata 1.8 dari 10
 
-Syarat tambahan: rempah Banda lebih untung dari beras dan garam. 2.33 vs 0.70 perak/ton/hari -> LULUS
+Syarat tambahan: rempah Banda lebih untung dari beras dan garam. 2.36 vs 0.71 perak/ton/hari -> LULUS
 
 Jalur teramai (ton):
-  Gresik ke Banjarmasin: beras         368 rb ton  untung 1.24 perak/ton/hari
-  Gresik ke Banjarmasin: garam         285 rb ton  untung 1.19 perak/ton/hari
-  Gresik ke Banten: beras              246 rb ton  untung 1.29 perak/ton/hari
-  Banjarmasin ke Makassar: lada        195 rb ton  untung 0.79 perak/ton/hari
-  Banten ke Gresik: lada               151 rb ton  untung 0.35 perak/ton/hari
-  Banjarmasin ke Gresik: lada          140 rb ton  untung 0.77 perak/ton/hari
-  Palembang ke Gresik: lada            129 rb ton  untung 0.11 perak/ton/hari
-  Palembang ke Makassar: lada          112 rb ton  untung 0.05 perak/ton/hari
-  Banten ke Palembang: kain            106 rb ton  untung -0.03 perak/ton/hari
-  Makassar ke Banda: beras              99 rb ton  untung 0.81 perak/ton/hari
-  Banten ke Makassar: lada              95 rb ton  untung 0.12 perak/ton/hari
-  Makassar ke Gresik: cengkih           91 rb ton  untung 1.96 perak/ton/hari
-  Banda ke Makassar: pala               89 rb ton  untung 2.55 perak/ton/hari
-  Aceh ke Palembang: kain               88 rb ton  untung 0.21 perak/ton/hari
+  Gresik ke Banjarmasin: beras         361 rb ton  untung 1.23 perak/ton/hari
+  Gresik ke Banjarmasin: garam         280 rb ton  untung 1.18 perak/ton/hari
+  Gresik ke Banten: beras              249 rb ton  untung 1.30 perak/ton/hari
+  Banjarmasin ke Makassar: lada        191 rb ton  untung 0.80 perak/ton/hari
+  Banten ke Gresik: lada               152 rb ton  untung 0.36 perak/ton/hari
+  Banjarmasin ke Gresik: lada          134 rb ton  untung 0.79 perak/ton/hari
+  Palembang ke Gresik: lada            130 rb ton  untung 0.11 perak/ton/hari
+  Palembang ke Makassar: lada          113 rb ton  untung 0.05 perak/ton/hari
+  Banten ke Palembang: kain            105 rb ton  untung 0.04 perak/ton/hari
+  Makassar ke Gresik: cengkih           92 rb ton  untung 1.98 perak/ton/hari
+  Banten ke Makassar: lada              91 rb ton  untung 0.13 perak/ton/hari
+  Makassar ke Banda: beras              89 rb ton  untung 0.84 perak/ton/hari
+  Aceh ke Palembang: kain               89 rb ton  untung 0.20 perak/ton/hari
+  Banda ke Makassar: pala               83 rb ton  untung 2.65 perak/ton/hari
 
-Harga rata-rata pala: Banten 206→219, Gresik 193→205, Banjarmasin 170→171, Makassar 175→183, Banda 79→105, Palembang 203→214, Aceh 230→240  (sebelum → sesudah 1621)
+Harga rata-rata pala: Banten 213→221, Gresik 195→204, Banjarmasin 168→172, Makassar 173→184, Banda 77→106, Palembang 207→216, Aceh 232→241  (sebelum → sesudah 1621)

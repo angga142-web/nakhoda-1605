@@ -310,3 +310,37 @@ Dimainkan sekitar 10 menit di emulator browser playclassic.games, sebagai Beland
 | Bekal empat jenis, kain layar, papan, senjata, peluru, meriam per posisi | Terlalu rinci untuk HP. Tetap satu bekal |
 | Berangkat tanpa juru mudi memunculkan peringatan | Kita sudah memperingatkan bekal kurang |
 | Kapal lain muncul kurang dari semenit setelah berangkat | Cocok dengan keluhan soal musuh terlalu sering. Batas satu ancaman tetap |
+
+### Sumber legenda, relik, dan musim panen (dicek 30 Des 2026)
+
+Dicek lewat hasil pencarian, belum membaca buku atau arsip aslinya. Banyak yang sumbernya media populer.
+
+| Bahan | Yang dipakai | Sumber |
+| --- | --- | --- |
+| Duyung | Duyung dan dugong satu akar kata, bukan yang satu berasal dari yang lain | [Wiktionary](https://en.wiktionary.com/wiki/duyung), [Austronesian Comparative Dictionary](https://acd.clld.org/cognatesets/30483) |
+| Gajah mina | Kerabat makara, ada di candi. Motif batik tidak terbukti, dihapus | [Mythlok](https://mythlok.com/gajah-mina/) |
+| Saranjana | Nama tanjung di peta tahun 1845, kotanya tidak terbukti | [Good News From Indonesia](https://www.goodnewsfromindonesia.id/2020/06/27/penelusuran-ilmiah-soal-keberadaan-kota-hilang-saranjana), [jurnal Unmul](https://jurnal.fkip.unmul.ac.id/index.php/yupa/article/download/112/44) |
+| Pulau bergerak | Di kisah Sindbad hewannya paus | [A Book of Creatures](https://abookofcreatures.com/2019/08/16/aspidochelone/) |
+| Ratu Laut Selatan | Pantangan hijau ada, asal-usulnya diperdebatkan | [detik](https://www.detik.com/jogja/budaya/d-7070732/legenda-nyi-roro-kidul-penguasa-laut-selatan), [CNBC Indonesia](https://www.cnbcindonesia.com/entrepreneur/20240726094716-25-557801/geger-nyi-roro-kidul-muncul-di-tangerang-mitosnya-sudah-terbongkar) |
+| Si Pahit Lidah | Arca Besemah peninggalan megalitik | [Mongabay](https://mongabay.co.id/2021/04/03/tinggalan-purba-dan-legenda-si-pahit-lidah-yang-jaga-kawasan-kerinci-seblat/) |
+| La Galigo | Naskah yang tersisa kebanyakan abad ke-18 sampai ke-20 | [Universitas Leiden](https://digitalcollections.universiteitleiden.nl/LaGaligo), [Wikipedia](https://en.wikipedia.org/wiki/La_Galigo) |
+| Api Santo Elmo | Pelepasan listrik di ujung tiang | [Live Science](https://www.livescience.com/stelmos-fire.html) |
+| Laut menyala | Dilaporkan pelaut di Laut Banda | [Scientific Reports 2021](https://www.nature.com/articles/s41598-021-94823-z) |
+| Ambar | Barang mahal abad ke-16 dan ke-17 | [Smithsonian](https://www.smithsonianmag.com/science-nature/brief-fascinating-history-ambergris-180978517/) |
+| Komet 1607 dan 1618 | Halley, lalu komet besar | [JPL](https://ssd.jpl.nasa.gov/sb/great_comets.html), [History](https://www.history.com/articles/a-brief-history-of-halleys-comet-sightings) |
+| Cenderawasih | Kulit dijual tanpa kaki | [Public Domain Review](https://publicdomainreview.org/essay/fallen-angels-birds-of-paradise-in-early-modern-europe/) |
+| Gajah Aceh | Sekitar 900 ekor menurut Beaulieu, 1621. Lewat sumber populer | [Good News From Indonesia](https://www.goodnewsfromindonesia.id/2021/11/24/kisah-sultan-iskandar-muda-dan-seribu-pasukan-gajah-yang-agung) |
+| Bajau | Banyak di sekitar Makassar awal abad ke-17. Mutiara terbukti di Sulu, belum di Sulawesi | [ANU Press](https://press-files.anu.edu.au/downloads/press/p69411/html/ch13s04.html) |
+| Kucing kapal | Penjaga dari tikus | [National Geographic](https://www.nationalgeographic.com/history/article/cats-ships-navy-history) |
+| Dirham Pasai | Emas, sekitar 0,57 gram. Pasai jatuh ke Aceh 1524 | [Wikipedia](https://en.wikipedia.org/wiki/Samudera_Pasai_Sultanate) |
+| Flor de la Mar | Akhir 1511 atau awal 1512, letak diperdebatkan | [Wikipedia](https://en.wikipedia.org/wiki/Flor_de_la_Mar) |
+| Arca Sriwijaya | Sebaran abad ke-7 sampai ke-9 di aliran Musi | [BRIN](https://ejournal.brin.go.id/nw/article/view/5633) |
+| Guci Ming | Temuan Ming di Banten tidak ketemu sumbernya, ditulis rekaan | [Site report NUS](https://epress.nus.edu.sg/sitereports/samis/content/12.%20Banten-an-Early-Islamic-Port) |
+| Keris | Bentuk modern sekitar abad ke-14 | [Roots Singapura](https://www.roots.gov.sg/Collection-Landing/listing/1079788) |
+| Intan | Dikenal Belanda awal abad ke-17, awal penambangan diperdebatkan | [GIA](https://www.gia.edu/doc/The-Diamond-Deposits-of-Kalimantan-Borneo.pdf) |
+| Nekara Selayar | Empat katak, ditemukan 1686 menurut satu sumber | [Jalur Rempah](https://jalurrempah.kemdikbud.go.id/en/article/ancient-bronze-nekara-exploring-the-spice-routes-in-selayar-islands-3690) |
+| Portugis di Banda | Awal 1512 | [Wikipedia](https://en.wikipedia.org/wiki/Ant%C3%B3nio_de_Abreu) |
+
+Belum dicari sumbernya: naga laut, kapal tanpa awak, hujan abu, peti hanyut, penumpang gelap.
+
+Musim, semuanya memakai data masa kini karena catatan abad ke-17 tidak ketemu: pala dan fuli April, dengan panen kecil Juni dan Desember ([Mongabay](https://mongabay.co.id/2025/12/24/pala-banda-dan-iklim-yang-tidak-bersahabat/), sumber lain menyebut Agustus sampai Desember). Cengkih Agustus sampai September ([detik](https://finance.detik.com/foto-bisnis/d-7533422/melihat-proses-panen-cengkeh-di-tidore)). Lada Juni sampai Agustus ([Antara](https://babel.antaranews.com/berita/199366/petani-lada-di-belitung-mulai-masuki-musim-panen)). Kain datang dengan angin dari India akhir Mei sampai Agustus, perkiraan dari pola muson. Beras April, garam kemarau, dan cendana belum ada sumber langsungnya.

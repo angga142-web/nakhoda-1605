@@ -131,7 +131,7 @@ test("pencapaian: hadiahnya masuk kas sekali saja dan tanggalnya tercatat", () =
 });
 test("simpanan versi 3 dapat neraca dan pencapaian tanpa hadiah ganda", () => {
   const g = JSON.parse(JSON.stringify(G.permainanBaru(8, "Banten"))); g.versi = 3; g.tujuan = 2; for (const k of ["gaji", "buku", "capai", "kota", "rekor"]) delete g[k];
-  const b = G.naikkanVersi(g)!, kas = b.uang; assert.equal(b.versi, 6); assert.deepEqual([b.legenda, b.relik, b.harta], [{}, {}, null]); assert.equal(b.tunggak, 0); assert.deepEqual(b.capai, { t0: null, t1: null }); G.cekTujuan(b); assert.equal(b.uang, kas); G.tungguDiPelabuhan(b, 40); assert.ok(b.buku.length >= 2);
+  const b = G.naikkanVersi(g)!, kas = b.uang; assert.equal(b.versi, 7); assert.ok(b.lapak.Gresik.beras > 0); assert.deepEqual([b.legenda, b.relik, b.harta], [{}, {}, null]); assert.equal(b.tunggak, 0); assert.deepEqual(b.capai, { t0: null, t1: null }); G.cekTujuan(b); assert.equal(b.uang, kas); G.tungguDiPelabuhan(b, 40); assert.ok(b.buku.length >= 2);
 });
 import { saranRute } from "../aturan/asisten.js";
 import { amanRute } from "../aturan/panglima.js";
@@ -193,4 +193,11 @@ test("harta karun: salah tempat hanya membuang waktu, tempat benar memberi relik
     const kas = g.uang, amanah = g.amanah; if (s % 2) { assert.ok(G.jualRelik(g, h.relik).ok); assert.ok(g.uang >= kas + G.RELIK[h.relik].harga); } else { assert.ok(G.serahRelik(g, h.relik).ok); assert.ok(g.amanah > amanah); } assert.ok(!G.jualRelik(g, h.relik).ok && !G.serahRelik(g, h.relik).ok);
   }
   assert.ok(palsu > 8 && palsu < 34, `${palsu}`);
+});
+test("stok pasar: bisa habis, pulih pelan, dan mengikuti musim panen", () => {
+  const g = G.permainanBaru(4, "Banda"); g.uang = 1e6; g.kapal = "pencalang"; const ada = g.lapak.Banda.pala, m = G.maksBeli(g, "pala"); assert.ok(m > 0.5 && m <= ada + 1e-6);
+  assert.ok(!G.beli(g, "pala", m + 1).ok); assert.ok(G.beli(g, "pala", m).ok); assert.ok(G.stokDijual(g, "pala") <= 0.1); assert.ok(G.maksBeli(g, "pala") <= 0.1); assert.ok(!G.beli(g, "pala", 1).ok);
+  const wajar = G.wajarLapak(g, "Banda", "pala"); G.tungguDiPelabuhan(g, 15); const isi = g.lapak.Banda.pala; assert.ok(isi > 0.5 && isi < wajar * 0.5, `${isi} ${wajar}`);
+  for (const b of G.BARANG) { const h = (hari: number) => G.wajarLapak({ kapal: "mayang", dunia: { ...g.dunia, kejadian: [], hari } }, "Gresik", b), semua = Array.from({ length: 365 }, (_, i) => h(i)); assert.ok(Math.min(...semua) > 0 && Math.max(...semua) > 2 * Math.min(...semua), b); assert.ok(G.ketMusim(g, b).includes(G.bulanPanen(b))); }
+  assert.equal(G.bulanPanen("beras"), "April");
 });

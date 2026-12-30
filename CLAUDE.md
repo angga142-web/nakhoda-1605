@@ -9,7 +9,7 @@ Rencana lengkap, riset, dan sumber sejarah ada di `RENCANA.md` (salinan 29 Des 2
 ## Perintah
 
     npm ci
-    npm run tes        # 29 tes aturan, sekitar 15 detik
+    npm run tes        # 30 tes aturan, sekitar 15 detik
     npm run cek        # tipe TypeScript, hanya aturan/ simulasi/ tes/
     npm run bangun     # aturan/*.ts -> tampilan/aturan/*.js
     npm run layar      # main satu putaran penuh di browser, gambar ke hasil/layar/ (butuh Playwright Python)
@@ -62,7 +62,10 @@ Main dari HP: https://angga142-web.github.io/nakhoda-1605/ . Tiap push ke `main`
 - Kejadian `legenda` menggantikan sebagian kejadian ringan (`karam`, `papasan`, `ikan`, `tenang`) di `berangkat`. Badai, karang, dan sakit tidak ikut diganti, karena waktu ikut diganti game jadi lebih mudah. Teks peluang di tombol dibuat dari data `Akibat` yang sama dengan yang diundi, jangan ditulis tangan.
 - `kisah` tiap legenda harus jujur: sebut mana legenda, mana yang nyata, mana rekaan. Petunjuk relik tidak boleh menyebut nama pelabuhannya, ada tesnya.
 - `g.harta` memegang satu peta. `palsu` jangan pernah ditampilkan sebelum pemain menggali di tempat yang benar. Relik yang disimpan tidak ikut dilelang saat kapal disita, dan tidak dihitung di `kekayaan` sampai dijual.
-- `Permainan` versi 6 menambah `legenda`, `relik`, dan `harta`. Versi 5 menambah `tunggak` dan `sita`. Versi 4 menambah upah bulanan, buku, dan pencapaian. Versi 3 menambah Palembang dan Aceh. Jalur peta untuk tiap pasang pelabuhan ada di `JALUR` (`peta.js`).
+- `g.lapak` adalah ton yang benar-benar dijual di tiap pasar, terpisah dari `dunia.stok` yang menentukan harga. Jumlah wajarnya (`wajarLapak`) mengikuti daerah, musim panen (`E.panen`), kejadian, dan besar kapal, lalu pulih 1/60 per hari. Pala dan fuli dikali 0,3, karena tanpa itu bolak-balik Makassar ke Banda mengalahkan semua rute. Saingan komputer tidak memakai `lapak`.
+- Hasil ukur 2 tahun, mayang, 10 dunia: bolak-balik Makassar ke Banda 26.900 perak sebelum ada `lapak` dan 14.200 sesudahnya, rute keliling Banda, Makassar, Gresik, Banjarmasin 22.300 dan 17.700. Kalau mengubah stok, pastikan rute keliling tetap menang.
+- Bulan panen di `INFO_BARANG` dan fakta di `legenda.ts` punya sumber di `RENCANA.md`, bagian "Sumber legenda, relik, dan musim panen".
+- `Permainan` versi 7 menambah `lapak`. Versi 6 menambah `legenda`, `relik`, dan `harta`. Versi 5 menambah `tunggak` dan `sita`. Versi 4 menambah upah bulanan, buku, dan pencapaian. Versi 3 menambah Palembang dan Aceh. Jalur peta untuk tiap pasang pelabuhan ada di `JALUR` (`peta.js`).
 - `u.atas` menentukan layar: `kota`, `kabin`, `peta`, atau `ruang` (isi ruang dari `u.tab`). Di laut memakai `u.dilaut`.
 - `window.nakhoda.g` membuka keadaan permainan di konsol. Berguna untuk tes.
 
@@ -88,8 +91,8 @@ Dari hasil simulasi terakhir:
 - Tarung geladak terlalu mudah kalau hafal polanya: 59 dari 60 menang, asal tekan 12 dari 60.
 - Gambar kota adalah gambaran bebas arsitektur daerah, belum dicek ke ahli sejarah.
 - Padewakang selalu kalah lawan perompak kalau bertarung. Mungkin wajar, belum diputuskan.
-- Warisan dengan perawatan kapal 2,4% dan target kekayaan 45.000, 75.000, dan 170.000 di `LAMA`: sedang bebas 64 (160 permainan), penyelundup 69, VOC 64 (80); pendek 65, 69, 67 (60), diukur setelah legenda ditambahkan. Panjang 61, 60, 64 (24), belum diukur ulang sejak angin delapan arah. Hasil 16 permainan di `hasil/pemain.txt` meleset sampai sekitar 10 angka, jadi pakai minimal 60 benih untuk menyetel. Target penyelundup ada di `LAMA[..].selundup`.
-- Bot asal-asalan punya sekitar 6.600 perak setelah 2 tahun, 9 dari 360 berakhir dengan kas minus. Bot pintar 15.800. Bot tidak pernah membeli peta atau menggali, jadi harta karun belum ikut terukur. Angga memutuskan bangkrut boleh terjadi. Yang pernah disita: asal-asalan 11 dari 360 dalam 2 tahun, pintar 1 dari 100. Kampanye penuh: VOC 5 dari 60 (pendek) dan 9 dari 80 (sedang), penyelundup 4 dan 7, bebas 4 dari 60 dan 5 dari 160.
+- Warisan dengan perawatan kapal 2,4% dan target kekayaan 45.000, 75.000, dan 170.000 di `LAMA`: sedang bebas 64 (160 permainan), penyelundup 69, VOC 64 (80); pendek 65, 69, 67 (60), diukur setelah legenda ditambahkan. Panjang 61, 60, 64 (24), belum diukur ulang sejak angin delapan arah. Hasil 16 permainan di `hasil/pemain.txt` meleset sampai sekitar 10 angka, jadi pakai minimal 60 benih untuk menyetel. Target penyelundup ada di `LAMA[..].selundup`. Angka ini memakai bot lama yang mengisi satu jenis barang. Setelah ada `lapak`, bot pintar mencampur barang dan nilainya jauh lebih tinggi (40 permainan): pendek bebas 88, VOC 92, sedang 100 untuk keduanya. Berarti target kekayaan di `LAMA` terlalu mudah untuk pemain yang mencampur barang, belum disetel ulang.
+- Dengan `lapak`: bot asal-asalan sekitar 5.500 perak setelah 2 tahun (120), bot pintar 13.300 (60). Angka berikut dari sebelum ada `lapak`. Bot asal-asalan punya sekitar 6.600 perak setelah 2 tahun, 9 dari 360 berakhir dengan kas minus. Bot pintar 15.800. Bot tidak pernah membeli peta atau menggali, jadi harta karun belum ikut terukur. Angga memutuskan bangkrut boleh terjadi. Yang pernah disita: asal-asalan 11 dari 360 dalam 2 tahun, pintar 1 dari 100. Kampanye penuh: VOC 5 dari 60 (pendek) dan 9 dari 80 (sedang), penyelundup 4 dan 7, bebas 4 dari 60 dan 5 dari 160.
 - Di dunia 100 bot, 2 sampai 3 dari 10 pendatang setelah 1621 bangkrut. Tidak terjadi di mode solo, tapi penting untuk online.
 - Dagang pertama yang mengejar angka hijau terbesar rugi di 10% dunia (Gresik ke Makassar) sampai 29% (Makassar ke Gresik), karena kabarnya lama. Saran pertama Asih rugi di sekitar 2% (4 dari 239 dunia, 7 pelabuhan), ada tesnya.
 - Pemain yang selalu menurut Asih punya sekitar 11.900 perak setelah 2 tahun (24 dunia, terendah 5.200, diukur sebelum upah bulanan). Asih terlalu sering menyuruh menunggu: sekitar 110 kali menginap dalam 2 tahun.

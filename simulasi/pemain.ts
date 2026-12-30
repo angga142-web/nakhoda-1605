@@ -4,7 +4,7 @@ import * as G from "../aturan/permainan.js";
 import { acakDari } from "../aturan/acak.js";
 
 type Gaya = "pintar" | "pemula";
-/** pemula: tujuan acak, isi satu barang, jarang memperbaiki kapal. pintar: mengejar untung per hari dari buku catatan. */
+/** pemula: tujuan acak, isi satu barang, jarang memperbaiki kapal. pintar: mengejar untung per hari dari buku catatan dan mengisi palka dengan beberapa barang. */
 export function main(benih: number, gaya: Gaya, hari: number, tahun: number | G.LamaMain = 1605, jalan: G.Jalan | null = null) {
   const g = G.permainanBaru(benih, G.PELABUHAN[benih % 4], tahun), awal = g.dunia.hari, r = acakDari({ rng: benih + 99 });
   let naik = 0, terendah = 1e9, kalah = 0, soal = 0; const bulan: number[] = [];
@@ -32,10 +32,11 @@ export function main(benih: number, gaya: Gaya, hari: number, tahun: number | G.
     const tujuan = G.PELABUHAN.filter((p) => p !== g.di && !G.tutup(g, p));
     const wajib = g.kontrak.find((k) => k.voc && tujuan.includes(k.ke))?.ke;      // rekanan VOC mengantar kontraknya dulu
     let ke = tujuan[Math.floor(r() * tujuan.length)], barang: G.Barang | null = null, top = -1e9;
-    for (const p of wajib ? [wajib] : gaya === "pintar" ? tujuan : [ke]) { const h = G.lama(g, p); for (const b of G.BARANG) { const t = Math.min(G.maksBeli(g, b), G.KAPAL_DAGANG[g.kapal].muatan * 0.85); if (t < 0.5 || (G.gelapDi(g, g.di, b) && jalan !== "penyelundup")) continue; const u = (G.perkiraanJual(g, b, t, p)! - G.kutipBeli(g, b, t)) / (h + 2); if (u > top) { top = u; ke = p; barang = b; } } }
+    for (const p of wajib ? [wajib] : gaya === "pintar" ? tujuan : [ke]) { const h = G.lama(g, p); let isi = 0; if (gaya === "pintar") { let muat = G.KAPAL_DAGANG[g.kapal].muatan * 0.85, uang = g.uang; for (const x of G.BARANG.map((b) => { const t = Math.min(G.maksBeli(g, b), muat); return { b, t, m: t < 0.5 || (G.gelapDi(g, g.di, b) && jalan !== "penyelundup") ? 0 : G.perkiraanJual(g, b, t, p)! - G.kutipBeli(g, b, t) }; }).filter((x) => x.m > 0).sort((x, y) => y.m / y.t - x.m / x.t)) { const f = Math.max(0, Math.min(1, muat / x.t, uang / G.kutipBeli(g, x.b, x.t))); isi += x.m * f; muat -= x.t * f; uang -= G.kutipBeli(g, x.b, x.t * f); } if (isi / (h + 2) > top) { top = isi / (h + 2); ke = p; barang = "beras"; } continue; } for (const b of G.BARANG) { const t = Math.min(G.maksBeli(g, b), G.KAPAL_DAGANG[g.kapal].muatan * 0.85); if (t < 0.5 || (G.gelapDi(g, g.di, b) && jalan !== "penyelundup")) continue; const u = (G.perkiraanJual(g, b, t, p)! - G.kutipBeli(g, b, t)) / (h + 2); if (u > top) { top = u; ke = p; barang = b; } } }
     const perlu = Math.ceil((G.lama(g, ke) + 4) * g.kru - g.bekal); if (perlu > 0) G.beliBekal(g, perlu);
     const t = g.tawaran[g.di]; if (t) for (const k of [...t.kontrak]) if (k.jenis !== "pesanan" && (k.ke === ke || (k.voc && !g.kontrak.some((x) => x.voc))) && G.lama(g, ke) + 2 < k.batas - g.dunia.hari) G.terima(g, k.id);
-    if (barang && top > 0) G.beli(g, barang, G.maksBeli(g, barang));
+    if (gaya === "pintar") { for (const x of G.BARANG.map((b) => { const t = G.maksBeli(g, b); return { b, m: t < 0.5 || (G.gelapDi(g, g.di, b) && jalan !== "penyelundup") ? 0 : (G.perkiraanJual(g, b, t, ke)! - G.kutipBeli(g, b, t)) / t }; }).filter((x) => x.m > 0).sort((x, y) => y.m - x.m)) { const t = G.maksBeli(g, x.b); if (t >= 0.3) G.beli(g, x.b, t); } }
+    else if (barang && top > 0) G.beli(g, barang, G.maksBeli(g, barang));
     if (!G.berangkat(g, ke).ok) G.tungguDiPelabuhan(g);
     terendah = Math.min(terendah, G.kekayaan(g));
   }

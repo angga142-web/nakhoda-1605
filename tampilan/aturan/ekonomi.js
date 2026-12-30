@@ -27,6 +27,7 @@ const musim = (d, b) => {
   const i = INFO_BARANG[b];
   return 1 - i.ayun * Math.cos(2 * Math.PI * (d.hari % HARI_SETAHUN - i.panen) / HARI_SETAHUN);
 };
+const panen = (hari, b) => (1 + Math.cos(2 * Math.PI * (hari % HARI_SETAHUN - INFO_BARANG[b].panen) / HARI_SETAHUN)) / 2;
 function harga(d, p, b, stok = d.stok[p][b]) {
   const i = INFO_BARANG[b];
   let k = 1;
@@ -116,6 +117,7 @@ export {
   lamaBerlayar,
   monopoli,
   nilai,
+  panen,
   satuHari,
   tahun,
   tahunDari,
