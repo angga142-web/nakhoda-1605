@@ -18,6 +18,8 @@ Rencana lengkap, riset, dan sumber sejarah ada di `RENCANA.md` (salinan 29 Des 2
     npm run perang     # 300 duel per pasangan, beberapa menit -> hasil/perang.txt dan tampilan/aturan/peluang.js
     npx serve tampilan # main di browser
 
+Main dari HP: https://angga142-web.github.io/nakhoda-1605/ . Tiap push ke `main` memasang ulang `tampilan/` ke sana (`.github/workflows/pages.yml`).
+
 ## Susunan
 
 - `aturan/` semua aturan, TypeScript murni tanpa DOM. `permainan.ts` (mode solo), `perang.ts` (duel), `ekonomi.ts`, `pedagang.ts` (saingan komputer), `data.ts` (angka), `acak.ts` (pengacak ber-seed), `asisten.ts` (saran Asih Isyana, dagang), `panglima.ts` (saran Angga Wirayuda, keamanan dan aba-aba duel).
