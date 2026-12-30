@@ -1,0 +1,115 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { BARANG, PELABUHAN } from "../aturan/data.js";
+import * as E from "../aturan/ekonomi.js";
+import { buatAcak } from "../aturan/acak.js";
+import { AMUNISI, buatLaga, KAPAL, langkah, nakhoda, tenagaAngin, type IdTempur } from "../aturan/perang.js";
+import { duel } from "../simulasi/perang.js";
+
+test("beli lalu jual di tempat yang sama selalu rugi", () => {
+  for (const p of PELABUHAN) for (const b of BARANG) for (const ton of [1, 10, 60, 200]) {
+    const d = E.buatDunia(); assert.ok(E.beli(d, p, b, ton) > E.jual(d, p, b, ton), `${p} ${b} ${ton}`);
+  }
+});
+test("harga selalu di antara 0,4 dan 3 kali dasar, stok tidak pernah minus", () => {
+  const d = E.buatDunia(), r = buatAcak(1);
+  for (let h = 0; h < 5000; h++) E.satuHari(d, r);
+  for (const p of PELABUHAN) for (const b of BARANG) { assert.ok(d.stok[p][b] > 0); const x = E.harga(d, p, b); assert.ok(Number.isFinite(x) && x > 0); }
+});
+test("muson: ke timur lebih cepat di Januari, ke barat lebih cepat di Juli", () => {
+  assert.ok(E.lamaBerlayar("Makassar", "Banda", 10) < E.lamaBerlayar("Makassar", "Banda", 190));
+  assert.ok(E.lamaBerlayar("Banda", "Makassar", 190) < E.lamaBerlayar("Banda", "Makassar", 10));
+});
+test("seed sama menghasilkan duel yang persis sama", () => {
+  const a = duel(5, "ghurab", "jacht", "meriam"), b = duel(5, "ghurab", "jacht", "meriam");
+  assert.deepEqual([a.waktu, a.akhir, a.kapal], [b.waktu, b.akhir, b.kapal]);
+});
+test("setiap pasangan kapal selesai dan nilainya tetap wajar", () => {
+  for (const a of Object.keys(KAPAL) as IdTempur[]) for (const b of Object.keys(KAPAL) as IdTempur[]) {
+    const l = buatLaga(9, a, b);
+    for (let i = 0; i < 9000 && !l.akhir; i++) langkah(l, [nakhoda(l, 0, "meriam"), nakhoda(l, 1, "serbu")]);
+    assert.ok(l.akhir, `${a} ${b}`);
+    for (const k of l.kapal) for (const v of [k.x, k.y, k.h, k.v, k.lambung, k.layar, k.kru]) assert.ok(Number.isFinite(v) && (v >= -1e6));
+  }
+});
+test("melawan angin jauh lebih lambat", () => { assert.ok(tenagaAngin(Math.PI, 0) < 0.2 && tenagaAngin(Math.PI / 2, 0) > 0.95); assert.ok(AMUNISI.sebar.jauh < AMUNISI.bulat.jauh); });
+
+import * as G from "../aturan/permainan.js";
+import { main } from "../simulasi/pemain.js";
+test("permainan: simpan dan muat di tengah jalan menghasilkan lanjutan yang sama", () => {
+  const a = G.permainanBaru(7, "Gresik"); G.beliBekal(a, 60); assert.ok(G.berangkat(a, "Makassar").ok);
+  const b = JSON.parse(JSON.stringify(a)) as G.Permainan;
+  for (const g of [a, b]) for (let i = 0; i < 60 && g.laut; i++) { if (g.soal) G.jawab(g, g.soal.pilihan.find((p) => !p.mati && p.id !== "duel" && p.id !== "oto")!.id); else G.hariLaut(g); }
+  assert.deepEqual(a, b); assert.equal(a.laut, null); assert.equal(a.di, "Makassar");
+});
+test("permainan: beli lalu jual di tempat yang sama rugi, palka tidak bisa kelebihan", () => {
+  for (const p of ["Gresik", "Banda", "Makassar"] as const) { const g = G.permainanBaru(3, p); const u = g.uang; for (const b of G.BARANG) { const m = G.maksBeli(g, b); if (m > 0.2) { G.beli(g, b, m); G.jual(g, b, m); } } assert.ok(g.uang < u); assert.ok(!G.beli(g, "beras", 999).ok); }
+});
+test("permainan: paling banyak satu ancaman per pelayaran, dan angka tetap wajar", () => {
+  for (let s = 1; s <= 12; s++) { const { g } = main(s, s % 2 ? "pintar" : "pemula", 400, s % 3 ? 1605 : 1621); assert.ok(g.hitung.ancaman <= g.hitung.pelayaran); for (const x of [g.uang, g.kru, g.bekal, g.lambung, g.semangat, G.kekayaan(g)]) assert.ok(Number.isFinite(x)); assert.ok(g.kru >= 2 && G.ruang(g) > -1); }
+});
+test("tarung geladak: bertahan lalu menekan saat musuh goyah lebih baik daripada menekan terus", () => {
+  const coba = (pintar: boolean) => { let n = 0; for (let s = 0; s < 60; s++) { const l = buatLaga(s, "pencalang", "perompak"); l.serbuan = 0; while (!l.akhir && l.waktu < 200) { const o = nakhoda(l, 0, "serbu"); o.geladak = pintar ? (l.geladak.sikap[1] === "goyah" ? "tekan" : l.geladak.sikap[1] === "tekan" ? "tahan" : l.geladak.lelah[0] < 1 ? "tekan" : "tahan") : "tekan"; langkah(l, [o, nakhoda(l, 1, "serbu")]); } if (l.akhir?.pemenang === 0) n++; } return n; };
+  const a = coba(true), b = coba(false); console.log("menang dari 60: membaca lawan", a, "asal tekan", b); assert.ok(a > b + 10);
+});
+test("kampanye pendek selesai di 1669 dan memberi nilai warisan", () => {
+  for (const j of ["bebas", "voc", "penyelundup"] as const) { const { g } = main(3, "pintar", 9999, "pendek", j); assert.ok(g.tamat && g.tamat.nilai > 0 && g.tamat.nilai <= 100); assert.equal(g.jalan, j); }
+});
+test("sikap: penguasa punya alasan, batasnya -10 sampai 10, dan bea ikut berubah", () => {
+  const g = G.permainanBaru(1, "Makassar"); g.gelar = 1; const a = G.bea(g, "Makassar");
+  g.dunia.kalender = [1610]; assert.ok(G.pilihJalan(g, "voc").ok); assert.ok(G.sikap(g, "gowa") < 0 && G.sikap(g, "voc") > 0 && G.bea(g, "Makassar") > a);
+  for (let i = 0; i < 99; i++) for (const x of ["a", "b", "c", "d"]) G.ubahSikap(g, "gowa", x, -5, 5); assert.equal(G.sikap(g, "gowa"), -10); assert.ok(G.alasanSikap(g, "gowa").length > 0);
+});
+test("simpanan versi 1 tetap bisa dilanjutkan", () => {
+  const g = JSON.parse(JSON.stringify(G.permainanBaru(2, "Gresik", 1605))); g.versi = 1; for (const k of ["lama", "sikap", "jalan", "tamat", "terus"]) delete g[k]; delete g.hitung.voc; delete g.hitung.selundup;
+  const b = G.naikkanVersi(g)!; assert.ok(b); assert.ok(G.berangkat(b, "Banten").ok); for (let i = 0; i < 40 && b.laut; i++) b.soal ? G.jawab(b, b.soal.pilihan.find((p) => !p.mati && p.id !== "duel" && p.id !== "oto")!.id) : G.hariLaut(b); assert.equal(b.di, "Banten");
+});
+import { daganganTerbaik, saran } from "../aturan/asisten.js";
+test("Asih: menasihati tanpa mengubah permainan, dan pilihannya selalu bisa ditekan", () => {
+  const jenis = new Set<string>();
+  for (let s = 1; s <= 25; s++) {
+    const g = G.permainanBaru(s * 31, G.PELABUHAN[s % 4]); g.uang = s % 5 ? 600 : 5;
+    for (let n = 0; n < 4; n++) {
+      const cek = () => { const a = JSON.stringify(g), x = saran(g); assert.equal(JSON.stringify(g), a); assert.ok(x.length > 0 && x.length <= 4); return x; };
+      for (const x of cek()) if (x.aksi?.jenis === "beli") assert.ok(x.aksi.ton <= G.maksBeli(g, x.aksi.barang) + 1e-6);
+      G.beliBekal(g, 200); if (!G.berangkat(g, G.PELABUHAN.filter((p) => p !== g.di)[(s + n) % 4]).ok) break;
+      for (let i = 0; i < 200 && g.laut; i++) {
+        const x = cek(); if (!g.soal) { G.hariLaut(g); continue; }
+        jenis.add(g.soal.jenis); const a = x[0].aksi; assert.ok(a?.jenis === "soal"); const p = g.soal.pilihan.find((q) => q.id === a.id); assert.ok(p && !p.mati, `${g.soal.jenis} ${a.id}`);
+        if (a.id === "oto") G.terapkanDuel(g, { hasil: "lolos", cara: "lolos", lambung: 80, layar: 80, kru: g.kru, buang: false }); else assert.ok(G.jawab(g, a.id).ok);
+      }
+    }
+  }
+  assert.ok(jenis.size >= 8, [...jenis].join());
+});
+test("Asih: dagangan pertama yang disarankan jarang rugi dari semua pelabuhan asal", () => {
+  let n = 0, rugi = 0; const untung: number[] = [];
+  for (const asal of ["Gresik", "Makassar", "Banten", "Banjarmasin", "Palembang", "Aceh"] as const) for (let s = 0; s < 50; s++) {
+    const g = G.permainanBaru(s * 7919 + 1, asal), d = daganganTerbaik(g)[0]; if (!d) continue;
+    assert.ok(G.beli(g, d.barang, d.ton).ok); const modal = g.palka[d.barang]!.biaya; G.beliBekal(g, Math.max(0, Math.ceil((G.lama(g, d.ke) + 3) * g.kru - g.bekal))); G.berangkat(g, d.ke); g.laut!.rencana = []; for (let i = 0; i < 90 && g.laut; i++) G.hariLaut(g); assert.equal(g.laut, null);
+    const u = G.kutipJual(g, d.barang, d.ton) - modal; n++; untung.push(u); if (u <= 0) rugi++;
+  }
+  untung.sort((a, b) => a - b); console.log(`saran pertama: ${n} dunia, rugi ${rugi}, untung median ${Math.round(untung[n >> 1])}, terendah ${Math.round(untung[0])}`); assert.ok(n > 150 && rugi / n < 0.05);
+});
+import { aba, caraTerbaik, laporan, saatDicegat } from "../aturan/panglima.js";
+test("Angga: tidak mengubah permainan, dan tidak pernah lebih buruk dari selalu menghindar atau membayar", () => {
+  for (const kapal of ["mayang", "pencalang", "lancaran", "ghurab"] as const) {
+    const jumlah = [0, 0];
+    for (let s = 1; s <= 8; s++) for (const ikut of [0, 1] as const) {
+      const g = G.permainanBaru(s, "Gresik"), t = G.KAPAL_DAGANG[kapal]; g.kapal = kapal; g.kru = t.kru; g.meriam = t.meriam; g.uang = 200 + t.harga * 0.3;
+      G.beli(g, "beras", Math.min(G.maksBeli(g, "beras"), t.muatan * 0.5)); G.beliBekal(g, g.kru * 12); assert.ok(G.berangkat(g, "Makassar").ok); g.laut!.rencana = [{ pada: 0, jenis: "perompak" }]; G.hariLaut(g);
+      const a = JSON.stringify(g); assert.deepEqual(saatDicegat(g), saatDicegat(g)); laporan(g, null); assert.equal(JSON.stringify(g), a); const awal = G.kekayaan(g);
+      for (let i = 0; i < 3 && g.soal; i++) { const x = saatDicegat(g).aksi!, id = ikut && x.jenis === "soal" ? x.id : ["hindar", "bayar", "oto"].find((q) => g.soal!.pilihan.some((p) => p.id === q && !p.mati))!; if (id !== "oto") { assert.ok(G.jawab(g, id).ok); continue; } const c = caraTerbaik(g, g.soal).p.taktik, d = G.siapkanDuel(g); G.terapkanDuel(g, G.bacaHasil(G.adu(d, c), d.muatan)); }
+      jumlah[ikut] += G.kekayaan(g) - awal;
+    }
+    assert.ok(jumlah[1] >= jumlah[0] - 1, `${kapal} ${jumlah}`);
+  }
+});
+test("Angga: selalu punya aba-aba selama duel", () => {
+  for (const k of ["mayang", "lancaran", "ghurab"] as const) { const l = buatLaga(4, k, "perompak"); while (!l.akhir) { assert.ok(aba(l).length > 5); langkah(l, [nakhoda(l, 0, "serbu"), nakhoda(l, 1, "serbu")]); } }
+});
+test("simpanan versi 2 mendapat Palembang dan Aceh, lalu bisa berlayar ke sana", () => {
+  const g = JSON.parse(JSON.stringify(G.permainanBaru(5, "Banten"))); g.versi = 2; for (const p of ["Palembang", "Aceh"]) { delete g.dunia.stok[p]; delete g.papan[p]; delete g.catatan[p]; delete g.sikap[p.toLowerCase()]; for (const q in g.papan) delete g.papan[q][p]; }
+  g.saingan.forEach((s: { di: string; dari: string }) => { s.di = s.dari = "Gresik"; });
+  const b = G.naikkanVersi(g)!; assert.ok(b.catatan.Aceh && b.catatan.Palembang); G.beliBekal(b, 200); assert.ok(G.berangkat(b, "Palembang").ok); b.laut!.rencana = []; for (let i = 0; i < 40 && b.laut; i++) G.hariLaut(b); assert.equal(b.di, "Palembang"); assert.ok(G.sikap(b, "aceh") === 0);
+});

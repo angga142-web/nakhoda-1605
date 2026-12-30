@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Duel Nakhoda 1605</title>
+<meta name="claude:search" content="Game duel kapal layar 3D di laut Nusantara abad ke-17. Pemain memilih kapal Nusantara seperti lancaran, ghurab, atau jong, lalu melawan kapal VOC dengan meriam, menyerbu, atau kabur mengikuti arah angin. Tampilan laut sore dengan gunung api, tombol besar untuk HP. Naval battle game, sailing ship combat, mirip High Seas Trader dan Pirates.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@800&family=Alegreya+Sans:wght@500;700;800&display=swap">
+<style>
+:root{--laut:#0b3b46;--tua:#2a1308;--terang:#fbeccb;--redup:#dcc39a;--api:#b93d22;--surya:#e3aa45;--garis:#e3aa45a0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--laut);color:var(--terang);color-scheme:dark;font:700 16px/1.35 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;min-height:44px;cursor:pointer;touch-action:none}
+button:focus-visible{outline:3px solid var(--surya);outline-offset:2px}
+button:disabled{opacity:.38;cursor:default}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#layar{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:10px}
+#hud button{pointer-events:auto}
+.atas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;max-width:760px;width:100%;margin:0 auto}
+.papan{background:#2a1308cc;border-radius:10px;padding:7px 10px 9px}
+.papan b{display:block;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{display:grid;grid-template-columns:58px 1fr 30px;gap:6px;align-items:center;font-size:13px;line-height:1.3;color:var(--redup)}
+.bar i{height:7px;border-radius:4px;background:#ffffff24;overflow:hidden}
+.bar i::after{content:"";display:block;height:100%;width:var(--n,100%);background:var(--w,var(--surya));border-radius:4px}
+.bar span:last-child{text-align:right;color:var(--terang)}
+.tengah{display:flex;justify-content:space-between;align-items:flex-start;max-width:760px;width:100%;margin:8px auto auto}
+#peta{width:104px;height:104px;border-radius:50%;background:#2a1308cc}
+#info{background:#2a1308cc;border-radius:10px;padding:5px 10px;font-size:14px;max-width:62%}
+#info{display:flex;gap:9px;align-items:center}#info b{display:block;font-size:16px;line-height:1.15;font-weight:800}#muka{flex:none;width:50px;height:50px;border-radius:50%;overflow:hidden;background:#6a2a30;border:2px solid var(--surya)}#muka svg{display:block;width:100%;height:100%}.kelopak{opacity:0}
+#info small{display:block;font-size:13px;color:var(--redup);font-weight:500}
+.kecil{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.bawah{max-width:760px;width:100%;margin:0 auto;display:grid;gap:8px}
+.baris{display:flex;gap:8px;justify-content:space-between;align-items:flex-end}
+.pilih{display:flex;background:#2a1308cc;border-radius:10px;overflow:hidden}
+.pilih button{padding:4px clamp(6px,2vw,12px);font-size:clamp(13px,3.7vw,15px);line-height:1.1}
+.pilih button[aria-pressed=true]{background:var(--terang);color:var(--tua)}
+.aksi{background:#2a1308cc;border-radius:10px;padding:4px 12px;font-size:15px}
+.aksi.on{background:var(--surya);color:var(--tua)}
+#serbu:not(:disabled){background:var(--api);animation:denyut 1s infinite alternate}
+.empat{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.empat button{background:#2a1308e6;border-radius:12px;min-height:74px;font-size:19px;font-weight:800;line-height:1.15;padding:6px}
+.empat small,#lawanSikap small{display:block;font-size:13px;font-weight:500;color:var(--redup)}
+.empat button[aria-pressed=true]{background:var(--terang);color:var(--tua)}.empat button[aria-pressed=true] small{color:#5a3c22}
+#lawanSikap{text-align:center}#lawanSikap b{font-size:20px;white-space:normal}#lawanSikap.goyah{background:var(--api)}#lawanSikap.goyah small{color:#fff}
+#lawanSikap i{display:block;height:7px;border-radius:4px;margin-top:6px;background:linear-gradient(90deg,var(--surya) var(--n,0%),#ffffff24 0)}
+@keyframes denyut{to{background:#ff8a4c}}
+.setir{display:flex;gap:8px}
+.setir button{width:76px;height:76px;border-radius:50%;background:#2a1308cc;border:2px solid var(--garis);font-size:30px;line-height:1}
+.setir button.on{background:var(--terang);color:var(--tua)}
+#tembak{width:108px;height:108px;border-radius:50%;background:conic-gradient(var(--warna,#6d7f80) var(--isi,100%),#2a1308 0);display:grid;place-items:center;flex:none}
+#tembak span{width:88px;height:88px;border-radius:50%;background:#2a1308;display:grid;place-content:center;text-align:center;font-weight:800;font-size:18px;line-height:1.05}
+#tembak small{font-size:13px;font-weight:500;color:var(--redup)}
+#tembak.siap{--warna:var(--api)}#tembak.siap span{background:var(--api)}#tembak.siap small{color:#fff}
+@media(min-width:620px) and (min-height:560px){.setir button{width:88px;height:88px}}
+@media(max-height:480px){#peta{width:78px;height:78px}.setir button{width:60px;height:60px}#tembak{width:84px;height:84px}#tembak span{width:68px;height:68px;font-size:16px}}
+</style>
+<canvas id="layar" aria-label="Laut dan dua kapal yang sedang berduel"></canvas>
+<div id="hud" hidden>
+  <div>
+    <div class="atas">
+      <div class="papan" id="kita"><b></b></div>
+      <div class="papan" id="musuh"><b></b></div>
+    </div>
+    <div class="tengah">
+      <div id="info"><span id="muka"></span><div><b id="saran" aria-live="polite"></b><small id="jauh"></small></div></div>
+      <div class="kecil">
+        <canvas id="peta" width="208" height="208" aria-label="Peta kecil dengan arah angin"></canvas>
+        <button class="aksi" id="jeda">Jeda</button>
+      </div>
+    </div>
+  </div>
+  <div class="bawah" id="geladak" hidden>
+    <div class="papan" id="lawanSikap"><b></b><small></small><i></i></div>
+    <div class="empat"><button data-g="tekan">Tekan<small>Hantam, maksimal 4 detik</small></button><button data-g="tahan">Bertahan<small>Menang lawan yang menekan</small></button><button data-g="seru">Suruh menyerah<small>Kalau kita jauh unggul</small></button><button data-g="mundur">Potong kait<small>Mundur, rugi sedikit kru</small></button></div>
+  </div>
+  <div class="bawah" id="kendali">
+    <div class="baris">
+      <button class="aksi" id="serbu" disabled>Serbu</button>
+      <button class="aksi" id="buang">Buang muatan</button>
+      <button class="aksi" id="oto" aria-pressed="false">Otomatis</button>
+    </div>
+    <div class="baris">
+      <div class="pilih" id="kain" role="group" aria-label="Layar"><button data-v="0">Gulung</button><button data-v="1">Separuh</button><button data-v="2">Penuh</button></div>
+      <div class="pilih" id="peluru" role="group" aria-label="Peluru"><button data-v="bulat">Bulat</button><button data-v="rantai">Rantai</button><button data-v="sebar">Sebar</button></div>
+    </div>
+    <div class="baris">
+      <div class="setir"><button id="kiri" aria-label="Belok kiri">&#9664;</button><button id="kanan" aria-label="Belok kanan">&#9654;</button></div>
+      <button id="tembak"><span><em style="font-style:normal">Tembak</em><small></small></span></button>
+    </div>
+  </div>
+</div>
+
+<style>
+.lembar{position:fixed;left:0;right:0;bottom:0;background:#2a1308f2;padding:20px max(16px,calc(50vw - 360px)) 18px;max-height:78%;overflow-y:auto;touch-action:pan-y}
+.lembar button{touch-action:manipulation}
+h1,h2{font:800 clamp(34px,9vw,50px)/1 Alegreya,Georgia,serif;margin:0}
+.lembar p{margin:6px 0 14px;font-weight:500;color:var(--redup);max-width:60ch}
+.lembar h3{margin:0 0 6px;font-size:16px}
+.deret{display:grid;gap:6px;margin-bottom:14px}
+#pilihKita{grid-template-columns:repeat(3,minmax(0,1fr))}#pilihMusuh{grid-template-columns:repeat(4,minmax(0,1fr))}.deret button{overflow:hidden;font-size:clamp(13px,3.6vw,15px)!important}
+.deret button{background:#ffffff14;border-radius:9px;padding:6px 4px;font-size:15px}
+.deret button[aria-pressed=true]{background:var(--surya);color:var(--tua)}
+#ket{min-height:92px;margin:0 0 14px;font-weight:500;color:var(--redup)}
+#ket b{color:var(--terang)}
+.utama{width:100%;background:var(--api);border-radius:10px;font-size:19px;font-weight:800;min-height:54px}
+.dua{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dua button:last-child{background:#ffffff1c}
+#angka{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}
+#angka div{font-size:14px;color:var(--redup);font-weight:500}#angka b{display:block;font:800 30px/1.1 Alegreya,serif;color:var(--terang)}
+#muat{position:fixed;inset:auto 0 45%;text-align:center}
+</style>
+<p id="muat">Memuat laut…</p>
+<section class="lembar" id="awal">
+  <h1>Latihan duel</h1>
+  <p>Duel satu lawan satu dengan kapal VOC. Meriam ada di lambung, jadi musuh harus di samping lo.</p>
+  <h3>Kapal lo</h3><div class="deret" id="pilihKita"></div>
+  <h3>Lawan</h3><div class="deret" id="pilihMusuh"></div>
+  <p id="ket"></p>
+  <button class="utama" id="mulai">Mulai duel</button>
+  <button class="aksi" id="pulang" hidden style="width:100%;margin-top:8px;background:#ffffff1c">Kembali ke permainan</button>
+</section>
+<section class="lembar" id="selesai" hidden>
+  <h2 id="judulAkhir"></h2><p id="ceritaAkhir"></p>
+  <div id="angka"></div>
+  <div class="dua"><button class="utama" id="ulang">Duel lagi</button><button class="utama" id="ganti">Ganti kapal</button></div>
+</section>
+<section class="lembar" id="jedaLembar" hidden>
+  <h2>Jeda</h2>
+  <p>Merah tua di air = jangkauan meriam. Angin dari samping paling kencang, lawan angin nyaris berhenti. Peluru rantai merobek layar, peluru sebar mengurangi kru. Menyerbu butuh jarak rapat dan laju yang hampir sama selama 3 detik. Geser layar untuk memutar kamera.</p>
+  <p>Keyboard: A dan D belok, W dan S layar, 1 2 3 peluru, spasi tembak, F serbu, P jeda.</p>
+  <button class="aksi" id="kamera" style="background:#ffffff1c;margin-bottom:10px">Kamera: ikut musuh</button>
+  <button class="aksi" id="suara" style="background:#ffffff1c;margin-bottom:10px">Suara: nyala</button>
+  <div class="dua"><button class="utama" id="lanjut">Lanjut</button><button class="utama" id="menyerah">Keluar duel</button></div>
+  <p id="yakin" hidden style="margin:12px 0 0">Menyerah berarti separuh muatan dirampas. Tekan sekali lagi kalau yakin.</p>
+</section>
+<script>addEventListener("error", () => { if (!window.nakhoda && parent !== window) parent.postMessage({ nakhoda: { gagal: true } }, "*"); });</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
+<script type="module" src="./laga.js"></script>
+</body>
+</html>

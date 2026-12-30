@@ -1,0 +1,21 @@
+{
+  "name": "nakhoda-1605",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "ekonomi": "tsx simulasi/ekonomi.ts",
+    "perang": "tsx simulasi/perang.ts",
+    "pemain": "tsx simulasi/pemain.ts",
+    "tes": "tsx --test tes/*.ts",
+    "cek": "tsc --noEmit",
+    "bangun": "esbuild aturan/*.ts --outdir=tampilan/aturan --format=esm --target=es2022",
+    "layar": "python3 tes/layar.py"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "tsx": "4.23.17",
+    "typescript": "7.1.2",
+    "@types/node": "26.6.12"
+  }
+}

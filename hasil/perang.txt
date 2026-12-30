@@ -1,0 +1,33 @@
+300 duel per pasangan. M = menang, L = kita lolos, S = seri atau musuh lolos, K = kalah
+
+Lawan Jacht VOC
+  Mayang      lari   M  0 L 49 S  0 K 51 263dtk
+  Padewakang  meriam M  0 L  0 S  0 K100 111dtk  |  serbu  M  0 L  0 S  0 K100 111dtk  |  lari   M  0 L 42 S  0 K 58 285dtk
+  Lancaran    meriam M  1 L  0 S  0 K 99 110dtk  |  serbu  M 39 L  0 S  0 K 61  77dtk  |  lari   M  0 L 98 S  0 K  2 326dtk
+  Pencalang   meriam M  0 L  0 S  0 K100 125dtk  |  serbu  M  0 L  0 S  0 K100 125dtk  |  lari   M  0 L 30 S  0 K 70 284dtk
+  Ghurab      meriam M 81 L  0 S  0 K 19 109dtk  |  serbu  M 93 L  0 S  0 K  7  73dtk  |  lari   M  0 L 94 S  0 K  6 345dtk
+  Jong        meriam M 94 L  0 S  0 K  6 144dtk  |  serbu  M 89 L  0 S  2 K 10 121dtk  |  lari   M  0 L 95 S  0 K  5 359dtk
+
+Lawan Fluyt VOC
+  Mayang      lari   M  0 L100 S  0 K  0  93dtk
+  Padewakang  meriam M  0 L  0 S  0 K100 121dtk  |  serbu  M  0 L  0 S  0 K100 121dtk  |  lari   M  0 L100 S  0 K  0 109dtk
+  Lancaran    meriam M  0 L  0 S  9 K 91 142dtk  |  serbu  M 97 L  0 S  0 K  3  56dtk  |  lari   M  0 L100 S  0 K  0  87dtk
+  Pencalang   meriam M  0 L  0 S  1 K 99 139dtk  |  serbu  M  0 L  0 S  1 K 99 139dtk  |  lari   M  0 L100 S  0 K  0 146dtk
+  Ghurab      meriam M 45 L  0 S 55 K  0 320dtk  |  serbu  M 99 L  0 S  1 K  0 121dtk  |  lari   M  0 L 96 S  4 K  0  30dtk
+  Jong        meriam M  1 L  0 S 99 K  0 355dtk  |  serbu  M100 L  0 S  0 K  0  95dtk  |  lari   M  0 L100 S  0 K  0 355dtk
+
+Lawan Retourschip VOC
+  Mayang      lari   M  0 L100 S  0 K  0 130dtk
+  Padewakang  meriam M  0 L  0 S  0 K100  63dtk  |  serbu  M  0 L  0 S  0 K100  63dtk  |  lari   M  0 L100 S  0 K  0 171dtk
+  Lancaran    meriam M  0 L  0 S  0 K100  69dtk  |  serbu  M  0 L  0 S  0 K100  69dtk  |  lari   M  0 L100 S  0 K  0 117dtk
+  Pencalang   meriam M  0 L  0 S  0 K100  70dtk  |  serbu  M  0 L  0 S  0 K100  70dtk  |  lari   M  0 L 97 S  0 K  3 276dtk
+  Ghurab      meriam M  2 L  0 S  0 K 98  90dtk  |  serbu  M  2 L  0 S  0 K 98  90dtk  |  lari   M  0 L100 S  0 K  0 192dtk
+  Jong        meriam M  7 L  0 S  0 K 93 123dtk  |  serbu  M  7 L  0 S  0 K 93 143dtk  |  lari   M  0 L 36 S  0 K 64 295dtk
+
+Lawan Perahu perompak
+  Mayang      lari   M  0 L 99 S  0 K  1 281dtk
+  Padewakang  meriam M  0 L  0 S  0 K100  61dtk  |  serbu  M  0 L  0 S  0 K100  61dtk  |  lari   M  0 L 88 S  0 K 12 335dtk
+  Lancaran    meriam M 13 L  0 S 87 K  0 354dtk  |  serbu  M100 L  0 S  0 K  0  58dtk  |  lari   M  0 L100 S  0 K  0 246dtk
+  Pencalang   meriam M 18 L  0 S 69 K 13 268dtk  |  serbu  M 78 L  0 S  0 K 22  66dtk  |  lari   M  5 L 19 S  0 K 76 236dtk
+  Ghurab      meriam M 78 L  0 S 22 K  0 252dtk  |  serbu  M100 L  0 S  0 K  0  65dtk  |  lari   M  0 L100 S  0 K  0 330dtk
+  Jong        meriam M  0 L  0 S100 K  0 335dtk  |  serbu  M 99 L  0 S  1 K  0 117dtk  |  lari   M  0 L100 S  0 K  0 360dtk

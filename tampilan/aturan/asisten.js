@@ -1,0 +1,111 @@
+import { ALAMI, BARANG, INFO_BARANG, KAPAL_DAGANG, PELABUHAN } from "./data.js";
+import { PANGKAT, tahun } from "./ekonomi.js";
+import { KAPAL } from "./perang.js";
+import { mendesak, saatDicegat } from "./panglima.js";
+import * as G from "./permainan.js";
+const LANGKA = 0.25;
+const TERJAUH = 45;
+const hariPerjalanan = (g, ke) => G.lama(g, ke) + 1;
+const ongkos = (g, ke) => hariPerjalanan(g, ke) * (G.upahHarian(g) + g.kru * G.HARGA_BEKAL);
+function taksirJual(g, b, ton, ke) {
+  const c = g.catatan[ke], x = G.perkiraanJual(g, b, ton, ke);
+  if (!c || x === null) return 0;
+  const w = Math.exp(-(g.dunia.hari - c.hari + G.lama(g, ke)) / 60), biasa = INFO_BARANG[b].dasar * Math.pow(ALAMI[ke][b], ALAMI[ke][b] < 1 ? -LANGKA : -PANGKAT);
+  return x * (w + (1 - w) * Math.min(1, biasa / c.harga[b])) * (0.95 - 0.13 * (1 - w));
+}
+function daganganTerbaik(g) {
+  const o = [];
+  for (const ke of PELABUHAN) {
+    if (ke === g.di || G.tutup(g, ke) || G.lama(g, ke) > TERJAUH) continue;
+    const muat = G.ruang(g) - Math.max(0, hariPerjalanan(g, ke) + 2 - G.hariBekal(g)) * g.kru * G.BERAT_BEKAL, biaya = ongkos(g, ke);
+    for (const barang of BARANG) {
+      if (G.gelapDi(g, g.di, barang)) continue;
+      const maks = Math.min(muat, G.maksBeli(g, barang));
+      let t = null;
+      for (const f of [0.25, 0.5, 0.75, 0.95]) {
+        const ton = Math.floor(maks * f * 10) / 10;
+        if (ton < 0.3) continue;
+        const modal = G.kutipBeli(g, barang, ton), untung = taksirJual(g, barang, ton, ke) - modal - biaya;
+        if (untung > modal * 0.08 && (!t || untung > t.untung)) t = { barang, ke, ton, untung, perHari: untung / hariPerjalanan(g, ke) };
+      }
+      if (t) o.push(t);
+    }
+  }
+  return o.sort((a, b) => b.perHari - a.perHari);
+}
+function diPelabuhan(g) {
+  const o = mendesak(g), t = KAPAL_DAGANG[g.kapal];
+  if (G.tutup(g, g.di)) return [{ teks: `${g.di} sedang ditutup. Kita pindah pelabuhan dulu.`, alasan: "Selama ditutup tidak ada jual beli di sini.", nada: "waspada" }];
+  for (const k of g.kontrak) if (k.jenis === "pesanan" && k.ke === g.di && k.barang && (g.palka[k.barang]?.ton ?? 0) >= k.ton - 0.05) o.push({ teks: `Pesanan ${k.siapa} sudah bisa diserahkan.`, alasan: `Bayarannya ${G.rp(k.bayar)} perak.`, nada: "senang", aksi: { jenis: "tab", tab: "kontrak" } });
+  if (g.semangat < 40) o.push({ teks: "Jamu kru sebentar, mereka capek.", alasan: `Semangat tinggal ${Math.round(g.semangat)}. Di bawah 18 mereka bisa memberontak.`, nada: "waspada", aksi: { jenis: "tab", tab: "kapal" } });
+  for (const b of BARANG) {
+    const x = g.palka[b];
+    if (!x || x.ton < 0.05) continue;
+    const sini = G.kutipJual(g, b, x.ton);
+    let ke = null, lain = sini;
+    for (const p of PELABUHAN) {
+      if (p === g.di || G.tutup(g, p) || G.lama(g, p) > TERJAUH) continue;
+      const h = taksirJual(g, b, x.ton, p) - ongkos(g, p);
+      if (h > lain * 1.05) {
+        lain = h;
+        ke = p;
+      }
+    }
+    if (ke) o.push({ teks: `Tahan ${b}, jual di ${ke}.`, alasan: `Di sini laku ${G.rp(sini)}, di ${ke} kira-kira ${G.rp(lain)} setelah ongkos jalan.`, nada: "biasa", aksi: { jenis: "tujuan", ke } });
+    else o.push({ teks: `Jual ${G.fmtTon(x.ton)} ${b} di sini.`, alasan: sini >= x.biaya ? `Untung ${G.rp(sini - x.biaya)} perak, dan belum ada tempat lain yang lebih bagus.` : `Memang rugi ${G.rp(x.biaya - sini)} perak, tapi di tempat lain perkiraannya tidak lebih baik.`, nada: sini >= x.biaya ? "senang" : "waspada", aksi: { jenis: "jual", barang: b, ton: x.ton } });
+  }
+  const naik = G.KOTA[g.di].galangan.filter((k) => KAPAL_DAGANG[k].muatan > t.muatan && g.uang > G.hargaTukar(g, k) * 1.35 && !(k === "jong" && tahun(g.dunia) >= 1655)).sort((a, b) => KAPAL_DAGANG[b].muatan - KAPAL_DAGANG[a].muatan)[0];
+  if (naik) o.push({ teks: `Kita sudah mampu beli ${KAPAL[naik].nama.toLowerCase()}.`, alasan: `Harganya ${G.rp(G.hargaTukar(g, naik))} perak setelah tukar tambah, muatannya ${KAPAL_DAGANG[naik].muatan} ton. Sisa uangnya masih cukup buat modal.`, nada: "senang", aksi: { jenis: "tab", tab: "kapal" } });
+  const d = daganganTerbaik(g), kabar = (p) => {
+    const u = Math.round(g.dunia.hari - g.catatan[p].hari);
+    return u < 1 ? "hari ini" : `${u} hari lalu`;
+  };
+  if (d[0]) o.push({ teks: `Bawa ${G.fmtTon(d[0].ton)} ${d[0].barang} ke ${d[0].ke}.`, alasan: `Perkiraan untung bersih ${G.rp(d[0].untung)} perak dalam ${G.lama(g, d[0].ke)} hari. Kabar harganya dari ${kabar(d[0].ke)}, jadi bisa meleset.`, nada: "senang", aksi: { jenis: "beli", barang: d[0].barang, ton: d[0].ton, ke: d[0].ke } });
+  const l = d.find((x) => x.ke !== d[0].ke);
+  if (l) o.push({ teks: `Pilihan lain: ${G.fmtTon(l.ton)} ${l.barang} ke ${l.ke}.`, alasan: `Kira-kira ${G.rp(l.untung)} perak dalam ${G.lama(g, l.ke)} hari, bahaya ${G.bahaya(g, l.ke)}.`, nada: "biasa", aksi: { jenis: "beli", barang: l.barang, ton: l.ton, ke: l.ke } });
+  if (!d[0] && !o.length) o.push({ teks: "Belum ada dagangan yang pasti untung dari sini.", alasan: "Cek kontrak di syahbandar, atau menginap sambil menunggu harga berubah.", nada: "biasa", aksi: { jenis: "tab", tab: "kontrak" } });
+  if (g.utang > 0 && g.uang > g.utang * 2.5) o.push({ teks: "Uang kita cukup buat melunasi utang.", alasan: `Utang ${G.rp(g.utang)} perak, bunganya 2% per bulan.`, nada: "biasa", aksi: { jenis: "tab", tab: "kapal" } });
+  return o.slice(0, 4);
+}
+function saatKejadian(g) {
+  const s = g.soal, v = g.laut, boleh = (id) => s.pilihan.some((p) => p.id === id && !p.mati), sehari = G.upahHarian(g) + g.kru * G.HARGA_BEKAL;
+  const pilih = (id, teks, alasan, nada = "biasa") => [{ teks, alasan, nada, aksi: { jenis: "soal", id } }];
+  const laju = 147 * G.laju(g), cukup = G.hariBekal(g) - v.sisa / Math.max(40, laju * 0.6);
+  switch (s.jenis) {
+    case "perompak":
+    case "pungutan":
+    case "patroli":
+      return [saatDicegat(g)];
+    case "badai": {
+      const h = KAPAL_DAGANG[g.kapal].harga, rusak = (15 * 16e-4 + 19 * 6e-4) * h;
+      if (cukup < 2) return pilih("terjang", "Terobos.", "Bekal kita tidak cukup kalau harus menunggu dua hari.", "waspada");
+      return rusak > 2 * sehari || g.lambung < 45 || g.layar < 45 ? pilih("tunggu", "Berlindung saja.", `Menunggu dua hari kira-kira ${G.rp(2 * sehari)} perak, sedangkan kerusakannya bisa sekitar ${G.rp(rusak)}.`, "waspada") : pilih("terjang", "Terobos.", `Perbaikannya kira-kira ${G.rp(rusak)} perak, lebih murah daripada menunggu dua hari.`);
+    }
+    case "karang":
+      return G.tingkat(g, "mudi") >= 3 ? pilih("pintas", "Lewat karang.", "Juru mudi kita hafal selat begini.") : pilih("putar", "Ambil jalur biasa.", "Cuma hemat sehari, tapi kalau kandas lambung rusak dan sehari malah hilang.");
+    case "karam":
+      return cukup < 1 ? pilih("lewat", "Berat, tapi kita harus terus.", "Bekal tidak cukup buat berhenti sehari.", "waspada") : pilih("tolong", "Tolong mereka.", "Cuma sehari. Amanah naik, dan sering ada yang mau jadi kru.", "senang");
+    case "papasan":
+      return pilih("tukar", "Tukar kabar.", "Gratis, dan harga terbaru bikin hitungan kita lebih tepat.", "senang");
+    case "tenang":
+      return cukup < 2 || g.semangat > 55 ? pilih("dayung", "Dayung saja.", cukup < 2 ? "Bekal kita tidak cukup buat menunggu." : `Semangat kru masih ${Math.round(g.semangat)}, mereka kuat.`) : pilih("tunggu", "Tunggu angin.", `Semangat kru tinggal ${Math.round(g.semangat)}, jangan dipaksa.`);
+    case "sakit":
+      return pilih("rawat", "Rawat mereka.", G.tingkat(g, "tabib") ? "Ada tabib, jadi tidak ada waktu terbuang." : "Sehari lebih murah daripada kehilangan orang.");
+    case "ikan":
+      return pilih("tangkap", "Tebar jala!", "Bekal dan semangat naik, tidak ada ruginya.", "senang");
+    default:
+      return boleh("bayar") ? pilih("bayar", "Bagi uangnya.", "Kalau janji kita tidak dipercaya, mereka menjarah hampir sepertiga muatan.", "waspada") : pilih("janji", "Kita cuma bisa berjanji.", "Uangnya tidak cukup.", "waspada");
+  }
+}
+function diLaut(g) {
+  const v = g.laut, hari = Math.ceil(v.sisa / Math.max(40, 147 * G.laju(g) * 0.6)) + v.tunda;
+  if (G.hariBekal(g) < hari) return [{ teks: "Bekal kita mepet.", alasan: `Cukup ${Math.floor(G.hariBekal(g))} hari. Putar roda dan jaga jarum di hijau supaya lebih cepat sampai.`, nada: "waspada" }];
+  if (g.semangat < 35) return [{ teks: "Kru mulai lelah.", alasan: `Semangat tinggal ${Math.round(g.semangat)}. Begitu sampai, jamu mereka.`, nada: "waspada" }];
+  return [{ teks: "Aman, kapal jalan sendiri.", alasan: "Tekan Percepat kalau mau cepat sampai, atau pegang roda supaya lebih laju.", nada: "senang" }];
+}
+const saran = (g) => g.soal ? saatKejadian(g) : g.laut ? diLaut(g) : diPelabuhan(g);
+export {
+  daganganTerbaik,
+  saran,
+  taksirJual
+};

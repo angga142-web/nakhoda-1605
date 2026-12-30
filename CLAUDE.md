@@ -1,0 +1,99 @@
+# Nakhoda 1605
+
+Game dagang laut di Nusantara, 1605-1669, main di browser (HP dulu). Terinspirasi High Seas Trader (1995), nanti jadi multiplayer dengan satu dunia bersama. Pemiliknya Angga: bahasa Indonesia santai, jawaban langsung tanpa basa-basi, kritik jujur, jangan banyak tanya balik.
+
+**Posisi sekarang: fase 1 selesai dibuat, belum lulus.** Syarat lulus: 5 dari 10 penguji main lagi besoknya tanpa disuruh. Belum pernah diuji ke orang atau di HP sungguhan. Jangan mulai fase 3 (online) sebelum ini lulus.
+
+Rencana lengkap, riset, dan sumber sejarah ada di `RENCANA.md` (salinan 29 Des 2026). Kalau bertentangan dengan file ini atau kode, percaya kode, lalu file ini.
+
+## Perintah
+
+    npm ci
+    npm run tes        # 18 tes aturan, sekitar 15 detik
+    npm run cek        # tipe TypeScript, hanya aturan/ simulasi/ tes/
+    npm run bangun     # aturan/*.ts -> tampilan/aturan/*.js
+    npm run layar      # main satu putaran penuh di browser, gambar ke hasil/layar/ (butuh Playwright Python)
+    npm run pemain     # pemain otomatis: 2 tahun dan kampanye penuh -> hasil/pemain.txt
+    npm run ekonomi    # 10 dunia x 100 bot x 64 tahun, sekitar 3 menit -> hasil/ekonomi.txt
+    npm run perang     # 300 duel per pasangan, beberapa menit -> hasil/perang.txt dan tampilan/aturan/peluang.js
+    npx serve tampilan # main di browser
+
+## Susunan
+
+- `aturan/` semua aturan, TypeScript murni tanpa DOM. `permainan.ts` (mode solo), `perang.ts` (duel), `ekonomi.ts`, `pedagang.ts` (saingan komputer), `data.ts` (angka), `acak.ts` (pengacak ber-seed), `asisten.ts` (saran Asih Isyana, dagang), `panglima.ts` (saran Angga Wirayuda, keamanan dan aba-aba duel).
+- `tampilan/` JavaScript biasa tanpa framework dan bundler. `utama.js` (panel, putaran waktu, simpanan), `peta.js`, `lukis.js` (semua latar: SVG dirender sekali ke kanvas), `asih.js` dan `angga.js` (potret penasihat), `kemudi.js` (laut dari belakang roda), `duel.html` + `laga.js` (duel), `model.js` (kapal, laut, efek). Three.js 0.160.1 dari CDN sebagai `window.THREE`.
+- `simulasi/` bot untuk mengecek keseimbangan. `tes/` tes aturan dan `layar.py`.
+
+## Aturan kerja
+
+1. **Aturan hanya di `aturan/`.** Tampilan memanggil fungsi `G.*` dan menggambar hasilnya. Jangan menghitung harga, peluang, atau kerusakan di `tampilan/`.
+2. **Jangan edit `tampilan/aturan/`.** Itu hasil build, tapi ikut di-commit karena halaman disajikan statis. Jalankan `npm run bangun` setelah mengubah `aturan/`.
+3. **Mengubah `perang.ts`:** jalankan `npm run perang` juga. Layar latihan menampilkan angka dari `peluang.js`.
+4. **Mengubah angka ekonomi atau kapal:** bandingkan `hasil/` sebelum dan sesudah. Jangan menyetel dengan perasaan.
+5. **Tidak ada `Math.random` atau `Date` di `aturan/`.** Pakai `acakDari(g)`. Seed sama harus memberi hasil sama, dan ada tesnya.
+6. **`Permainan` harus tetap JSON polos.** Menambah kolom berarti menaikkan `versi` dan menambah langkah di `naikkanVersi`, supaya simpanan pemain tidak rusak.
+7. **Nama di kode dan teks layar berbahasa Indonesia.** Teks ke pemain memakai "lo".
+8. **Ukuran acuan 360-390 px.** Tombol minimal 44 px, tidak ada geser ke samping. Lihat gambarnya setelah mengubah tampilan.
+
+## Cara kerja yang tidak kelihatan dari kode
+
+- `E.nilai` menghitung efek beli dan jual ke harga. Beli lalu jual di tempat yang sama harus selalu rugi.
+- Harga pelabuhan lain adalah kabar lama yang dibawa kapal (`papan`, `catatan`). Jangan tampilkan harga asli pelabuhan lain.
+- `dunia.hari` terus maju. `dunia.kalender` memetakan tahun permainan ke tahun sejarah, jadi kampanye pendek melompati tahun. Untuk tahun sejarah pakai `E.tahun(d)`, jangan `hari / 365`.
+- Paling banyak satu ancaman per pelayaran. Ini keputusan desain, karena keluhan terbesar game aslinya adalah perang yang tidak bisa dihindari.
+- Duel dibuka di iframe. Urutan `postMessage`: `duel.html` kirim `siap`, `utama.js` kirim `{duel}` dari `siapkanDuel(g)`, duel membalas `{hasil}`, lalu `terapkanDuel(g, hasil)`.
+- Arah: di `perang.ts` y ke utara dan `h` searah jarum jam. Di Three.js z = -y.
+- `window.claude?.hot` hanya ada di versi artifact claude.ai. Aman diabaikan di tempat lain.
+- Menit main per tanggal dicatat di `localStorage` (`nakhoda-1605-uji`) dan hanya keluar kalau penguji menekan Menu > Kirim catatan main. Dua tanggal berarti ia main lagi besoknya.
+- Kalau Three.js atau WebGL gagal, `duel.html` kirim `{gagal}` dan pemain kembali ke pilihan kejadian.
+- Asih hanya menghitung dari yang pemain tahu (`catatan`, palka, pilihan kejadian). Jangan beri dia harga asli pelabuhan lain. `saran(g)` tidak boleh mengubah `g` atau memakai pengacak. Ia aturan biasa, bukan model bahasa.
+- Angga menghitung peluang dari duel percobaan dengan benih tetap (`peluangLawan`, hasilnya diingat). `mendesak(g)` murah dan boleh dipanggil tiap gambar, `laporan(g)` mahal dan hanya saat diminta.
+- Nama penasihat bisa diganti di Menu, disimpan di `localStorage` (`nakhoda-1605-nama`), bukan di `Permainan`. Di tampilan pakai `nama()` atau `sapa()`, jangan tulis namanya langsung. Di kode id-nya tetap `asih` dan `angga`.
+- Arsitektur tiap kota diatur di `RUPA` (`lukis.js`): bentuk atap, bahan dinding, warna, lantai, tenda, dan bangunan syahbandar. `ruangan(nama, kota)` mewarnai ruang sesuai kota.
+- Tekstur bahan dan bayangan di `lukis.js`: `bahan()` membuat relief halus (frekuensi rendah, jangan sampai berbintik), `jatuh()` bayangan di tanah, `turun`/`naik`/`bulat` untuk teduh dan lengkung benda. Matahari di belakang, bayangan jatuh ke arah kita. Potret tidak memakai filter tekstur karena berkedip terus dan bisa boros baterai.
+- `Permainan` versi 3 menambah Palembang dan Aceh. Jalur peta untuk tiap pasang pelabuhan ada di `JALUR` (`peta.js`).
+- `u.atas` menentukan layar: `kota`, `kabin`, `peta`, atau `ruang` (isi ruang dari `u.tab`). Di laut memakai `u.dilaut`.
+- `window.nakhoda.g` membuka keadaan permainan di konsol. Berguna untuk tes.
+
+## Keputusan yang sudah diambil
+
+- Susunan layar meniru High Seas Trader: kota sebagai menu, ruang per bangunan, kabin, dasbor kayu. Gambarnya buatan sendiri dan modern, tanpa dithering.
+- Mata uang bernama perak (dulu real).
+- Dagang adalah inti. Duel harus singkat dan selalu bisa dilewati (hindari, bayar, otomatis).
+- Kalah tidak pernah menghapus kapal. Paling banyak separuh muatan dan 15% uang hilang.
+- Tidak menjual uang game atau kapal. Pemasukan nanti hanya dari hiasan.
+- Orang tidak pernah jadi barang dagangan. Tragedi Banda 1621 ditulis serius.
+- Nama, gambar, teks, dan musik High Seas Trader tidak dipakai. Semua aset dibuat sendiri. "Nakhoda 1605" nama kerja, ketersediaannya belum dicek.
+- Roda kemudi tidak akurat untuk 1605, sengaja dipakai sebagai ciri khas.
+- Angka kapal dan harga adalah angka keseimbangan, bukan data sejarah. Jangan tampilkan sebagai fakta.
+
+## Yang belum beres
+
+Dari hasil simulasi terakhir:
+
+- Ghurab menang 93% saat menyerbu jacht. Terlalu kuat.
+- Kabur dari fluyt dan retourschip hampir selalu lolos (jong dari retourschip 36%).
+- Tarung geladak terlalu mudah kalau hafal polanya: 59 dari 60 menang, asal tekan 12 dari 60.
+- Gambar kota adalah gambaran bebas arsitektur daerah, belum dicek ke ahli sejarah.
+- Padewakang selalu kalah lawan perompak kalau bertarung. Mungkin wajar, belum diputuskan.
+- Warisan kampanye sedang dengan 7 pelabuhan: bebas 67, penyelundup 69, VOC 70 (pendek: 63, 71, 73). Bayaran kontrak VOC diturunkan dan targetnya naik dari 22 ke 28 kontrak, karena sebelumnya VOC 89.
+- Pemain yang memilih tujuan asal-asalan jauh lebih lambat kaya sejak ada Aceh: 5.400 perak setelah 2 tahun, dulu 13.600. Tidak ada yang bangkrut.
+- Di dunia 100 bot, 2 sampai 3 dari 10 pendatang setelah 1621 bangkrut. Tidak terjadi di mode solo, tapi penting untuk online.
+- Dagang pertama yang mengejar angka hijau terbesar rugi di 10% dunia (Gresik ke Makassar) sampai 29% (Makassar ke Gresik), karena kabarnya lama. Saran pertama Asih rugi di sekitar 2% (4 dari 239 dunia, 7 pelabuhan), ada tesnya.
+- Pemain yang selalu menurut Asih punya sekitar 11.900 perak setelah 2 tahun (24 dunia, terendah 5.200). Bot pintar 17.500. Asih terlalu sering menyuruh menunggu: sekitar 110 kali menginap dalam 2 tahun.
+- `kota.js` tidak dipakai lagi sejak latar pindah ke `lukis.js`. Boleh dihapus.
+
+Belum diuji: HP sungguhan (terutama `kemudi.js`), kampanye panjang sampai tamat (layar tamat sudah dicek dengan memajukan hari), Safari iOS, pembaca layar.
+
+Belum ada: 4 pelabuhan lain (Melaka, Ambon, Ternate, Timor) dan Batavia, armada sampai tiga kapal, tutorial selain Asih, musik, simpanan selain `localStorage`.
+
+## Sebelum jadi online (fase 3)
+
+Aturannya bisa dipakai server, tapi bentuknya masih satu pemain:
+
+- `Permainan` menyatukan dunia dan pemain. Harus dipisah jadi `Dunia` bersama dan `Pemain`.
+- Hasil duel dan bonus kemudi (sampai 20%) dihitung browser dan dipercaya begitu saja. Di server harus dihitung ulang atau dibuang.
+- Seed ada di `g.rng`, jadi pemain bisa menebak kejadian. Server tidak boleh mengirimnya.
+- Waktu dijalankan browser. Di server memakai satu jam bersama, 1 hari game = 3 menit.
+
+Rencana server: Colyseus dan PostgreSQL di Singapura. Alasannya ada di `RENCANA.md`. Cek ulang versi dan harganya sebelum dipakai.

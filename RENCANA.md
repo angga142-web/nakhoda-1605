@@ -1,0 +1,312 @@
+# Plan game dagang laut Nusantara
+
+Salinan 29 Des 2026. Status terbaru ada di `CLAUDE.md`. Dua hal yang sudah berbeda: menu memakai JavaScript biasa, bukan React, dan tabel peluang duel di bagian fase 0 sudah usang (lihat `hasil/perang.txt`).
+
+## Ringkasan
+
+Bikin game dagang laut berlatar Nusantara 1605–1669, main di browser, mulai dari single-player 5 pelabuhan. Multiplayer baru dibuka setelah ekonominya terbukti seru, tapi kodenya disiapkan untuk server sejak hari pertama.
+
+- **Pembeda utama:** angin muson. Arah angin menentukan kapan lo bisa ke timur dan kapan bisa pulang.
+- **Akhir cerita:** Makassar jatuh ke VOC tahun 1669. Pasar rempah bebas makin sempit, jadi pemain berpacu dengan waktu.
+- **Multiplayer:** satu dunia bersama, tiap pemain punya kapal sendiri, harga pasar dipengaruhi semua orang. Kapal tetap berlayar saat pemain offline.
+- **Teknologi:** TypeScript penuh, Three.js di browser, Colyseus dan PostgreSQL di server.
+- **Nama kerja:** Nakhoda 1605. Nama High Seas Trader dan asetnya tidak dipakai.
+
+## Bedah High Seas Trader
+
+Kekuatan game aslinya ada di dagang dan rasa memegang kemudi. Kelemahannya: navigasi dan pertempuran susah dipelajari. Kita ambil kerangkanya, lalu ganti isi dan perbaiki bagian yang lemah.
+
+| Sistem | Di game asli (1995) | Di game kita |
+| --- | --- | --- |
+| Peran | Bangsawan miskin yang [membangun lagi nama dan hartanya](https://www.mobygames.com/game/4256) | Nakhoda muda dengan satu perahu kecil dan utang modal |
+| Asal | [Lima negara Eropa](https://en.wikipedia.org/wiki/High_Seas_Trader) | Banten, Gresik, Gowa, Ternate, atau Aceh |
+| Kapal | [Enam kapal](https://en.wikipedia.org/wiki/High_Seas_Trader), dari fluyt 300 ton sampai fourth rate | Enam kapal Nusantara, dari mayang sampai jong |
+| Pangkat | [Empat nilai](https://www.abandonwaredos.com/docawd.php?sf=highseastmanual.txt&st=manual&sg=High+Seas+Trader&idg=2184) (daring, honor, loyalty, nobility) ditukar jadi gelar | Keberanian, amanah, kesetiaan, kemuliaan |
+| Politik | [Perang dan damai](https://en.wikipedia.org/wiki/High_Seas_Trader) menentukan pelabuhan yang terbuka | Sama, plus monopoli VOC yang melebar tiap dekade |
+| Kru | [Moral bisa turun sampai memberontak](https://www.abandonwaredos.com/docawd.php?sf=highseastmanual.txt&st=manual&sg=High+Seas+Trader&idg=2184) | Sama, dipengaruhi beras, air, upah, dan lama di laut |
+| Senjata | [Peluru bulat, rantai, dan grape](https://en.wikipedia.org/wiki/High_Seas_Trader) | Sama, fungsinya sudah jelas dan enak dimainkan |
+| Bank | [Tabungan aman kalau kapal hilang](https://en.wikipedia.org/wiki/High_Seas_Trader) | Titipan modal ke saudagar di pelabuhan asal |
+| Sudut pandang | [Orang pertama dari belakang kemudi](https://www.mobygames.com/game/4256) | Peta dari atas untuk pelayaran, kemudi 3D untuk pertempuran |
+| Kemudi manual | [Butuh waktu lama untuk dikuasai](https://dosgamezone.com/download/high-seas-trader-10383.html) | Pilih tujuan, kapal jalan sendiri, pemain ambil alih saat ada kejadian |
+
+Sumber mekanik di atas adalah Wikipedia, MobyGames, panduan buatan pemain, dan ulasan. Main game aslinya beberapa jam sebelum mengunci angka tetap perlu, karena rumus harganya tidak terdokumentasi.
+
+### Suara pemain dan perbaikannya
+
+Pemain paling memuji dagangnya, dan paling mengeluhkan pertempuran yang terlalu sering dan berulang. Reddit tidak bisa dicari, jadi sumbernya Usenet 1995, GOG, My Abandonware, Steam, dan ulasan lama.
+
+| Keluhan | Perbaikan | Fase |
+| --- | --- | --- |
+| [Musuh terlalu banyak dan tidak bisa dihindari](https://www.old-games.com/download/4301/high-seas-trader) | Paling banyak satu ancaman per pelayaran biasa, selalu terlihat dulu di peta, bisa dihindari atau dibayar | 1 |
+| [Peta dan kemudi ribet](https://www.amigareviews.leveluphost.com/highseas.htm) | Ketuk pelabuhan, kapal jalan sendiri, peta tidak bergeser sendiri | 1 |
+| [Bosan setelah sekitar dua jam, tidak makin sulit](https://groups.google.com/g/comp.sys.ibm.pc.games.strategic/c/4N7_I0pc6Ig) | Tujuan baru tiap sesi, dan dunia berubah lewat garis waktu 1605–1669 | 1–2 |
+| [Kota kurang beragam](https://squakenet.com/game/high-seas-trader) | Tiap pelabuhan punya penguasa, barang, aturan, dan orang yang berbeda | 1–2 |
+| [Menyerbu cuma gambar diam dan bar](https://groups.google.com/g/comp.sys.ibm.pc.games.strategic/c/4N7_I0pc6Ig) | Tambah keputusan saat serbuan: tekan, bertahan, mundur, tawarkan menyerah | 1 |
+| [Cuma dagang yang menghasilkan uang](https://www.myabandonware.com/game/high-seas-trader-24p) | Kontrak antar, penumpang, selundupan, kawal konvoi, kapal rampasan | 1–2 |
+| [Cuma satu kapal, tamat dapat gambar](https://groups.google.com/g/comp.sys.ibm.pc.games.strategic/c/4N7_I0pc6Ig) | Sampai tiga kapal, jabatan syahbandar, dan ringkasan warisan | 2 |
+| [Tombol menyerah tanpa konfirmasi](https://groups.google.com/g/comp.sys.ibm.pc.games.strategic/c/4N7_I0pc6Ig) | Konfirmasi untuk keluar duel dan buang muatan, simpan otomatis | 1 |
+
+## Setting: Nusantara 1605–1669
+
+Periode ini dipilih karena pemain bisa melihat pasar bebas berubah jadi monopoli. Makassar jadi pusatnya: kapal mampir untuk [beras lokal, kain India, lada Kalimantan, cengkih Ambon, dan pala Banda](https://www.oxis.org/p-z/sutherland-heather/sutherland-2004.pdf).
+
+*Diagram: Lima pelabuhan awal: beras ke timur, rempah ke barat (peta skematis · 11 pelabuhan)*
+
+Posisi menurut koordinat asli, tanpa garis pantai. Titik besar = versi pertama.\
+Aceh · lada\
+Melaka · kain India\
+Palembang · lada\
+Banten · lada\
+Gresik · beras, garam\
+Banjarmasin · lada\
+Makassar · beras, kain\
+Solor · cendana Timor\
+Ternate · cengkih\
+Ambon · cengkih\
+Banda · pala, fuli\
+Musim barat (mulai Desember): angin mendorong ke timur · Musim timur (mulai April atau Mei): angin membawa pulang ke barat
+
+Muson barat laut [mulai Desember, dan angin balik dari tenggara mulai April atau Mei](https://www.ebsco.com/research-starters/history/sulawesi-traders-make-contact-australian-aborigines). Berlayar melawan musim tetap bisa, tapi lambat dan boros bekal.
+
+### Perubahan dunia dari tahun ke tahun
+
+| Tahun | Kejadian | Dampak di game |
+| --- | --- | --- |
+| 1605 | [Ambon direbut dari Portugis](https://www.globalsecurity.org/military/world/indonesia/history-dutch-voc.htm) | Awal permainan, VOC masih lemah |
+| 1607 | [VOC buka pos dagang di Makassar](https://atlasofmutualheritage.nl/en/id/4114) | Pembeli cengkih baru, harga naik |
+| 1615 | [Konflik VOC dan Makassar mulai](https://atlasofmutualheritage.nl/en/id/4114) | Patroli di jalur Maluku |
+| 1619 | Jayakarta jadi Batavia | Pelabuhan baru, saingan Banten |
+| 1621 | [Banda ditaklukkan, hampir semua penduduknya dibunuh atau dibuang](https://www.globalsecurity.org/military/world/indonesia/history-dutch-voc.htm) | Pala legal hanya lewat VOC, sisanya selundupan berisiko |
+| 1660 | [Portugis diusir dari Makassar](https://atlasofmutualheritage.nl/en/id/4114) | Jalur cendana dan kain terganggu |
+| 1669 | [Gowa kalah](https://atlasofmutualheritage.nl/en/id/4114) | Akhir permainan dan penghitungan warisan |
+
+Tahun 1619 mengikuti [arsip ANRI](https://jdih.anri.go.id/storage/artikel-hukums/February2024/846AI3fjyg7HnXvYTVKM.pdf) dan tahun 1621 mengikuti [kajian UNNES](https://journal.unnes.ac.id/journals/jih/article/download/26288/4836). Satu kejadian lagi masuk di 1655: [Amangkurat I dari Mataram menutup pelabuhan pesisir dan memerintahkan kapal dihancurkan](<https://en.wikipedia.org/wiki/Jong_(ship)>), jadi Gresik tutup sementara.
+
+### Kapal
+
+Angka di bawah adalah usulan keseimbangan game, bukan data sejarah.
+
+| Kapal | Muatan (ton) | Kru | Meriam | Harga (perak) | Peran |
+| --- | --- | --- | --- | --- | --- |
+| Mayang | 10 | 6 | 0 | 400 | Kapal awal |
+| Padewakang | 30 | 15 | 2 | 1.500 | Pedagang serbaguna |
+| Lancaran | 25 | 60 | 6 | 3.000 | Cepat, punya dayung, cocok menyelundup |
+| Pencalang | 60 | 25 | 4 | 4.500 | Muatan besar, kru sedikit |
+| Ghurab | 120 | 90 | 16 | 12.000 | Dagang bersenjata |
+| Jong | 200 | 150 | 14 | 30.000 | Raksasa lambat, incaran perompak |
+
+Jong setelah 1600 [umumnya 20–200 ton](<https://en.wikipedia.org/wiki/Jong_(ship)>), jauh lebih kecil dari jong zaman Majapahit. Setelah kejadian 1655 kapal ini tidak dijual lagi. Pinisi tidak dipakai karena [yang pertama diperkirakan baru dibuat tahun 1906](https://www.academia.edu/37277974). Kora-kora muncul sebagai kapal perang Maluku yang dikendalikan komputer.
+
+## Desain game
+
+Satu putaran main: cek harga, isi palka, pilih jalur dan waktu berangkat, hadapi kejadian di laut, jual, lalu perbesar kapal atau pangkat.
+
+### Ekonomi
+
+Harga bergerak karena stok, bukan acak. Tiap pelabuhan punya stok target untuk tiap barang, lalu memproduksi dan memakainya setiap hari.
+
+```latex
+P = P_{dasar} \times \left(\frac{S_{target}}{S_{sekarang}}\right)^{0{,}6} \times M_{musim} \times K_{kejadian}
+```
+
+- Harga dibatasi antara 0,4 dan 3 kali harga dasar.
+- Tiap unit yang dijual menurunkan harga unit berikutnya, jadi menumpuk satu barang di satu pelabuhan cepat rugi.
+- Selisih harga beli dan jual mulai dari 5%, ditambah bea pelabuhan menurut reputasi pemain.
+- Harga di pelabuhan lain tampil sebagai kabar lama dengan umur, misalnya “pala di Makassar, 12 hari lalu”. Informasi jadi barang berharga.
+- Mulai dengan 8 barang: beras, garam, lada, pala, fuli, cengkih, kain India, cendana.
+
+### Pelayaran
+
+- Pemain memilih tujuan, lalu kapal mengikuti jalur sendiri. Kecepatan tergantung arah angin, muatan, dan kondisi lambung.
+- Bekal beras dan air habis tiap hari. Bekal kosong menurunkan moral, dan moral rendah memicu pemberontakan.
+- Kejadian di laut: badai, karang, perompak, patroli, kapal karam, penumpang, kabar harga. Tiap kejadian punya 2–3 pilihan dengan risiko yang terlihat.
+
+### Pertempuran
+
+- Tampilan 3D dari geladak, durasi target 3–5 menit.
+- Kendali cukup kemudi, layar, jenis peluru, dan tembak, supaya jalan di HP.
+- Pilihan lain selalu ada: lari, bayar upeti, atau buang muatan.
+- Pertempuran bisa diselesaikan otomatis bagi pemain yang cuma mau dagang.
+
+### Pangkat
+
+Empat nilai dikumpulkan lalu ditukar jadi gelar, sama seperti aslinya: Pedagang Keliling, Nakhoda, Juragan, Saudagar, Orang Kaya, Syahbandar.
+
+Gelar membuka kapal lebih besar, gudang, dan nakhoda bawahan. Syahbandar jadi puncak karena mengatur bea satu pelabuhan, dan di multiplayer keputusan itu dirasakan semua pemain.
+
+## Multiplayer
+
+Semua pemain hidup di satu dunia dengan satu jam bersama. Tiap pemain mulai dengan satu kapal sendiri, lalu bisa menambah sampai tiga kapal yang dibawa nakhoda bawahan.
+
+### Jam dunia
+
+Satu hari game = 3 menit nyata, jadi satu tahun game sekitar 18 jam. Akibatnya musim angin bergeser tiap malam, dan pemain yang cuma sempat main jam 8 malam tetap kebagian musim barat dan timur.
+
+Periode 1605–1669 selesai dalam sekitar 7 minggu. Itu jadi satu musim kompetisi. Setelah tamat, dunia diulang dan pemain membawa gelar serta hiasan kapal, bukan uang.
+
+| Jalur | Jarak lurus (km) | Hari game | Menit nyata |
+| --- | --- | --- | --- |
+| Banjarmasin–Gresik | 480 | 3 | 10 |
+| Banten–Gresik | 730 | 5 | 15 |
+| Gresik–Makassar | 780 | 5 | 16 |
+| Makassar–Banda | 1.160 | 8 | 24 |
+
+Perhitungan memakai angin baik, sekitar 147 km per hari, dari [simulasi pelayaran Gresik–Palembang](https://www.helsinki.fi/assets/drupal/2025-05/poster_wesa_perttola.pdf) (1.000 km dalam 6,8 hari). Di mode solo waktu bisa dipercepat.
+
+### Hubungan antar pemain
+
+- **Pasar bersama:** kalau sepuluh orang membawa pala ke Makassar, harganya jatuh untuk semua.
+- **Tetap jalan saat offline:** pemain memberi perintah sebelum keluar: tujuan, jual di harga minimal berapa, dan sikap kalau dicegat (lari, bayar, lawan).
+- **Konvoi:** beberapa pemain berlayar bareng supaya perompak pikir dua kali.
+- **Kongsi:** serikat dagang dengan modal dan gudang bersama.
+- **Syahbandar:** jabatan per pelabuhan, direbut lewat kontribusi dagang, bisa mengatur bea dalam batas tertentu.
+
+### Perlindungan pemain
+
+- Perairan dekat pelabuhan aman. Serang-menyerang hanya di laut terbuka dan jalur rempah.
+- Kalah berarti kehilangan paling banyak separuh muatan. Kapal rusak, tidak hilang.
+- Pemain baru kebal serangan sampai gelar Nakhoda.
+- Menyerang kapal yang jauh lebih kecil menurunkan amanah, dan pelabuhan mulai menolak.
+
+## Arsitektur teknis
+
+Kunci supaya single-player bisa naik jadi online: semua aturan game hidup di satu paket TypeScript tanpa tampilan. Mode solo menjalankannya di browser, mode online menjalankannya di server.
+
+*Diagram: Satu paket aturan dipakai browser dan server (arsitektur · browser, server, database)*
+
+Browser pemain (HP dan laptop)\
+Peta dan kemudi · Three.js\
+Layar pelabuhan · React, tabel dan tombol\
+Mode solo · simulasi jalan lokal\
+WebSocket: perintah naik, hasil turun\
+Server game (Node.js dan Colyseus)\
+Dunia · jam, angin, posisi kapal\
+Pelabuhan · stok, harga, obrolan\
+Pertempuran · satu ruang per laga\
+Paket aturan (TypeScript) · harga, angin, pelayaran, tembakan\
+PostgreSQL · akun, kapal, muatan, transaksi
+
+| Bagian | Pilihan | Alasan |
+| --- | --- | --- |
+| Bahasa | TypeScript di semua sisi | Aturan ditulis sekali, dan enak dikerjakan dengan Claude Code |
+| Gambar | Three.js | Satu mesin untuk peta dari atas dan kemudi 3D |
+| Menu | React dan HTML biasa | Tabel harga lebih rapi dan cepat dibanding menu di dalam kanvas |
+| Server game | Colyseus | [Gratis kalau dipasang sendiri, versi cloud mulai $15 per bulan](https://app.cinevva.com/guides/multiplayer-browser-game) |
+| Database | PostgreSQL | Uang dan muatan pindah dalam satu transaksi, tidak bisa dobel |
+| Lokasi server | Singapura | Dekat dengan pemain Indonesia |
+| Hosting halaman | Cloudflare Pages atau sejenisnya | Berkas statis, murah |
+
+### Aturan yang tidak boleh dilanggar
+
+- Browser hanya mengirim niat, misalnya “beli 20 pala”. Server yang menghitung harga dan hasilnya.
+- Posisi kapal dihitung dari waktu berangkat dan jalur, bukan disimpan tiap detik. Ribuan kapal offline nyaris tanpa beban.
+- Semua kejadian acak memakai seed yang dicatat, supaya bug dan kecurangan bisa diputar ulang.
+- Setiap uang masuk dan keluar tercatat di buku besar.
+
+### Kenapa bukan Cloudflare Durable Objects
+
+Durable Objects cocok untuk game dengan ruang-ruang terpisah. Di sini kapal, pasar, dan uang pindah antar pelabuhan terus, jadi satu database dengan transaksi biasa lebih aman dan lebih sederhana. Kalau pemain sudah membeludak, Colyseus [bisa dipecah ke beberapa proses dengan Redis](https://docs.colyseus.io/scalability).
+
+## Roadmap
+
+Tiap fase punya syarat lulus. Kalau belum lulus, perbaiki dulu dan jangan lanjut, terutama di fase 0 dan 1.
+
+| Fase | Yang dibuat | Lulus kalau |
+| --- | --- | --- |
+| 0. Simulator ekonomi | Rumus harga, 5 pelabuhan, 8 barang, bot pedagang. Tanpa grafik | 100 bot berdagang 64 tahun game tanpa ada satu jalur yang selalu paling untung |
+| 1. Prototipe solo | Peta, layar pelabuhan, mayang, padewakang, dan pencalang, muson, 10 kejadian laut | 5 dari 10 penguji main lagi besoknya tanpa disuruh |
+| 2. Solo lengkap | 11 pelabuhan plus Batavia, 6 kapal, pangkat, garis waktu sejarah, pertempuran 3D | Bisa ditamatkan, lancar di HP Android kelas menengah |
+| 3. Online tertutup | Akun, dunia bersama, pelayaran offline, obrolan pelabuhan, kapal pemain lain di peta | 30 pemain selama satu minggu, tanpa uang atau barang dobel |
+| 4. Persaingan | Duel, konvoi, kongsi, syahbandar | Pemain baru masih bisa untung di minggu ketiga |
+| 5. Rilis publik | Musim 7 minggu, moderasi, papan peringkat, hiasan kapal berbayar | Satu musim penuh selesai tanpa reset darurat |
+
+Pemasukan dari hiasan saja: motif layar, ukiran haluan, bendera kongsi. Menjual uang game atau kapal akan merusak pasar bersama, padahal itu daya tarik utamanya.
+
+### Hasil fase 0
+
+Ekonomi lulus: di 10 dunia, jalur terbaik (fuli Banda ke Makassar) paling banyak juara di 34% tahun, di bawah batas 50% yang dipasang. Simulasi memakai 100 bot ditambah 30 pendatang, selama 64 tahun game.
+
+- Pala dan fuli dari Banda untung 1,55 perak per ton per hari, beras dan garam 0,72. Di setelan pertama rempah nyaris tidak untung, jadi harga dasar dan stoknya diubah.
+- Kekayaan median naik ke sekitar 10.000 perak di 1609, lalu turun ke 3.000–5.000 setelah monopoli 1621.
+- Belum beres: pendatang yang masuk tahun 1626 atau 1647 sekitar 3 dari 10 bangkrut dalam dua tahun. Perlu bantuan modal atau kontrak aman untuk pemain baru.
+
+Peluang per duel, dari 300 duel komputer tiap pasangan, dengan cara terbaik tiap kapal:
+
+| Kapal | Lawan jacht | Lawan fluyt | Lawan retourschip |
+| --- | --- | --- | --- |
+| Mayang | Lolos 49% | Lolos 100% | Lolos 100% |
+| Padewakang | Lolos 42% | Lolos 100% | Lolos 100% |
+| Lancaran | Lolos 98%, menyerbu menang 38% | Menyerbu menang 99% | Lolos 100% |
+| Pencalang | Lolos 30% | Lolos 100% | Lolos 97% |
+| Ghurab | Menyerbu menang 100% | Menyerbu menang 99% | Lolos 100%, menang 2% |
+| Jong | Adu meriam menang 94% | Menyerbu menang 100% | Lolos 36%, menang 7% |
+
+Menyerbu masih terlalu kuat untuk ghurab, dan kabur masih terlalu gampang dari fluyt dan retourschip. Retourschip sengaja dibuat sebagai lawan konvoi.
+
+### Hasil fase 1
+
+Mode solo sudah bisa dimainkan dari dagang sampai duel 3D, tapi belum lulus: syaratnya 5 dari 10 penguji main lagi besoknya, dan itu belum diuji ke orang.
+
+- **Isi:** 5 pelabuhan, 8 barang, 6 kapal, catatan harga dengan umur kabar, kontrak, awak ahli, gudang, 11 jenis kejadian laut, dan 9 pedagang saingan.
+- **Tidak ada yang macet:** 160 permainan otomatis selama 2 tahun game, separuhnya mulai 1622 setelah monopoli VOC, semuanya berakhir dengan kekayaan di atas nol.
+- **Ancaman jarang:** muncul di 1 dari 5 pelayaran, paling banyak satu, dan bisa dihindari atau dibayar.
+- **Naik kapal pertama:** sekitar hari game ke-100 untuk pemain yang mengejar untung, ke-150 untuk yang asal jalan.
+- **Serbuan:** pemain memilih menekan, bertahan, menyuruh menyerah, atau potong kait. Membaca gerakan musuh menang 59 dari 60 duel uji, asal menekan 12 dari 60.
+
+Yang masih perlu disetel: serbuan mungkin terlalu mudah bagi pemain yang sudah hafal polanya, dan ghurab masih menang 93% saat menyerbu jacht.
+
+### Kampanye, sikap, dan jalan hidup
+
+Tiga ide dari Civilization IV sudah masuk: panjang kampanye yang bisa dipilih, hubungan dengan alasan yang terlihat, dan tiga cara main.
+
+- **Kampanye:** sejarah 1605–1669 dipadatkan jadi 4, 8, atau 16 tahun permainan, sekitar 80, 140, atau 300 pelayaran. Di akhir ada nilai warisan 0–100.
+- **Sikap penguasa:** −10 sampai +10 untuk enam pihak, dengan daftar alasannya. Sikap mengubah bea, jumlah dan bayaran kontrak, serta patroli VOC.
+- **Layar:** pelabuhan berupa pemandangan yang bangunannya bisa diketuk, dan pelayaran dilihat dari belakang roda kemudi. Memegang kemudi tidak wajib, tapi menambah laju sampai 20%.
+
+Hasil 16 permainan otomatis per jalan, kampanye sedang:
+
+| Jalan | Kekayaan akhir (perak) | Warisan | Ciri |
+| --- | --- | --- | --- |
+| Pedagang bebas | 87.700 | 78 | Bea lokal lebih murah, kontrak dibayar lebih tinggi |
+| Rekanan VOC | 66.700 | 70 | Tanpa pungutan, tapi dimusuhi Gowa |
+| Penyelundup | 76.700 | 72 | Rempah laku lebih mahal, diburu VOC |
+
+Pedagang bebas masih sedikit lebih unggul. Roda kemudi sendiri tidak akurat untuk kapal tahun 1605, tapi dipakai karena jadi ciri khas game yang ditiru.
+
+## Risiko dan langkah pertama
+
+Risiko terbesar bukan teknologi, tapi dunia online yang sepi. Karena itu mode solo harus sudah menarik sendiri, dan bot pedagang tetap mengisi pasar saat pemain sedikit.
+
+| Risiko | Cara menanganinya |
+| --- | --- |
+| Dunia sepi | Bot pedagang, pelayaran offline, satu server saja di awal |
+| Ekonomi rusak atau inflasi | Upah kru, perawatan, bea, dan pajak gudang sebagai penyedot uang. Pantau jumlah uang beredar |
+| Bot dan akun ganda | Semua hitungan di server, batas transaksi antar akun baru |
+| Lingkup melebar | Fase 0 dan 1 cuma 5 pelabuhan dan 3 kapal |
+| Sejarah kolonial dan perbudakan | Tidak jadi barang dagangan. Tragedi Banda diceritakan serius lewat kejadian dan ensiklopedia |
+| Hak cipta | Nama, teks, gambar, musik, dan kode asli tidak dipakai. Semua aset dibuat sendiri |
+
+Soal hak cipta: Impressions Games [dibeli Sierra tahun 1995](https://www.mobygames.com/company/impressions-games), dan [merek Sierra sekarang di bawah Microsoft](https://wikipedia.com/wiki/Sierra_FX). Pemegang hak game ini sendiri belum dipastikan. Mekanik dagang umumnya bebas ditiru, tapi ini bukan nasihat hukum, jadi cek ke konsultan HKI sebelum rilis berbayar.
+
+### Langkah pertama
+
+- [ ] Main High Seas Trader beberapa jam, catat yang bikin nagih dan yang bikin kesal (baru sebagian, lihat di bawah)
+- [x] Buat repo dengan folder aturan, simulasi, dan tampilan
+- [x] Bangun simulator ekonomi fase 0 dan jalankan 100 bot
+- [x] Purwarupa duel 3D lawan kapal VOC
+- [ ] Cek ketersediaan nama Nakhoda 1605 (domain, merek, toko aplikasi)
+
+### Catatan main High Seas Trader (30 Des 2026)
+
+Dimainkan sekitar 10 menit di emulator browser playclassic.games, sebagai Belanda dari Amsterdam. Emulatornya crash tiga kali, jadi perang, menyerbu, dan tiba di pelabuhan kedua belum terlihat.
+
+| Yang terlihat | Dibanding Nakhoda |
+| --- | --- |
+| Mulai dengan fluyt 300 ton, 8 meriam, 50 awak, 5.000 emas, tanpa utang | Kita mulai kecil dan berutang, jadi rasa naiknya lebih terasa |
+| 15 barang. Beli 125 unit sekaligus, harga per unit tetap. Selisih jual-beli sekitar 6% di Amsterdam | Harga kita bergerak per ton. Pertahankan |
+| Buku log per barang: 10 pelabuhan termurah untuk beli atau jual | Tabel Catatan sudah setara untuk 5 pelabuhan. Dengan 11 pelabuhan perlu urutan seperti ini |
+| Wilayah dibuka dengan membeli peta. Awalnya cuma Eropa Barat | Belum ada. Calon untuk fase 2: Banda dan pelabuhan jauh dibuka lewat pandu |
+| Layar pangkat menampilkan syarat gelar berikutnya dan nilai sekarang | Kita cuma satu baris teks di Catatan. Layak dibuat lebih menonjol |
+| Bekal empat jenis, kain layar, papan, senjata, peluru, meriam per posisi | Terlalu rinci untuk HP. Tetap satu bekal |
+| Berangkat tanpa juru mudi memunculkan peringatan | Kita sudah memperingatkan bekal kurang |
+| Kapal lain muncul kurang dari semenit setelah berangkat | Cocok dengan keluhan soal musuh terlalu sering. Batas satu ancaman tetap |

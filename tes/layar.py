@@ -1,0 +1,99 @@
+"""Main satu putaran penuh di browser tanpa kepala dan simpan gambarnya ke hasil/layar/.
+
+Butuh: pip install playwright && playwright install chromium
+Jalankan dari akar repo: python3 tes/layar.py
+THREE_LOKAL=/path/three.min.js dipakai kalau CDN tidak bisa dijangkau.
+"""
+import asyncio, functools, http.server, os, pathlib, threading
+from playwright.async_api import async_playwright
+
+AKAR = pathlib.Path(__file__).resolve().parent.parent
+GAMBAR = AKAR / "hasil" / "layar"; GAMBAR.mkdir(parents=True, exist_ok=True)
+BUJUR = {"Banten": (106.15, -6.03), "Gresik": (112.65, -7.16), "Banjarmasin": (114.6, -3.3), "Makassar": (119.4, -5.13), "Banda": (129.9, -4.5), "Palembang": (104.76, -2.99), "Aceh": (95.32, 5.57)}
+
+class Diam(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+
+async def gagal_dan_mendatar(b, url):
+    """Tanpa Three.js duel harus kembali ke pilihan, dan di HP mendatar panel harus tetap kelihatan."""
+    pg = await b.new_page(viewport={"width": 740, "height": 340})
+    await pg.route("**/three.min.js", lambda r: r.abort())
+    await pg.goto(url, wait_until="domcontentloaded"); await pg.click("[data-a=baru]"); await pg.click("[data-a=tutup]"); await pg.wait_for_timeout(500)
+    assert await pg.locator("#asih .balon").count() == 1, "saran Asih tidak muncul"
+    await pg.click('#nav [data-a="tab:pasar"]')
+    assert (await pg.locator("#isi").bounding_box())["height"] > 90, "panel hilang di posisi mendatar"
+    await pg.screenshot(path=str(GAMBAR / "12-mendatar.png"))
+    await pg.evaluate("() => { const { g, G, gambar } = nakhoda; G.berangkat(g, 'Makassar'); g.laut.rencana = [{ pada: 0, jenis: 'perompak' }]; gambar(); }")
+    await pg.wait_for_function("!!nakhoda.g.soal", timeout=60000); await pg.click('[data-a="soal:duel"]')
+    await pg.wait_for_function("!document.getElementById('duel')", timeout=20000)
+    assert await pg.evaluate("!!nakhoda.g.soal"), "pilihan hilang setelah duel gagal dimuat"
+
+async def main():
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Diam, directory=str(AKAR / "tampilan")))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    galat = []
+    async with async_playwright() as p:
+        b = await p.chromium.launch(args=["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"])
+        pg = await b.new_page(viewport={"width": 390, "height": 780})
+        pg.on("pageerror", lambda e: galat.append(str(e)))
+        if os.environ.get("THREE_LOKAL"):
+            async def lokal(r): await r.fulfill(path=os.environ["THREE_LOKAL"], content_type="text/javascript")
+            await pg.route("**/three.min.js", lokal)
+        foto = lambda n: pg.screenshot(path=str(GAMBAR / f"{n}.png"))
+
+        async def pilih(kota):
+            """Buka peta dan ketuk satu pelabuhan. Rumusnya harus sama dengan ukur() di peta.js."""
+            await pg.click('#rute [data-a="atas:peta"]')
+            k = await pg.locator("#peta").bounding_box(); w, h = k["width"], k["height"]
+            sk = min(w / 37.2, h / 15.5); x, y = BUJUR[kota]
+            await pg.mouse.click(k["x"] + w / 2 + (x - 112.6) * sk, k["y"] + h / 2 - (y + 2.2) * sk)
+
+        async def kejadian(jenis):
+            await pg.evaluate("j => { nakhoda.g.laut.rencana = [{ pada: 0, jenis: j }]; }", jenis)
+            await pg.wait_for_function("!!nakhoda.g.soal", timeout=60000)
+
+        await pg.goto(f"http://127.0.0.1:{srv.server_port}/index.html", wait_until="domcontentloaded"); await pg.wait_for_timeout(700); await foto("01-awal")
+        await pg.click("[data-a=baru]"); await pg.wait_for_timeout(300); await foto("02-asih"); await pg.click("[data-a=tutup]"); await pg.wait_for_timeout(600); await foto("02-pelabuhan")
+        assert await pg.locator("#papan button").count() == 4, "papan nama bangunan kurang"
+        await pg.click("#jaga"); await pg.wait_for_timeout(300); await foto("02-angga"); assert await pg.locator("#tirai .sosok.jaga").count() == 1, "laporan Angga tidak terbuka"; await pg.click("#tirai [data-a=tutup]")
+        await pg.click('#nav [data-a="atas:kabin"]'); await pg.wait_for_timeout(500); await foto("02-kabin"); await pg.click('#nav [data-a="atas:kota"]')
+        for kota in BUJUR:
+            if kota == "Gresik": continue
+            await pilih(kota); await pg.wait_for_timeout(120); assert kota in await pg.locator("#rute").inner_text(), f"{kota} tidak bisa diketuk di peta"
+            if kota == "Aceh": await foto("03-peta-aceh")
+            await pg.click('#nav [data-a="atas:kota"]')
+        await pilih("Makassar"); await pg.wait_for_timeout(300); await foto("03-peta"); await pg.click('#rute [data-a="tab:pasar"]'); await pg.click('[data-a="barang:beras"]'); await pg.wait_for_timeout(200); await foto("03-pasar")
+        await pg.click("[data-a=laksana]")
+        await pg.click("#menu"); await pg.click("[data-a=nama]"); await pg.fill("#nama-asih", "Ratna <b>Sari"); await pg.fill("#nama-angga", ""); await foto("03-nama"); await pg.click("[data-a=simpanNama]"); await pg.click('#nav [data-a="atas:kota"]')
+        await pg.click("#asih .muka"); assert await pg.locator("#tirai h2").inner_text() == "Ratna <b>Sari", "nama baru tidak dipakai"; await pg.click("#tirai [data-a=tutup]")
+        await pg.click("#jaga"); assert await pg.locator("#tirai h2").inner_text() == "Angga Wirayuda", "nama kosong harus kembali ke nama awal"; await pg.click("#tirai [data-a=tutup]")
+        for i, t in enumerate(["kapal", "kontrak", "kedai", "catatan", "gelar", "surat"]):
+            if t in ("catatan", "gelar", "surat"): await pg.click('#nav [data-a="atas:kabin"]'); await pg.wait_for_timeout(400); await pg.click(f'#papan [data-a="tab:{t}"]')
+            else: await pg.click(f'#nav [data-a="tab:{t}"]')
+            await pg.wait_for_timeout(300); await foto(f"0{4 + i}-{t}")
+        await pg.click('#nav [data-a="atas:kota"]')
+        await pg.click("[data-a=berangkat]"); await pg.evaluate("() => { nakhoda.g.laut.rencana = []; nakhoda.g.laut.tunda = 30; }")
+        await pg.wait_for_timeout(5000); await foto("08-kemudi")
+        await kejadian("perompak"); await pg.wait_for_timeout(3000); await foto("09-perompak")
+        assert await pg.locator(".pilihan .saran").count() == 1, "saran Asih tidak ditandai"
+        await pg.click('[data-a="soal:duel"]'); f = None
+        for _ in range(80):
+            await pg.wait_for_timeout(500); f = next((x for x in pg.frames if "duel.html" in x.url), None)
+            if f and await f.evaluate("!!window.nakhoda?.laga && !document.getElementById('hud').hidden"): break
+        await pg.wait_for_timeout(3000); await foto("10-duel"); assert await f.evaluate("document.getElementById('saran').textContent.length > 5"), "aba-aba Angga kosong"
+        await f.click("#jeda"); await f.click("#menyerah"); await f.click("#menyerah"); await pg.wait_for_timeout(500)
+        assert await pg.evaluate("!document.getElementById('duel') && !nakhoda.g.soal"), "duel tidak kembali ke pelayaran"
+        await pg.evaluate("() => { const v = nakhoda.g.laut; v.rencana = []; v.tunda = 0; v.sisa = 1; }")
+        await pg.wait_for_function("!nakhoda.g.laut", timeout=60000); await pg.wait_for_timeout(300); await foto("11-tiba")
+        assert await pg.evaluate("nakhoda.g.di") == "Makassar"
+        await pg.reload(wait_until="domcontentloaded"); await pg.wait_for_timeout(500); await pg.click("[data-a=lanjutkan]")
+        assert await pg.evaluate("nakhoda.g.di") == "Makassar", "simpanan tidak terbaca"
+        assert await pg.evaluate("document.documentElement.scrollWidth") <= 390, "halaman melebar ke samping"
+        await pg.click("#menu"); assert await pg.locator("[data-a=kirimUji]").count() == 1, "tombol catatan main hilang"
+        await gagal_dan_mendatar(b, f"http://127.0.0.1:{srv.server_port}/index.html")
+        await b.close()
+    srv.shutdown()
+    assert not galat, galat
+    print("LULUS. Gambar di", GAMBAR)
+
+asyncio.run(main())
