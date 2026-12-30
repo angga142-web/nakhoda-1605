@@ -25,9 +25,9 @@ const ya = (pesan = "") => ({ ok: true, pesan }), tidak = (pesan) => ({ ok: fals
 const batas = (x, a, b) => Math.min(b, Math.max(a, x));
 const rp = (x) => Math.round(x).toLocaleString("id-ID");
 const LAMA = {
-  pendek: { nama: "Pendek", ket: "Sekitar 80 pelayaran, 4 babak sejarah", tahun: [1605, 1619, 1621, 1668], kaya: 75e3, khusus: 1, selundup: 60 },
-  sedang: { nama: "Sedang", ket: "Sekitar 140 pelayaran, 8 babak", tahun: [1605, 1607, 1615, 1619, 1621, 1640, 1655, 1668], kaya: 18e4, khusus: 2, selundup: 130 },
-  panjang: { nama: "Panjang", ket: "Sekitar 300 pelayaran, 16 babak", tahun: [1605, 1606, 1607, 1610, 1615, 1616, 1619, 1620, 1621, 1622, 1630, 1640, 1654, 1655, 1660, 1668], kaya: 4e5, khusus: 4, selundup: 245 }
+  pendek: { nama: "Pendek", ket: "Sekitar 80 pelayaran, 4 babak sejarah", tahun: [1605, 1619, 1621, 1668], kaya: 75e3, khusus: 1, selundup: 28 },
+  sedang: { nama: "Sedang", ket: "Sekitar 140 pelayaran, 8 babak", tahun: [1605, 1607, 1615, 1619, 1621, 1640, 1655, 1668], kaya: 18e4, khusus: 2, selundup: 85 },
+  panjang: { nama: "Panjang", ket: "Sekitar 300 pelayaran, 16 babak", tahun: [1605, 1606, 1607, 1610, 1615, 1616, 1619, 1620, 1621, 1622, 1630, 1640, 1654, 1655, 1660, 1668], kaya: 4e5, khusus: 4, selundup: 190 }
 };
 const sikapBaru = () => ({ banten: {}, jawa: {}, banjar: {}, gowa: {}, banda: {}, palembang: {}, aceh: {}, voc: {} });
 const catatanBaru = (asal, hari) => ({ gaji: 0, buku: [], capai: {}, kota: [asal], rekor: { jual: null, bulan: null, kaya: { n: 0, hari } } });
@@ -164,8 +164,26 @@ const muatKontrak = (g) => g.kontrak.reduce((a, k) => a + (k.jenis === "pesanan"
 const beban = (g) => muatDagang(g) + muatKontrak(g) + g.meriam * BERAT_MERIAM + g.bekal * BERAT_BEKAL;
 const ruang = (g) => KAPAL_DAGANG[g.kapal].muatan - beban(g);
 const hariBekal = (g) => g.bekal / Math.max(1, g.kru);
-const upahHarian = (g) => g.kru * UPAH + g.awak.reduce((a, x) => a + x.upah, 0);
-const TARIF_RAWAT = 0.024;
+const SULIT = {
+  upah: 1.75,
+  // 1, kali upah kru
+  rawat: 0.03,
+  // 0.024, bagian harga kapal per bulan
+  bunga: 0.05,
+  // 0.02, bunga utang per bulan
+  ancaman: 1.8,
+  // 1, kali peluang dicegat (tetap paling banyak satu per pelayaran)
+  tebusan: 1.8,
+  // 1, kali tebusan perompak dan pungutan
+  kejadian: 0.6,
+  // 0.35, peluang dasar kejadian di laut
+  badai: 1.5,
+  // 1, kali kerusakan menerobos badai
+  stok: 6.5
+  // 10, ton dasar yang dijual di pasar
+};
+const upahHarian = (g) => g.kru * UPAH * SULIT.upah + g.awak.reduce((a, x) => a + x.upah, 0);
+const TARIF_RAWAT = SULIT.rawat;
 const rawatBulanan = (g, k = g.kapal) => KAPAL_DAGANG[k].harga * TARIF_RAWAT;
 const ongkosHarian = (g) => upahHarian(g) + rawatBulanan(g) / 30;
 const nilaiGudang = (g) => PELABUHAN.reduce((a, p) => a + BARANG.reduce((x, b) => x + (g.gudang[p]?.isi[b]?.biaya ?? 0), 0), 0);
@@ -246,7 +264,7 @@ function wajarLapak(g, p, b) {
   const d = g.dunia, s = SEPI[b] ?? 0.15;
   let k = E.monopoli(d, p, b) ? 0.62 : 1;
   for (const e of d.kejadian) if (e.pelabuhan === p && e.barang === b) k /= e.kali * e.kali;
-  return 10 * (b === "pala" || b === "fuli" ? STOK_REMPAH_BANDA : 1) * Math.sqrt(INFO_BARANG[b].target / 1e3) * ALAMI[p][b] * (s + (1 - s) * Math.pow(E.panen(d.hari, b), 1.5)) * k * Math.pow(KAPAL_DAGANG[g.kapal].muatan / 10, 0.6);
+  return SULIT.stok * (b === "pala" || b === "fuli" ? STOK_REMPAH_BANDA : 1) * Math.sqrt(INFO_BARANG[b].target / 1e3) * ALAMI[p][b] * (s + (1 - s) * Math.pow(E.panen(d.hari, b), 1.5)) * k * Math.pow(KAPAL_DAGANG[g.kapal].muatan / 10, 0.6);
 }
 function lapakBaru(g) {
   const o = {};
@@ -426,7 +444,7 @@ function pinjam(g, n = 300) {
   if (g.utang + n > BATAS_UTANG) return tidak("Saudagar tidak mau meminjamkan lagi.");
   g.uang += n;
   g.utang += n;
-  return ya(`Pinjam ${rp(n)} perak, bunga 2% per bulan.`);
+  return ya(`Pinjam ${rp(n)} perak, bunga ${SULIT.bunga * 100}% per bulan.`);
 }
 function bayarUtang(g) {
   const n = Math.min(g.utang, Math.floor(g.uang));
@@ -612,7 +630,7 @@ function cekTujuan(g) {
 }
 function peluangAncaman(g, ke) {
   const gelap = isiPalka(g.gelap) > 0, jauh = E.jarak(g.di, ke) / 1200;
-  return batas(0.05 + 0.13 * jauh + Math.min(0.12, nilaiPalka(g) / 4e4) + (gelap ? 0.25 : 0) + (sikap(g, "voc") <= -4 ? 0.06 : 0), 0, 0.55);
+  return batas((0.05 + 0.13 * jauh + Math.min(0.12, nilaiPalka(g) / 4e4)) * SULIT.ancaman + (gelap ? 0.25 : 0) + (sikap(g, "voc") <= -4 ? 0.06 : 0), 0, 0.55);
 }
 const bahaya = (g, ke) => {
   const p = peluangAncaman(g, ke);
@@ -643,7 +661,7 @@ function berangkat(g, ke) {
   }
   const biasa = ["badai", "badai", "karam", "papasan", "papasan", "tenang", "sakit", "karang", "ikan"];
   const aneh = (j) => ["karam", "papasan", "ikan", "tenang"].includes(j) && r() < 0.75 ? "legenda" : j;
-  if (r() < 0.35 + total / 2600) rencana.push({ pada: 0.12 + r() * 0.75, jenis: aneh(pilihDari(r, biasa)) });
+  if (r() < SULIT.kejadian + total / 2600) rencana.push({ pada: 0.12 + r() * 0.75, jenis: aneh(pilihDari(r, biasa)) });
   rencana.sort((a, b) => a.pada - b.pada);
   g.laut = { dari: g.di, ke, berangkat: g.dunia.hari, sisa: total, total, tunda: 0, rencana };
   g.hitung.pelayaran++;
@@ -692,7 +710,7 @@ function hariDunia(g) {
   pulihLapak(g);
   for (const s of g.saingan) giliran(g.dunia, s, g.papan, r);
   if (bulanKe(g.dunia.hari) !== bl) gajian(g, bl);
-  const upah = upahHarian(g), bunga = g.utang * 0.02 / 30;
+  const upah = upahHarian(g), bunga = g.utang * SULIT.bunga / 30;
   g.gaji += upah;
   g.utang += bunga;
   bukukan(g, "upah", -upah);
@@ -797,7 +815,7 @@ function peluangHindar(g, m) {
 const NAMA_KAPAL = (m) => KAPAL[m].nama;
 function soalMusuh(g, jenis, musuh, terpojok = false) {
   const p = peluangHindar(g, musuh), gelap = isiPalka(g.gelap) > 0;
-  const tebusan = Math.max(15, Math.round((nilaiPalka(g) + muatKontrak(g) * 15) * (jenis === "pungutan" ? 0.08 : 0.14)));
+  const tebusan = Math.max(15, Math.round((nilaiPalka(g) + muatKontrak(g) * 15) * (jenis === "pungutan" ? 0.08 : 0.14) * SULIT.tebusan));
   const bayar = jenis === "patroli" ? { id: "serah", label: "Serahkan pala dan fuli", ket: `${fmtTon(isiPalka(g.gelap))} disita` } : { id: "bayar", label: `Bayar ${rp(tebusan)} perak`, ket: jenis === "pungutan" ? "Surat jalan VOC" : "Mereka pergi", mati: g.uang < tebusan };
   const pilihan = [bayar, { id: "duel", label: "Hadapi sendiri", ket: "Duel 3D, lo yang pegang kemudi" }, { id: "oto", label: "Selesaikan otomatis", ket: "Nakhoda komputer yang memimpin" }];
   if (!terpojok) pilihan.unshift({ id: "hindar", label: "Menghindar", ket: `Peluang ${Math.round(p * 100)}%, tambah 1 hari` });
@@ -814,7 +832,7 @@ function buatSoal(g, jenis) {
   const s = (judul, teks, pilihan) => ({ jenis, judul, teks, pilihan });
   switch (jenis) {
     case "badai":
-      return s("Awan hitam di depan", "Angin mulai menderu. Gulung layar dan tunggu, atau terobos?", [{ id: "tunggu", label: "Berlindung", ket: "Tambah 2 hari, aman" }, { id: "terjang", label: "Terobos", ket: "Tanpa tunda. Lambung turun 4 sampai 26, layar 5 sampai 33" }]);
+      return s("Awan hitam di depan", "Angin mulai menderu. Gulung layar dan tunggu, atau terobos?", [{ id: "tunggu", label: "Berlindung", ket: "Tambah 2 hari, aman" }, { id: "terjang", label: "Terobos", ket: `Tanpa tunda. Lambung turun ${Math.round(4 * SULIT.badai)} sampai ${Math.round(26 * SULIT.badai)}, layar ${Math.round(5 * SULIT.badai)} sampai ${Math.round(33 * SULIT.badai)}` }]);
     case "karang":
       return s("Selat dangkal", "Ada jalan pintas lewat gugusan karang.", [{ id: "pintas", label: "Lewat karang", ket: `Hemat 1 hari, risiko kandas ${Math.round((0.35 - 0.08 * tingkat(g, "mudi")) * 100)}%` }, { id: "putar", label: "Jalur biasa", ket: "Aman" }]);
     case "karam":
@@ -998,7 +1016,7 @@ function jawab(g, id) {
       pesan = "Menunggu dua hari.";
       break;
     case "badai:terjang": {
-      const l = 4 + r() * 22, y = 5 + r() * 28;
+      const l = (4 + r() * 22) * SULIT.badai, y = (5 + r() * 28) * SULIT.badai;
       rusak(g, l, y);
       pesan = `Tembus badai. Lambung turun ${l.toFixed(0)}, layar turun ${y.toFixed(0)}.`;
       break;
@@ -1207,6 +1225,7 @@ export {
   SEWA_GALI,
   SEWA_GUDANG,
   SKALA,
+  SULIT,
   TARIF_RAWAT,
   TUJUAN,
   adaPenjualPeta,

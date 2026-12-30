@@ -1,18 +1,18 @@
-pintar, mulai 1605, 2 tahun: kekayaan median 13.269 (terendah 3.391), 3 bulan 832, 6 bulan 1.976, 12 bulan 5.546
-   pelayaran 51, ancaman per pelayaran 0.20, kejadian per pelayaran 1.12, macet (kekayaan di bawah 0) 0/40, ganti kapal hari ke-175, kapal akhir mayang 0 padewakang 1 pencalang 15 ghurab 24, gelar 0/2/32/6/0
-pemula, mulai 1605, 2 tahun: kekayaan median 6.034 (terendah -126), 3 bulan 846, 6 bulan 1.504, 12 bulan 2.344
-   pelayaran 33, ancaman per pelayaran 0.24, kejadian per pelayaran 1.40, macet (kekayaan di bawah 0) 1/40, ganti kapal hari ke-227, kapal akhir mayang 0 padewakang 12 pencalang 28 ghurab 0, gelar 0/20/20/0/0
-pintar, mulai 1622, 2 tahun: kekayaan median 10.748 (terendah 1.251), 3 bulan 977, 6 bulan 1.654, 12 bulan 3.981
-   pelayaran 45, ancaman per pelayaran 0.21, kejadian per pelayaran 1.19, macet (kekayaan di bawah 0) 0/40, ganti kapal hari ke-193, kapal akhir mayang 1 padewakang 0 pencalang 36 ghurab 3, gelar 0/8/31/1/0
-pemula, mulai 1622, 2 tahun: kekayaan median 4.971 (terendah 424), 3 bulan 792, 6 bulan 1.530, 12 bulan 2.152
-   pelayaran 34, ancaman per pelayaran 0.24, kejadian per pelayaran 1.43, macet (kekayaan di bawah 0) 0/40, ganti kapal hari ke-240, kapal akhir mayang 1 padewakang 14 pencalang 25 ghurab 0, gelar 1/31/8/0/0
+pintar, mulai 1605, 2 tahun: kekayaan median 6.885 (terendah 123), 3 bulan 849, 6 bulan 1.792, 12 bulan 3.155
+   pelayaran 50, ancaman per pelayaran 0.32, kejadian per pelayaran 1.54, macet (kekayaan di bawah 0) 0/40, ganti kapal hari ke-187, kapal akhir mayang 0 padewakang 10 pencalang 27 ghurab 3, gelar 0/19/21/0/0
+pemula, mulai 1605, 2 tahun: kekayaan median 3.068 (terendah 740), 3 bulan 587, 6 bulan 1.172, 12 bulan 1.879
+   pelayaran 33, ancaman per pelayaran 0.38, kejadian per pelayaran 1.77, macet (kekayaan di bawah 0) 0/40, ganti kapal hari ke-356, kapal akhir mayang 4 padewakang 29 pencalang 7 ghurab 0, gelar 4/33/3/0/0
+pintar, mulai 1622, 2 tahun: kekayaan median 4.911 (terendah -143), 3 bulan 439, 6 bulan 1.037, 12 bulan 2.049
+   pelayaran 47, ancaman per pelayaran 0.31, kejadian per pelayaran 1.54, macet (kekayaan di bawah 0) 1/40, ganti kapal hari ke-269, kapal akhir mayang 2 padewakang 16 pencalang 22 ghurab 0, gelar 2/30/8/0/0
+pemula, mulai 1622, 2 tahun: kekayaan median 2.326 (terendah -1.186), 3 bulan 602, 6 bulan 1.040, 12 bulan 1.544
+   pelayaran 32, ancaman per pelayaran 0.37, kejadian per pelayaran 1.80, macet (kekayaan di bawah 0) 2/40, ganti kapal hari ke-377, kapal akhir mayang 8 padewakang 28 pencalang 4 ghurab 0, gelar 10/29/1/0/0
 
 Kampanye penuh, median 16 permainan (kekayaan, pelayaran, warisan = kaya + khusus + nama):
-  pendek  tanpa jalan    25.102  85 pelayaran  70 = 15 + 34 + 20   voc 0, selundup 0 ton, sikap 7/7/8/3/3/6/5/4
-  pendek  bebas          38.735  94 pelayaran  78 = 23 + 35 + 20   voc 0, selundup 0 ton, sikap 9/8/8/5/3/7/7/4
-  pendek  voc            42.729  78 pelayaran  78 = 25 + 35 + 20   voc 28, selundup 0 ton, sikap 2/4/4/-3/-1/4/3/9
-  pendek  penyelundup    36.200  95 pelayaran  69 = 23 + 29 + 20   voc 0, selundup 50 ton, sikap 7/7/8/7/4/5/5/-3
-  sedang  tanpa jalan    68.371  171 pelayaran  70 = 17 + 35 + 20   voc 0, selundup 0 ton, sikap 6/6/6/3/3/6/6/4
-  sedang  bebas          81.586  182 pelayaran  75 = 20 + 35 + 20   voc 0, selundup 0 ton, sikap 9/8/8/5/4/8/7/4
-  sedang  voc           105.636  151 pelayaran  79 = 25 + 35 + 20   voc 64, selundup 0 ton, sikap 5/4/4/-2/-1/4/4/8
-  sedang  penyelundup    82.850  189 pelayaran  69 = 21 + 29 + 20   voc 0, selundup 109 ton, sikap 7/7/7/7/4/7/6/-3
+  pendek  tanpa jalan    11.560  90 pelayaran  61 = 7 + 34 + 20   voc 0, selundup 0 ton, sikap 6/7/7/3/3/5/5/4
+  pendek  bebas          11.333  86 pelayaran  62 = 7 + 35 + 20   voc 0, selundup 0 ton, sikap 8/8/9/3/4/6/5/3
+  pendek  voc            16.423  73 pelayaran  58 = 9 + 35 + 20   voc 28, selundup 0 ton, sikap 3/4/4/-2/-2/3/3/8
+  pendek  penyelundup    16.538  94 pelayaran  58 = 9 + 29 + 20   voc 0, selundup 23 ton, sikap 7/7/8/7/4/7/5/-4
+  sedang  tanpa jalan    19.935  184 pelayaran  59 = 5 + 35 + 20   voc 0, selundup 0 ton, sikap 7/7/7/4/3/6/6/5
+  sedang  bebas          29.971  184 pelayaran  63 = 8 + 35 + 20   voc 0, selundup 0 ton, sikap 8/8/8/5/4/7/7/4
+  sedang  voc            54.239  152 pelayaran  66 = 13 + 35 + 19   voc 69, selundup 0 ton, sikap 4/4/5/-2/-1/4/4/9
+  sedang  penyelundup    38.967  188 pelayaran  61 = 10 + 32 + 20   voc 0, selundup 77 ton, sikap 7/7/8/7/5/6/6/-2
