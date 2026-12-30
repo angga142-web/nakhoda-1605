@@ -148,7 +148,7 @@ const perkiraanGaji = (g) => g.gaji + upahHarian(g) * (hariGajian(g) - 1);
 const perkiraanTagihan = (g) => perkiraanGaji(g) + rawatBulanan(g);
 const musim = (hari) => {
   const a = E.angin(hari);
-  return a.kuat > 0.55 ? `Angin ${a.dari}` : `Pancaroba, angin lemah dari ${a.dari}`;
+  return a.kuat > 0.55 ? `Angin ${a.dari}` : `Pancaroba, angin ${a.dari} lemah`;
 };
 const tingkat = (g, p) => g.awak.reduce((a, x) => Math.max(a, x.peran === p ? x.tingkat : 0), 0);
 const isiPalka = (p) => BARANG.reduce((a, b) => a + (p[b]?.ton ?? 0), 0);

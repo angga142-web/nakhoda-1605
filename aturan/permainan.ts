@@ -126,7 +126,7 @@ export const labaBulan = (b: Buku) => (Object.keys(b.pos) as Pos[]).reduce((a, p
 export function hariGajian(g: Permainan): number { let n = 1; while (bulanKe(g.dunia.hari + n) === bulanKe(g.dunia.hari)) n++; return n; }
 export const perkiraanGaji = (g: Permainan) => g.gaji + upahHarian(g) * (hariGajian(g) - 1);
 export const perkiraanTagihan = (g: Permainan) => perkiraanGaji(g) + rawatBulanan(g);
-export const musim = (hari: number) => { const a = E.angin(hari); return a.kuat > 0.55 ? `Angin ${a.dari}` : `Pancaroba, angin lemah dari ${a.dari}`; };
+export const musim = (hari: number) => { const a = E.angin(hari); return a.kuat > 0.55 ? `Angin ${a.dari}` : `Pancaroba, angin ${a.dari} lemah`; };
 export const tingkat = (g: Permainan, p: Peran) => g.awak.reduce((a, x) => Math.max(a, x.peran === p ? x.tingkat : 0), 0);
 const isiPalka = (p: Palka) => BARANG.reduce((a, b) => a + (p[b]?.ton ?? 0), 0);
 export const nilaiPalka = (g: Permainan) => BARANG.reduce((a, b) => a + (g.palka[b]?.biaya ?? 0), 0);
