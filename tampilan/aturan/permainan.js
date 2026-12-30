@@ -24,9 +24,9 @@ const ya = (pesan = "") => ({ ok: true, pesan }), tidak = (pesan) => ({ ok: fals
 const batas = (x, a, b) => Math.min(b, Math.max(a, x));
 const rp = (x) => Math.round(x).toLocaleString("id-ID");
 const LAMA = {
-  pendek: { nama: "Pendek", ket: "Sekitar 80 pelayaran, 4 babak sejarah", tahun: [1605, 1619, 1621, 1668], kaya: 55e3, khusus: 1 },
-  sedang: { nama: "Sedang", ket: "Sekitar 140 pelayaran, 8 babak", tahun: [1605, 1607, 1615, 1619, 1621, 1640, 1655, 1668], kaya: 125e3, khusus: 2 },
-  panjang: { nama: "Panjang", ket: "Sekitar 300 pelayaran, 16 babak", tahun: [1605, 1606, 1607, 1610, 1615, 1616, 1619, 1620, 1621, 1622, 1630, 1640, 1654, 1655, 1660, 1668], kaya: 3e5, khusus: 4 }
+  pendek: { nama: "Pendek", ket: "Sekitar 80 pelayaran, 4 babak sejarah", tahun: [1605, 1619, 1621, 1668], kaya: 55e3, khusus: 1, selundup: 160 },
+  sedang: { nama: "Sedang", ket: "Sekitar 140 pelayaran, 8 babak", tahun: [1605, 1607, 1615, 1619, 1621, 1640, 1655, 1668], kaya: 125e3, khusus: 2, selundup: 400 },
+  panjang: { nama: "Panjang", ket: "Sekitar 300 pelayaran, 16 babak", tahun: [1605, 1606, 1607, 1610, 1615, 1616, 1619, 1620, 1621, 1622, 1630, 1640, 1654, 1655, 1660, 1668], kaya: 3e5, khusus: 4, selundup: 750 }
 };
 const sikapBaru = () => ({ banten: {}, jawa: {}, banjar: {}, gowa: {}, banda: {}, palembang: {}, aceh: {}, voc: {} });
 const catatanBaru = (asal, hari) => ({ gaji: 0, buku: [], capai: {}, kota: [asal], rekor: { jual: null, bulan: null, kaya: { n: 0, hari } } });
@@ -201,7 +201,7 @@ function pilihJalan(g, j) {
 function warisan(g) {
   const t = g.lama === "bebas" ? LAMA.sedang : LAMA[g.lama], lokal = ["banten", "jawa", "banjar", "gowa", "palembang", "aceh"];
   const kaya = batas(kekayaan(g) / t.kaya, 0, 1) * 45;
-  const k = g.jalan === "voc" ? g.hitung.voc / (28 * t.khusus) : g.jalan === "penyelundup" ? g.hitung.selundup / (90 * t.khusus) : lokal.map((p) => batas(sikap(g, p) / 6, 0, 1)).sort((a, b) => b - a).slice(0, 4).reduce((a, b) => a + b, 0) / 4;
+  const k = g.jalan === "voc" ? g.hitung.voc / (28 * t.khusus) : g.jalan === "penyelundup" ? g.hitung.selundup / t.selundup : lokal.map((p) => batas(sikap(g, p) / 6, 0, 1)).sort((a, b) => b - a).slice(0, 4).reduce((a, b) => a + b, 0) / 4;
   const khusus = batas(k, 0, 1) * 35, nama = batas(g.amanah / 100, 0, 1) * 20, nilai = Math.round(kaya + khusus + nama);
   return { nilai, kaya: Math.round(kaya), khusus: Math.round(khusus), nama: Math.round(nama), julukan: nilai >= 80 ? "Legenda Nusantara" : nilai >= 60 ? "Nama besar di pesisir" : nilai >= 40 ? "Dikenang di pelabuhan asal" : "Pedagang yang terlupakan" };
 }
@@ -530,14 +530,14 @@ const TUJUAN = [
   { teks: "Raih gelar Orang Kaya", sudah: (g) => g.gelar >= 4, hadiah: 1e3 }
 ];
 const CAPAIAN = [
-  { id: "layar10", teks: "Sepuluh kali berlayar", hadiah: 50, target: 10, kini: (g) => g.hitung.pelayaran },
-  { id: "layar50", teks: "Lima puluh kali berlayar", hadiah: 250, target: 50, kini: (g) => g.hitung.pelayaran },
-  { id: "jual500", teks: "Untung 500 perak dari sekali jual", hadiah: 100, target: 500, kini: (g) => g.rekor.jual?.n ?? 0 },
-  { id: "bulan1000", teks: "Laba bersih 1.000 perak dalam sebulan", hadiah: 200, target: 1e3, kini: (g) => g.rekor.bulan?.n ?? 0 },
-  { id: "kontrak10", teks: "Menepati sepuluh kontrak", hadiah: 150, target: 10, kini: (g) => g.hitung.kontrak },
-  { id: "bandar", teks: "Singgah di semua pelabuhan", hadiah: 300, target: PELABUHAN.length, kini: (g) => g.kota.length },
-  { id: "sahabat3", teks: "Bersahabat dengan tiga penguasa", hadiah: 250, target: 3, kini: (g) => Object.keys(PIHAK).filter((p) => sikap(g, p) >= 6).length },
-  { id: "menang3", teks: "Menangkan tiga pertempuran", hadiah: 300, target: 3, kini: (g) => g.hitung.menang }
+  { id: "layar10", teks: "Sepuluh kali berlayar", hadiah: 10, target: 10, kini: (g) => g.hitung.pelayaran },
+  { id: "layar50", teks: "Lima puluh kali berlayar", hadiah: 40, target: 50, kini: (g) => g.hitung.pelayaran },
+  { id: "jual500", teks: "Untung 500 perak dari sekali jual", hadiah: 15, target: 500, kini: (g) => g.rekor.jual?.n ?? 0 },
+  { id: "bulan1000", teks: "Laba bersih 1.000 perak dalam sebulan", hadiah: 30, target: 1e3, kini: (g) => g.rekor.bulan?.n ?? 0 },
+  { id: "kontrak10", teks: "Menepati sepuluh kontrak", hadiah: 20, target: 10, kini: (g) => g.hitung.kontrak },
+  { id: "bandar", teks: "Singgah di semua pelabuhan", hadiah: 50, target: PELABUHAN.length, kini: (g) => g.kota.length },
+  { id: "sahabat3", teks: "Bersahabat dengan tiga penguasa", hadiah: 40, target: 3, kini: (g) => Object.keys(PIHAK).filter((p) => sikap(g, p) >= 6).length },
+  { id: "menang3", teks: "Menangkan tiga pertempuran", hadiah: 50, target: 3, kini: (g) => g.hitung.menang }
 ];
 const daftarCapaian = (g) => [...TUJUAN.map((t, i) => ({ teks: t.teks, hadiah: t.hadiah, hari: g.capai[`t${i}`] })), ...CAPAIAN.map((c) => ({ teks: c.teks, hadiah: c.hadiah, hari: g.capai[c.id], kini: Math.min(c.target, Math.floor(c.kini(g))), target: c.target }))];
 function hadiahi(g, id, teks, hadiah) {

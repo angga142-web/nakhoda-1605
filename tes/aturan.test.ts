@@ -126,7 +126,7 @@ test("neraca cocok: jumlah semua pos sama dengan perubahan kas, barang, utang, d
   }
 });
 test("pencapaian: hadiahnya masuk kas sekali saja dan tanggalnya tercatat", () => {
-  const g = G.permainanBaru(6, "Gresik"); g.hitung.pelayaran = 10; const kas = g.uang; G.cekTujuan(g); assert.equal(g.uang, kas + 50); assert.equal(g.capai.layar10, g.dunia.hari); G.cekTujuan(g); assert.equal(g.uang, kas + 50);
+  const g = G.permainanBaru(6, "Gresik"); g.hitung.pelayaran = 10; const kas = g.uang; G.cekTujuan(g); assert.equal(g.uang, kas + 10); assert.equal(g.capai.layar10, g.dunia.hari); G.cekTujuan(g); assert.equal(g.uang, kas + 10);
   assert.equal(G.daftarCapaian(g).filter((c) => c.hari !== undefined).length, 1);
 });
 test("simpanan versi 3 dapat neraca dan pencapaian tanpa hadiah ganda", () => {

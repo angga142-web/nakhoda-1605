@@ -83,8 +83,8 @@ Dari hasil simulasi terakhir:
 - Tarung geladak terlalu mudah kalau hafal polanya: 59 dari 60 menang, asal tekan 12 dari 60.
 - Gambar kota adalah gambaran bebas arsitektur daerah, belum dicek ke ahli sejarah.
 - Padewakang selalu kalah lawan perompak kalau bertarung. Mungkin wajar, belum diputuskan.
-- Warisan kampanye sedang: bebas 67, penyelundup 74, VOC 69 (pendek: 70, 77, 72), median 16 permainan. Penyelundup sedikit unggul.
-- Setelah upah jadi bulanan dan ada pencapaian, bot asal-asalan punya 9.600 perak setelah 2 tahun (sebelumnya 5.400) dan bot pintar 24.500 (sebelumnya 17.500). Tidak ada yang bangkrut.
+- Warisan kampanye sedang: bebas 66, penyelundup 65, VOC 70, median 80 permainan (pendek: 68, 71, 73 dari 60; panjang: 59, 63, 62 dari 24). Hasil 16 permainan di `hasil/pemain.txt` meleset sampai sekitar 10 angka, jadi pakai minimal 60 benih untuk menyetel. Target penyelundup ada di `LAMA[..].selundup` (160, 400, 750 ton).
+- Bot asal-asalan punya sekitar 8.300 perak setelah 2 tahun (240 benih; 6.100 sebelum upah bulanan dan pencapaian, 7.600 kalau hadiah pencapaian nol). Bot pintar 20.000 (dulu 17.500, 100 benih).
 - Di dunia 100 bot, 2 sampai 3 dari 10 pendatang setelah 1621 bangkrut. Tidak terjadi di mode solo, tapi penting untuk online.
 - Dagang pertama yang mengejar angka hijau terbesar rugi di 10% dunia (Gresik ke Makassar) sampai 29% (Makassar ke Gresik), karena kabarnya lama. Saran pertama Asih rugi di sekitar 2% (4 dari 239 dunia, 7 pelabuhan), ada tesnya.
 - Pemain yang selalu menurut Asih punya sekitar 11.900 perak setelah 2 tahun (24 dunia, terendah 5.200, diukur sebelum upah bulanan). Asih terlalu sering menyuruh menunggu: sekitar 110 kali menginap dalam 2 tahun.

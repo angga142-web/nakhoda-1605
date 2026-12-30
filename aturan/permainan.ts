@@ -60,10 +60,10 @@ export const rp = (x: number) => Math.round(x).toLocaleString("id-ID");
 /* ---------- mulai ---------- */
 /** Sejarah 1605-1669 dipadatkan: tiap angka adalah satu tahun permainan. */
 export type LamaMain = "pendek" | "sedang" | "panjang" | "bebas";
-export const LAMA: Record<Exclude<LamaMain, "bebas">, { nama: string; ket: string; tahun: number[]; kaya: number; khusus: number }> = {
-  pendek:  { nama: "Pendek",  ket: "Sekitar 80 pelayaran, 4 babak sejarah", tahun: [1605, 1619, 1621, 1668], kaya: 55000, khusus: 1 },
-  sedang:  { nama: "Sedang",  ket: "Sekitar 140 pelayaran, 8 babak", tahun: [1605, 1607, 1615, 1619, 1621, 1640, 1655, 1668], kaya: 125000, khusus: 2 },
-  panjang: { nama: "Panjang", ket: "Sekitar 300 pelayaran, 16 babak", tahun: [1605, 1606, 1607, 1610, 1615, 1616, 1619, 1620, 1621, 1622, 1630, 1640, 1654, 1655, 1660, 1668], kaya: 300000, khusus: 4 },
+export const LAMA: Record<Exclude<LamaMain, "bebas">, { nama: string; ket: string; tahun: number[]; kaya: number; khusus: number; /** ton rempah gelap untuk nilai jalan penuh, naik lebih cepat dari lamanya karena kapal makin besar */ selundup: number }> = {
+  pendek:  { nama: "Pendek",  ket: "Sekitar 80 pelayaran, 4 babak sejarah", tahun: [1605, 1619, 1621, 1668], kaya: 55000, khusus: 1, selundup: 160 },
+  sedang:  { nama: "Sedang",  ket: "Sekitar 140 pelayaran, 8 babak", tahun: [1605, 1607, 1615, 1619, 1621, 1640, 1655, 1668], kaya: 125000, khusus: 2, selundup: 400 },
+  panjang: { nama: "Panjang", ket: "Sekitar 300 pelayaran, 16 babak", tahun: [1605, 1606, 1607, 1610, 1615, 1616, 1619, 1620, 1621, 1622, 1630, 1640, 1654, 1655, 1660, 1668], kaya: 300000, khusus: 4, selundup: 750 },
 };
 const sikapBaru = (): Permainan["sikap"] => ({ banten: {}, jawa: {}, banjar: {}, gowa: {}, banda: {}, palembang: {}, aceh: {}, voc: {} });
 const catatanBaru = (asal: Pelabuhan, hari: number): Pick<Permainan, "gaji" | "buku" | "capai" | "kota" | "rekor"> => ({ gaji: 0, buku: [], capai: {}, kota: [asal], rekor: { jual: null, bulan: null, kaya: { n: 0, hari } } });
@@ -179,7 +179,7 @@ export interface Warisan { nilai: number; kaya: number; khusus: number; nama: nu
 export function warisan(g: Permainan): Warisan {
   const t = g.lama === "bebas" ? LAMA.sedang : LAMA[g.lama], lokal = (["banten", "jawa", "banjar", "gowa", "palembang", "aceh"] as Pihak[]);
   const kaya = batas(kekayaan(g) / t.kaya, 0, 1) * 45;
-  const k = g.jalan === "voc" ? g.hitung.voc / (28 * t.khusus) : g.jalan === "penyelundup" ? g.hitung.selundup / (90 * t.khusus) : lokal.map((p) => batas(sikap(g, p) / 6, 0, 1)).sort((a, b) => b - a).slice(0, 4).reduce((a, b) => a + b, 0) / 4;   // empat sahabat terbaik
+  const k = g.jalan === "voc" ? g.hitung.voc / (28 * t.khusus) : g.jalan === "penyelundup" ? g.hitung.selundup / t.selundup : lokal.map((p) => batas(sikap(g, p) / 6, 0, 1)).sort((a, b) => b - a).slice(0, 4).reduce((a, b) => a + b, 0) / 4;   // empat sahabat terbaik
   const khusus = batas(k, 0, 1) * 35, nama = batas(g.amanah / 100, 0, 1) * 20, nilai = Math.round(kaya + khusus + nama);
   return { nilai, kaya: Math.round(kaya), khusus: Math.round(khusus), nama: Math.round(nama), julukan: nilai >= 80 ? "Legenda Nusantara" : nilai >= 60 ? "Nama besar di pesisir" : nilai >= 40 ? "Dikenang di pelabuhan asal" : "Pedagang yang terlupakan" };
 }
@@ -400,14 +400,14 @@ export const TUJUAN: { teks: string; sudah: (g: Permainan) => boolean; hadiah: n
 ];
 /** Pencapaian boleh diraih kapan saja, tidak berurutan seperti tujuan. */
 export const CAPAIAN: { id: string; teks: string; hadiah: number; target: number; kini: (g: Permainan) => number }[] = [
-  { id: "layar10", teks: "Sepuluh kali berlayar", hadiah: 50, target: 10, kini: (g) => g.hitung.pelayaran },
-  { id: "layar50", teks: "Lima puluh kali berlayar", hadiah: 250, target: 50, kini: (g) => g.hitung.pelayaran },
-  { id: "jual500", teks: "Untung 500 perak dari sekali jual", hadiah: 100, target: 500, kini: (g) => g.rekor.jual?.n ?? 0 },
-  { id: "bulan1000", teks: "Laba bersih 1.000 perak dalam sebulan", hadiah: 200, target: 1000, kini: (g) => g.rekor.bulan?.n ?? 0 },
-  { id: "kontrak10", teks: "Menepati sepuluh kontrak", hadiah: 150, target: 10, kini: (g) => g.hitung.kontrak },
-  { id: "bandar", teks: "Singgah di semua pelabuhan", hadiah: 300, target: PELABUHAN.length, kini: (g) => g.kota.length },
-  { id: "sahabat3", teks: "Bersahabat dengan tiga penguasa", hadiah: 250, target: 3, kini: (g) => (Object.keys(PIHAK) as Pihak[]).filter((p) => sikap(g, p) >= 6).length },
-  { id: "menang3", teks: "Menangkan tiga pertempuran", hadiah: 300, target: 3, kini: (g) => g.hitung.menang },
+  { id: "layar10", teks: "Sepuluh kali berlayar", hadiah: 10, target: 10, kini: (g) => g.hitung.pelayaran },
+  { id: "layar50", teks: "Lima puluh kali berlayar", hadiah: 40, target: 50, kini: (g) => g.hitung.pelayaran },
+  { id: "jual500", teks: "Untung 500 perak dari sekali jual", hadiah: 15, target: 500, kini: (g) => g.rekor.jual?.n ?? 0 },
+  { id: "bulan1000", teks: "Laba bersih 1.000 perak dalam sebulan", hadiah: 30, target: 1000, kini: (g) => g.rekor.bulan?.n ?? 0 },
+  { id: "kontrak10", teks: "Menepati sepuluh kontrak", hadiah: 20, target: 10, kini: (g) => g.hitung.kontrak },
+  { id: "bandar", teks: "Singgah di semua pelabuhan", hadiah: 50, target: PELABUHAN.length, kini: (g) => g.kota.length },
+  { id: "sahabat3", teks: "Bersahabat dengan tiga penguasa", hadiah: 40, target: 3, kini: (g) => (Object.keys(PIHAK) as Pihak[]).filter((p) => sikap(g, p) >= 6).length },
+  { id: "menang3", teks: "Menangkan tiga pertempuran", hadiah: 50, target: 3, kini: (g) => g.hitung.menang },
 ];
 /** Semua tujuan dan pencapaian untuk ditampilkan. hari kosong berarti belum diraih, null berarti diraih sebelum tanggalnya dicatat. */
 export const daftarCapaian = (g: Permainan): { teks: string; hadiah: number; hari?: number | null; kini?: number; target?: number }[] =>
