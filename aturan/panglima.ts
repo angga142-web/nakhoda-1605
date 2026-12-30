@@ -56,6 +56,12 @@ export function mendesak(g: G.Permainan): Saran[] {
   if (gelap > 0.05 && !g.laut) o.push({ oleh: "angga", teks: "Ada selundupan di palka.", alasan: `${G.fmtTon(gelap)} pala atau fuli menaikkan risiko dicegat 25%. Kalau bertemu patroli VOC, bisa disita.`, nada: "waspada" });
   return o;
 }
+/** Pendapat Angga soal satu jalur yang sedang dipilih di peta. Murah dihitung. */
+export function amanRute(g: G.Permainan, ke: Pelabuhan): Saran {
+  const m = mendesak(g)[0], b = G.bahaya(g, ke), angka = `Risiko dicegat ${persen(G.peluangAncaman(g, ke))}, kalau sampai dicegat peluang lolos ${persen(G.peluangHindar(g, "perompak"))}.`;
+  if (m) return { ...m, alasan: `${angka} ${m.alasan}` };
+  return { oleh: "angga", teks: { rendah: "Jalur ini cukup aman.", sedang: "Jalur ini agak rawan.", tinggi: "Jalur ini berbahaya." }[b], alasan: `${angka}${b === "rendah" ? "" : " Sisakan perak buat bayar kalau gagal kabur."}`, nada: b === "rendah" ? "senang" : "waspada" };
+}
 export interface Laporan { status: "Aman" | "Waspada" | "Gawat"; ancaman: number | null; hindar: number; menang: number; cara: Taktik; saran: Saran[] }
 /** Laporan keamanan lengkap. Menjalankan duel percobaan, jadi panggil saat pemain memintanya. */
 export function laporan(g: G.Permainan, ke: Pelabuhan | null): Laporan {

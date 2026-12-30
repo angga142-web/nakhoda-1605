@@ -43,7 +43,7 @@ async def main():
 
         async def pilih(kota):
             """Buka peta dan ketuk satu pelabuhan. Rumusnya harus sama dengan ukur() di peta.js."""
-            await pg.click('#rute [data-a="atas:peta"]')
+            await pg.click('#rute [data-a="atas:peta"]'); await pg.wait_for_timeout(120)
             k = await pg.locator("#peta").bounding_box(); w, h = k["width"], k["height"]
             sk = min(w / 37.2, h / 15.5); x, y = BUJUR[kota]
             await pg.mouse.click(k["x"] + w / 2 + (x - 112.6) * sk, k["y"] + h / 2 - (y + 2.2) * sk)
@@ -64,14 +64,20 @@ async def main():
             await pg.click('#nav [data-a="atas:kota"]')
         await pilih("Makassar"); await pg.wait_for_timeout(300); await foto("03-peta"); await pg.click('#rute [data-a="tab:pasar"]'); await pg.click('[data-a="barang:beras"]'); await pg.wait_for_timeout(200); await foto("03-pasar")
         await pg.click("[data-a=laksana]")
+        assert await pg.locator("[data-a=berangkat]").count() == 0, "tidak boleh ada tombol Berlayar di pasar"
+        await pg.click('#nav [data-a="tab:palka"]'); await pg.wait_for_timeout(300); await foto("03-palka"); assert "Beras" in await pg.locator("#isi").inner_text(), "barang yang dibeli tidak ada di menu Palka"
         await pg.click("#menu"); await pg.click("[data-a=nama]"); await pg.fill("#nama-asih", "Ratna <b>Sari"); await pg.fill("#nama-angga", ""); await foto("03-nama"); await pg.click("[data-a=simpanNama]"); await pg.click('#nav [data-a="atas:kota"]')
         await pg.click("#asih .muka"); assert await pg.locator("#tirai h2").inner_text() == "Ratna <b>Sari", "nama baru tidak dipakai"; await pg.click("#tirai [data-a=tutup]")
         await pg.click("#jaga"); assert await pg.locator("#tirai h2").inner_text() == "Angga Wirayuda", "nama kosong harus kembali ke nama awal"; await pg.click("#tirai [data-a=tutup]")
-        for i, t in enumerate(["kapal", "kontrak", "kedai", "catatan", "gelar", "surat"]):
-            if t in ("catatan", "gelar", "surat"): await pg.click('#nav [data-a="atas:kabin"]'); await pg.wait_for_timeout(400); await pg.click(f'#papan [data-a="tab:{t}"]')
+        for i, t in enumerate(["kapal", "kontrak", "kedai", "catatan", "gelar", "surat", "neraca", "capai"]):
+            if t in ("catatan", "gelar", "surat", "neraca", "capai"): await pg.click('#nav [data-a="atas:kabin"]'); await pg.wait_for_timeout(400); await pg.click(f'#papan [data-a="tab:{t}"]')
             else: await pg.click(f'#nav [data-a="tab:{t}"]')
-            await pg.wait_for_timeout(300); await foto(f"0{4 + i}-{t}")
+            await pg.wait_for_timeout(300); await foto(f"{4 + i:02}-{t}")
         await pg.click('#nav [data-a="atas:kota"]')
+        assert await pg.locator("[data-a=berangkat]").count() == 0, "tidak boleh ada tombol Berlayar di kota"
+        t = await pg.locator('#rute [data-a="atas:peta"]').bounding_box(); await pg.mouse.dblclick(t["x"] + t["width"] / 2, t["y"] + t["height"] / 2); await pg.wait_for_timeout(200)
+        assert not await pg.evaluate("!!nakhoda.g.laut"), "ketukan ganda di Buka peta memberangkatkan kapal"
+        await pg.click('#nav [data-a="atas:kota"]'); await pg.click('#rute [data-a="atas:peta"]'); await pg.wait_for_timeout(200); await foto("07-nasihat"); assert await pg.locator("#rute .nasihat .bisik").count() == 2, "saran Asih dan Angga tidak ada di peta"
         await pg.click("[data-a=berangkat]"); await pg.evaluate("() => { nakhoda.g.laut.rencana = []; nakhoda.g.laut.tunda = 30; }")
         await pg.wait_for_timeout(5000); await foto("08-kemudi")
         await kejadian("perompak"); await pg.wait_for_timeout(3000); await foto("09-perompak")

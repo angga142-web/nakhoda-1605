@@ -50,6 +50,11 @@ function mendesak(g) {
   if (gelap > 0.05 && !g.laut) o.push({ oleh: "angga", teks: "Ada selundupan di palka.", alasan: `${G.fmtTon(gelap)} pala atau fuli menaikkan risiko dicegat 25%. Kalau bertemu patroli VOC, bisa disita.`, nada: "waspada" });
   return o;
 }
+function amanRute(g, ke) {
+  const m = mendesak(g)[0], b = G.bahaya(g, ke), angka = `Risiko dicegat ${persen(G.peluangAncaman(g, ke))}, kalau sampai dicegat peluang lolos ${persen(G.peluangHindar(g, "perompak"))}.`;
+  if (m) return { ...m, alasan: `${angka} ${m.alasan}` };
+  return { oleh: "angga", teks: { rendah: "Jalur ini cukup aman.", sedang: "Jalur ini agak rawan.", tinggi: "Jalur ini berbahaya." }[b], alasan: `${angka}${b === "rendah" ? "" : " Sisakan perak buat bayar kalau gagal kabur."}`, nada: b === "rendah" ? "senang" : "waspada" };
+}
 function laporan(g, ke) {
   const t = KAPAL_DAGANG[g.kapal], o = mendesak(g), genting = o.length, unggul = (x) => [...x].sort((a, b) => b.menang - a.menang)[0];
   const p = unggul(peluangLawan(g, "perompak")), hindar = G.peluangHindar(g, "perompak"), ancaman = ke && !g.laut ? G.peluangAncaman(g, ke) : null;
@@ -86,6 +91,7 @@ function aba(l) {
 export {
   NAMA_TAKTIK,
   aba,
+  amanRute,
   caraTerbaik,
   laporan,
   mendesak,

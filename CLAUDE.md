@@ -9,7 +9,7 @@ Rencana lengkap, riset, dan sumber sejarah ada di `RENCANA.md` (salinan 29 Des 2
 ## Perintah
 
     npm ci
-    npm run tes        # 18 tes aturan, sekitar 15 detik
+    npm run tes        # 23 tes aturan, sekitar 15 detik
     npm run cek        # tipe TypeScript, hanya aturan/ simulasi/ tes/
     npm run bangun     # aturan/*.ts -> tampilan/aturan/*.js
     npm run layar      # main satu putaran penuh di browser, gambar ke hasil/layar/ (butuh Playwright Python)
@@ -53,7 +53,11 @@ Main dari HP: https://angga142-web.github.io/nakhoda-1605/ . Tiap push ke `main`
 - Nama penasihat bisa diganti di Menu, disimpan di `localStorage` (`nakhoda-1605-nama`), bukan di `Permainan`. Di tampilan pakai `nama()` atau `sapa()`, jangan tulis namanya langsung. Di kode id-nya tetap `asih` dan `angga`.
 - Arsitektur tiap kota diatur di `RUPA` (`lukis.js`): bentuk atap, bahan dinding, warna, lantai, tenda, dan bangunan syahbandar. `ruangan(nama, kota)` mewarnai ruang sesuai kota.
 - Tekstur bahan dan bayangan di `lukis.js`: `bahan()` membuat relief halus (frekuensi rendah, jangan sampai berbintik), `jatuh()` bayangan di tanah, `turun`/`naik`/`bulat` untuk teduh dan lengkung benda. Matahari di belakang, bayangan jatuh ke arah kita. Potret tidak memakai filter tekstur karena berkedip terus dan bisa boros baterai.
-- `Permainan` versi 3 menambah Palembang dan Aceh. Jalur peta untuk tiap pasang pelabuhan ada di `JALUR` (`peta.js`).
+- Upah kru terkumpul harian di `g.gaji` dan dibayar tiap tanggal 1 (`gajian`). Upah yang belum dibayar mengurangi `kekayaan`.
+- Setiap perubahan uang atau nilai barang harus lewat `bukukan(g, pos, n)` supaya neraca cocok, ada tesnya. Pos `kapal` (kapal dan meriam) tidak masuk laba rugi. Buku disimpan 36 bulan.
+- `TUJUAN` berurutan, `CAPAIAN` boleh diraih kapan saja. Tanggal keduanya ada di `g.capai`; `null` berarti diraih sebelum tanggalnya dicatat.
+- Tombol Berlayar hanya ada di peta. `belumSiap(g, ke)` memberi alasan untuk layar konfirmasi. Di peta Asih memakai `saranRute`, Angga memakai `amanRute`.
+- `Permainan` versi 4 menambah upah bulanan, buku, dan pencapaian. Versi 3 menambah Palembang dan Aceh. Jalur peta untuk tiap pasang pelabuhan ada di `JALUR` (`peta.js`).
 - `u.atas` menentukan layar: `kota`, `kabin`, `peta`, atau `ruang` (isi ruang dari `u.tab`). Di laut memakai `u.dilaut`.
 - `window.nakhoda.g` membuka keadaan permainan di konsol. Berguna untuk tes.
 
@@ -61,6 +65,7 @@ Main dari HP: https://angga142-web.github.io/nakhoda-1605/ . Tiap push ke `main`
 
 - Susunan layar meniru High Seas Trader: kota sebagai menu, ruang per bangunan, kabin, dasbor kayu. Gambarnya buatan sendiri dan modern, tanpa dithering.
 - Mata uang bernama perak (dulu real).
+- Kapal tidak boleh berangkat dari pasar atau kota, karena pemain pernah salah tekan.
 - Dagang adalah inti. Duel harus singkat dan selalu bisa dilewati (hindari, bayar, otomatis).
 - Kalah tidak pernah menghapus kapal. Paling banyak separuh muatan dan 15% uang hilang.
 - Tidak menjual uang game atau kapal. Pemasukan nanti hanya dari hiasan.
@@ -78,11 +83,11 @@ Dari hasil simulasi terakhir:
 - Tarung geladak terlalu mudah kalau hafal polanya: 59 dari 60 menang, asal tekan 12 dari 60.
 - Gambar kota adalah gambaran bebas arsitektur daerah, belum dicek ke ahli sejarah.
 - Padewakang selalu kalah lawan perompak kalau bertarung. Mungkin wajar, belum diputuskan.
-- Warisan kampanye sedang dengan 7 pelabuhan: bebas 67, penyelundup 69, VOC 70 (pendek: 63, 71, 73). Bayaran kontrak VOC diturunkan dan targetnya naik dari 22 ke 28 kontrak, karena sebelumnya VOC 89.
-- Pemain yang memilih tujuan asal-asalan jauh lebih lambat kaya sejak ada Aceh: 5.400 perak setelah 2 tahun, dulu 13.600. Tidak ada yang bangkrut.
+- Warisan kampanye sedang: bebas 67, penyelundup 74, VOC 69 (pendek: 70, 77, 72), median 16 permainan. Penyelundup sedikit unggul.
+- Setelah upah jadi bulanan dan ada pencapaian, bot asal-asalan punya 9.600 perak setelah 2 tahun (sebelumnya 5.400) dan bot pintar 24.500 (sebelumnya 17.500). Tidak ada yang bangkrut.
 - Di dunia 100 bot, 2 sampai 3 dari 10 pendatang setelah 1621 bangkrut. Tidak terjadi di mode solo, tapi penting untuk online.
 - Dagang pertama yang mengejar angka hijau terbesar rugi di 10% dunia (Gresik ke Makassar) sampai 29% (Makassar ke Gresik), karena kabarnya lama. Saran pertama Asih rugi di sekitar 2% (4 dari 239 dunia, 7 pelabuhan), ada tesnya.
-- Pemain yang selalu menurut Asih punya sekitar 11.900 perak setelah 2 tahun (24 dunia, terendah 5.200). Bot pintar 17.500. Asih terlalu sering menyuruh menunggu: sekitar 110 kali menginap dalam 2 tahun.
+- Pemain yang selalu menurut Asih punya sekitar 11.900 perak setelah 2 tahun (24 dunia, terendah 5.200, diukur sebelum upah bulanan). Asih terlalu sering menyuruh menunggu: sekitar 110 kali menginap dalam 2 tahun.
 - `kota.js` tidak dipakai lagi sejak latar pindah ke `lukis.js`. Boleh dihapus.
 
 Belum diuji: HP sungguhan (terutama `kemudi.js`), kampanye panjang sampai tamat (layar tamat sudah dicek dengan memajukan hari), Safari iOS, pembaca layar.

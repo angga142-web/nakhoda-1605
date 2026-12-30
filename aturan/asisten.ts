@@ -69,6 +69,25 @@ function diPelabuhan(g: G.Permainan): Saran[] {
   return o.slice(0, 4);
 }
 
+/** Pendapat Asih soal satu tujuan yang sedang dipilih di peta. */
+export function saranRute(g: G.Permainan, ke: Pelabuhan): Saran {
+  if (G.tutup(g, ke)) return { teks: `${ke} sedang ditutup.`, alasan: "Pilih pelabuhan lain dulu.", nada: "waspada" };
+  const isi = BARANG.filter((b) => (g.palka[b]?.ton ?? 0) > 0.05), modal = G.nilaiPalka(g);
+  const hitung = (p: Pelabuhan) => {
+    const upahKontrak = g.kontrak.reduce((a, k) => a + (k.ke === p && k.jenis !== "pesanan" && g.dunia.hari + G.lama(g, p) <= k.batas ? k.bayar : 0), 0);
+    const untung = isi.reduce((a, b) => a + taksirJual(g, b, g.palka[b]!.ton, p), 0) - modal - ongkos(g, p) + upahKontrak; return { p, untung, perHari: untung / hariPerjalanan(g, p), kontrak: upahKontrak };
+  };
+  const gaji = G.hariGajian(g) <= G.lama(g, ke) && G.perkiraanGaji(g) > g.uang ? ` Gajian ${G.rp(G.perkiraanGaji(g))} perak jatuh di jalan, kas kita kurang.` : "", x = hitung(ke), dalam = (p: Pelabuhan) => `dalam ${G.lama(g, p)} hari`;
+  if (isi.length || x.kontrak) {
+    const lain = PELABUHAN.filter((p) => p !== g.di && p !== ke && !G.tutup(g, p) && G.lama(g, p) <= TERJAUH).map(hitung).sort((a, b) => b.perHari - a.perHari)[0];
+    if (lain && lain.untung > 0 && lain.perHari > x.perHari + Math.abs(x.perHari) * 0.25) return { teks: `Lebih bagus ke ${lain.p}.`, alasan: `Di sana kira-kira untung ${G.rp(lain.untung)} perak ${dalam(lain.p)}. Ke ${ke} ${x.untung < 0 ? "rugi" : "untung"} ${G.rp(Math.abs(x.untung))} ${dalam(ke)}.${gaji}`, nada: "biasa", aksi: { jenis: "tujuan", ke: lain.p } };
+    return x.untung >= 0 ? { teks: `Setuju, kita ke ${ke}.`, alasan: `Muatan kita kira-kira untung bersih ${G.rp(x.untung)} perak ${dalam(ke)}.${gaji}`, nada: gaji ? "waspada" : "senang" } : { teks: `Ke ${ke} kemungkinan rugi.`, alasan: `Kira-kira rugi ${G.rp(-x.untung)} perak setelah ongkos jalan.${gaji}`, nada: "waspada" };
+  }
+  const d = daganganTerbaik(g), a = d.find((y) => y.ke === ke), b = d[0];
+  if (a) return { teks: `Isi dulu ${G.fmtTon(a.ton)} ${a.barang}.`, alasan: `Ke ${ke} kira-kira untung bersih ${G.rp(a.untung)} perak ${dalam(ke)}.${b.ke !== ke && b.perHari > a.perHari * 1.25 ? ` Lebih bagus lagi ${b.barang} ke ${b.ke}, ${G.rp(b.untung)} perak ${dalam(b.ke)}.` : ""}`, nada: "biasa", aksi: { jenis: "beli", barang: a.barang, ton: a.ton, ke } };
+  return { teks: `Belum ada dagangan yang untung ke ${ke}.`, alasan: b ? `Lebih bagus bawa ${b.barang} ke ${b.ke}, kira-kira ${G.rp(b.untung)} perak ${dalam(b.ke)}.` : "Palka kita kosong. Coba cari kontrak di syahbandar.", nada: "waspada", aksi: b ? { jenis: "beli", barang: b.barang, ton: b.ton, ke: b.ke } : { jenis: "tab", tab: "kontrak" } };
+}
+
 function saatKejadian(g: G.Permainan): Saran[] {
   const s = g.soal!, v = g.laut!, boleh = (id: string) => s.pilihan.some((p) => p.id === id && !p.mati), sehari = G.upahHarian(g) + g.kru * G.HARGA_BEKAL;
   const pilih = (id: string, teks: string, alasan: string, nada: Nada = "biasa"): Saran[] => [{ teks, alasan, nada, aksi: { jenis: "soal", id } }];

@@ -4,17 +4,17 @@ import { buatPeta } from "./peta.js";
 import { lukis, siapkanTekstur, pelabuhan, kabin, ruangan, TITIK_KOTA, TITIK_KABIN, ikonBarang } from "./lukis.js";
 import { asih } from "./asih.js";
 import { angga } from "./angga.js";
-import { saran } from "./aturan/asisten.js";
-import { laporan, mendesak, caraTerbaik } from "./aturan/panglima.js";
+import { saran, saranRute } from "./aturan/asisten.js";
+import { amanRute, laporan, mendesak, caraTerbaik } from "./aturan/panglima.js";
 import { siapkan, buatKemudi } from "./kemudi.js";
 
 const $ = (i) => document.getElementById(i), rp = G.rp, ton = G.fmtTon, KUNCI = "nakhoda-1605-simpanan";
 const tenang = matchMedia("(prefers-reduced-motion:reduce)").matches, besar = (s) => s[0].toUpperCase() + s.slice(1);
 const ikon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const NAV = [["kota", "Kota", "M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"], ["pasar", "Pasar", "M12 3v17M7 20h10M4 7h16M4 7l-2.5 6h5zM20 7l-2.5 6h5z"], ["kapal", "Kapal", "M2 15h20l-3 5H6zM12 15V3M12 4c5 2 6 6 5 9h-5M9 13H5c0-3 2-5 4-6"], ["kontrak", "Bandar", "M6 3h11v14a3 3 0 0 0 3 3H8a3 3 0 0 1-3-3V6M9 8h5M9 12h5"], ["kedai", "Kedai", "M5 8h11v12H5zM16 11h3v6h-3M5 8c0-4 4-4 5-3 3-2 6 0 6 3M9 12v5M12 12v5"], ["kabin", "Kabin", "M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"]];
+const NAV = [["kota", "Kota", "M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"], ["pasar", "Pasar", "M12 3v17M7 20h10M4 7h16M4 7l-2.5 6h5zM20 7l-2.5 6h5z"], ["palka", "Palka", "M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9"], ["kapal", "Kapal", "M2 15h20l-3 5H6zM12 15V3M12 4c5 2 6 6 5 9h-5M9 13H5c0-3 2-5 4-6"], ["kontrak", "Bandar", "M6 3h11v14a3 3 0 0 0 3 3H8a3 3 0 0 1-3-3V6M9 8h5M9 12h5"], ["kedai", "Kedai", "M5 8h11v12H5zM16 11h3v6h-3M5 8c0-4 4-4 5-3 3-2 6 0 6 3M9 12v5M12 12v5"], ["kabin", "Kabin", "M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"]];
 /** Tiap ruang: judul, gambar latar, dan tombol menu yang menyala. */
-const RUANGAN = { pasar: ["Pasar", "pasar"], kapal: ["Galangan", "kapal"], kontrak: ["Syahbandar", "kontrak"], kedai: ["Kedai", "kedai"], catatan: ["Buku harga", "kabin"], gelar: ["Gelar dan tujuan", "kabin"], surat: ["Surat dan sikap", "kabin"] };
-let g = null, u = { tab: "pasar", ke: null, barang: null, mode: "beli", ton: 0, cepat: 1, asal: "Gresik", lama: "sedang", bisu: false, atas: "kota", dilaut: "laut" }, taksiran = null, catatan = [], frame = null;
+const RUANGAN = { pasar: ["Pasar", "pasar"], kapal: ["Galangan", "kapal"], kontrak: ["Syahbandar", "kontrak"], kedai: ["Kedai", "kedai"], palka: ["Palka", "palka"], catatan: ["Buku harga", "kabin"], neraca: ["Neraca", "kabin"], capai: ["Pencapaian", "kabin"], gelar: ["Gelar dan tujuan", "kabin"], surat: ["Surat dan sikap", "kabin"] };
+let g = null, u = { tab: "pasar", ke: null, barang: null, mode: "beli", ton: 0, cepat: 1, asal: "Gresik", lama: "sedang", bisu: false, atas: "kota", dilaut: "laut", mundur: 0 }, taksiran = null, catatan = [], frame = null;
 
 /* ---------- simpanan ---------- */
 const simpan = () => { try { localStorage.setItem(KUNCI, JSON.stringify(g)); } catch {} };
@@ -40,11 +40,11 @@ const bukaTirai = (h, depan = false) => { $("tirai").firstElementChild.innerHTML
 /* ---------- bagian atas dan rute ---------- */
 const tgl = (h = g.dunia.hari) => G.tanggal(h, g.dunia.kalender);
 const kapalku = () => KAPAL[g.kapal];
-const butuhBekal = () => (u.ke ? Math.max(0, Math.ceil((G.lama(g, u.ke) + 3) * g.kru - g.bekal)) : 0);
+const butuhBekal = () => (u.ke ? G.bekalPerlu(g, u.ke) : 0);
 function gambarAtas() {
   $("uang").innerHTML = `<svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#8d959b"/><circle cx="13" cy="12.3" r="11.3" fill="#e8ecee"/><circle cx="13" cy="12.3" r="8.6" fill="none" stroke="#9aa3a9" stroke-width="1.4"/><path d="M8 14h10l-2 3h-6zM13 14V7l4 5h-4" fill="#79838a"/></svg>${rp(g.uang)} perak`; $("uang").className = g.uang < 0 ? "minus" : "";
   $("waktu").innerHTML = `${tgl()}<small>${G.GELAR[g.gelar].nama}</small>`;
-  const t = G.TUJUAN[g.tujuan]; $("tuju").textContent = `${g.laut || u.atas === "peta" ? G.musim(g.dunia.hari) : `${g.di}, ${G.musim(g.dunia.hari).toLowerCase()}`}${t ? `. Tujuan: ${t.teks[0].toLowerCase()}${t.teks.slice(1)}` : ""}`;
+  const t = G.TUJUAN[g.tujuan]; $("tuju").textContent = `${g.laut || u.atas === "peta" ? G.musim(g.dunia.hari) : `${g.di}, ${G.musim(g.dunia.hari).toLowerCase()}`}${t && (g.laut || u.atas !== "peta") ? `. Tujuan: ${t.teks[0].toLowerCase()}${t.teks.slice(1)}` : ""}`;
 }
 function gambarRute() {
   const r = $("rute");
@@ -52,10 +52,15 @@ function gambarRute() {
     const v = g.laut, h = g.dunia.hari - v.berangkat;
     r.innerHTML = `<div><b>${v.dari} ke ${v.ke}</b><br><small>Hari ke-${h}, ${G.anginKe(g, v.ke, v.dari)}${v.tunda ? ", tertahan" : ""}</small><div class="jejak" style="--n:${maju() * 100}%"></div></div><button data-a="cepat">${u.cepat === 1 ? "Percepat" : "Normal"}</button>`; return;
   }
-  if (!u.ke) { r.innerHTML = `<div><b>Mau ke mana?</b><br><small>${u.atas === "peta" ? "Ketuk pelabuhan di peta" : `Lo di ${g.di}`}</small></div>${u.atas === "peta" ? "" : `<button class="utama" data-a="atas:peta">Pilih tujuan</button>`}`; return; }
-  const kurang = butuhBekal(), tutup = G.tutup(g, u.ke);
-  r.innerHTML = `<div><b>${u.ke}</b>, ${tutup ? "ditutup" : `${G.lama(g, u.ke)} hari${kurang > 0 ? `, bekal ${rp(Math.max(1, kurang * G.HARGA_BEKAL))}` : ""}`}<br><small>${G.anginKe(g, u.ke)}, bahaya ${G.bahaya(g, u.ke)}</small></div>${u.atas === "peta" ? `<button data-a="tab:pasar">Pasar</button>` : `<button data-a="atas:peta">Peta</button>`}<button class="utama" data-a="berangkat" ${tutup ? "disabled" : ""}>Berlayar</button>`;
+  const dipeta = u.atas === "peta", kurang = butuhBekal(), tutup = u.ke && G.tutup(g, u.ke);
+  const ket = u.ke ? `<div><b>${u.ke}</b>, ${tutup ? "ditutup" : `${G.lama(g, u.ke)} hari${kurang > 0 ? `, bekal ${rp(Math.max(1, kurang * G.HARGA_BEKAL))}` : ""}`}<br><small>${G.anginKe(g, u.ke)}, bahaya ${G.bahaya(g, u.ke)}</small></div>` : `<div><b>Mau ke mana?</b><br><small>${dipeta ? "Ketuk pelabuhan di peta" : `Lo di ${g.di}`}</small></div>`;
+  if (!dipeta) { r.innerHTML = `${ket}<button class="utama" data-a="atas:peta">Buka peta</button>`; return; }
+  // Berlayar hanya ada di sini, dan sengaja tidak di tempat tombol Buka peta tadi supaya ketukan ganda tidak memberangkatkan kapal.
+  const [a, j] = nasihatPeta(), kartu = (s, k, muka) => `<button class="bisik ${k === "angga" ? "jaga" : ""}" data-a="${k}"><span>${muka(s.nada)}</span><span>${s.teks}<small>${s.alasan}</small></span></button>`;
+  r.innerHTML = `<div class="nasihat">${kartu(a, "asih", asih)}${kartu(j, "angga", angga)}</div>${u.ke ? `<button class="utama" data-a="berangkat" ${tutup ? "disabled" : ""}>Berlayar</button>` : ""}${ket}<button data-a="tab:pasar">Pasar</button>`;
 }
+/** Di peta keduanya berpendapat: Asih soal untung, Angga soal bahaya. */
+const nasihatPeta = () => [u.ke ? daftarSaran[0] : daftarSaran.find((s) => !s.oleh) ?? { teks: "Pilih pelabuhan di peta.", alasan: "Nanti gue hitung untungnya.", nada: "biasa" }, u.ke ? amanRute(g, u.ke) : mendesak(g)[0] ?? { teks: "Ketuk satu pelabuhan.", alasan: "Gue hitung risiko di jalurnya.", nada: "biasa" }];
 
 /* ---------- nama penasihat: boleh diganti pemain, disimpan di luar permainan supaya berlaku di semua simpanan ---------- */
 const NAMA = { asih: "Asih Isyana", angga: "Angga Wirayuda" }, KUNCI_NAMA = "nakhoda-1605-nama", aman = (t) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -66,23 +71,23 @@ const nama = (k) => aman(namaBaru[k] || NAMA[k]), sapa = (k) => nama(k).split(" 
 function petunjuk() {
   if (g.hitung.laba !== 0 || g.hitung.pelayaran > 1 || g.soal || g.laut || !G.muatDagang(g)) return null;
   if (g.hitung.pelayaran) return null;
-  return u.ke ? { teks: "Barang sudah di palka. Tekan Berlayar.", alasan: "Bekalnya dibeli otomatis.", nada: "senang" } : { teks: "Barang sudah di palka. Sekarang pilih tujuan.", alasan: "Tekan Pilih tujuan, lalu ketuk pelabuhannya.", nada: "senang" };
+  return { teks: "Barang sudah masuk palka.", alasan: `Lihat isinya di menu Palka. Kalau siap, buka peta${u.ke ? "" : ", pilih pelabuhan,"} lalu tekan Berlayar. Bekal dibeli otomatis.`, nada: "senang" };
 }
 let daftarSaran = [];
-const susunSaran = () => { const p = petunjuk(); daftarSaran = p ? [p] : saran(g); return daftarSaran; };
-const labelAksi = (a) => ({ beli: "Siapkan", jual: "Siapkan", tujuan: a.ke === u.ke ? "Berlayar" : "Lihat peta", tab: `Buka ${RUANGAN[a.tab]?.[0].toLowerCase()}`, soal: "Lakukan" }[a.jenis]);
+const susunSaran = () => { if (!g.laut && u.atas === "peta" && u.ke) return (daftarSaran = [saranRute(g, u.ke), ...saran(g)].slice(0, 4)); const p = petunjuk(); return (daftarSaran = p ? [p] : saran(g)); };
+const labelAksi = (a) => ({ beli: "Siapkan", jual: "Siapkan", tujuan: `Lihat ${a.ke} di peta`, tab: `Buka ${RUANGAN[a.tab]?.[0].toLowerCase()}`, soal: "Lakukan" }[a.jenis]);
 const mukaSaran = (s) => (s.oleh === "angga" ? angga : asih)(s.nada), namaSaran = (s) => sapa(s.oleh ?? "asih");
 /** Potongan kecil di dalam ruang. Diketuk untuk melihat semua saran. */
 const bisik = () => { const jaga = u.tab === "kapal" && !g.laut, s = jaga ? mendesak(g)[0] ?? { oleh: "angga", teks: "Kapal siap berlayar.", alasan: "Ketuk gue buat laporan keamanan lengkap.", nada: "senang" } : daftarSaran[0], r = s.oleh === "angga"; return `<button class="bisik ${r ? "jaga" : ""}" data-a="${r ? "angga" : "asih"}"><span>${mukaSaran(s)}</span><span>${s.teks}<small>${s.alasan}</small></span></button>`; };
 function gambarAsih(atas) {
-  const s = daftarSaran[0], e = $("asih"); e.hidden = atas === "ruang" || !!g.soal; if (e.hidden) { e.innerHTML = ""; return; }
+  const s = daftarSaran[0], e = $("asih"); e.hidden = atas === "ruang" || (atas === "peta" && !g.laut) || !!g.soal; if (e.hidden) { e.innerHTML = ""; return; }
   const oleh = s.oleh === "angga" ? "angga" : "asih", hub = atas === "kota";
   const muka = `<button class="muka" data-a="${hub ? oleh : "asih"}" aria-label="Tanya ${hub ? namaSaran(s) : sapa("asih")}">${hub ? mukaSaran(s) : asih(s.oleh ? "biasa" : s.nada)}</button>`;
   e.innerHTML = hub ? `${muka}<div class="balon"><b>${s.teks}</b><small>${s.alasan}</small><div class="tombol">${s.aksi ? `<button class="utama" data-a="turuti:0">${labelAksi(s.aksi)}</button>` : ""}${daftarSaran.length > 1 ? `<button data-a="asih">Saran lain</button>` : ""}</div></div>` : muka;
 }
 const sosok = (nada, isi) => `<div class="sosok"><span>${asih(nada)}</span><div><h2>${nama("asih")}</h2>${isi}</div></div>`;
 /** Tombol Angga selalu ada di kota, kabin, peta, dan laut. Bingkainya merah kalau ada yang harus dibereskan. */
-function gambarJaga(atas) { const e = $("jaga"), n = mendesak(g).length; e.hidden = atas === "ruang" || !!g.soal; e.className = n ? "awas" : ""; e.setAttribute("aria-label", `Tanya ${(namaBaru.angga || NAMA.angga).split(" ")[0]} soal keamanan${n ? `, ${n} hal harus dibereskan` : ""}`); const k = n ? "waspada" : "biasa"; if (e.dataset.k !== k) { e.dataset.k = k; e.innerHTML = angga(k); } }
+function gambarJaga(atas) { const e = $("jaga"), n = mendesak(g).length; e.hidden = atas === "ruang" || (atas === "peta" && !g.laut) || !!g.soal; e.className = n ? "awas" : ""; e.setAttribute("aria-label", `Tanya ${(namaBaru.angga || NAMA.angga).split(" ")[0]} soal keamanan${n ? `, ${n} hal harus dibereskan` : ""}`); const k = n ? "waspada" : "biasa"; if (e.dataset.k !== k) { e.dataset.k = k; e.innerHTML = angga(k); } }
 
 /* ---------- pasar ---------- */
 const untungPerTon = (b) => { const c = G.perkiraanJual(g, b, 1, u.ke); return c === null ? null : c - (g.palka[b]?.ton ? g.palka[b].biaya / g.palka[b].ton : G.kutipBeli(g, b, 1)); };
@@ -109,13 +114,26 @@ function pasar() {
   <div class="kartu sisi"><div><b>Gudang</b><br><small>${gd ? `Sampai ${tgl(gd.sampai)}. Isi: ${G.BARANG.filter((b) => gd.isi[b]).map((b) => `${b} ${ton(gd.isi[b].ton)}`).join(", ") || "kosong"}` : `Simpan barang sambil menunggu harga naik. Muat ${G.MUAT_GUDANG} ton.`}</small></div><button data-a="sewaGudang">${gd ? "Perpanjang" : "Sewa"} ${G.SEWA_GUDANG}</button></div>`;
 }
 
+/* ---------- palka: semua barang pemain, di kapal dan di gudang ---------- */
+function palka() {
+  const cap = G.KAPAL_DAGANG[g.kapal].muatan, darat = !g.laut, isi = G.BARANG.filter((b) => g.palka[b]), titip = g.kontrak.filter((k) => k.jenis !== "pesanan"), gudang = G.PELABUHAN.filter((p) => g.gudang[p]);
+  const bagian = [["Dagangan", G.muatDagang(g), "#c9882b"], ["Titipan", G.muatKontrak(g), "#1b6a72"], ["Meriam", g.meriam * G.BERAT_MERIAM, "#4a4f55"], ["Bekal", g.bekal * G.BERAT_BEKAL, "#6f8f3c"]].filter((x) => x[1] >= 0.05);
+  const barang = (b, x, ket, tombol) => `<div class="kartu sisi"><span class="nama">${ikonBarang(b)}<span><b>${besar(b)}, ${ton(x.ton)}</b><br><small>${ket}</small></span></span>${tombol}</div>`;
+  return `<div class="kartu"><div class="sisi"><b>${kapalku().nama} muat ${cap} ton</b><small>${ton(Math.max(0, G.ruang(g)))} kosong</small></div><div class="muatan">${bagian.map(([, n, w]) => `<i style="width:${Math.min(100, (n / cap) * 100)}%;background:${w}"></i>`).join("")}</div><div class="legenda">${bagian.map(([n, x, w]) => `<span><i style="background:${w}"></i>${n} ${ton(x)}</span>`).join("")}</div></div>
+  <h3>Dagangan di kapal</h3>${isi.length ? isi.map((b) => { const x = g.palka[b], modal = `Modal ${rp(x.biaya)} perak`; if (!darat || G.tutup(g, g.di)) return barang(b, x, modal, ""); const h = G.kutipJual(g, b, x.ton), l = h - x.biaya; return barang(b, x, `${modal}. Laku ${rp(h)} di sini, <b class="${l >= 0 ? "plus" : "minus"}">${l >= 0 ? "untung" : "rugi"} ${rp(Math.abs(l))}</b>${g.gelap[b] ? `<br><span class="minus">Selundupan</span>` : ""}`, `<button data-a="pasarkan:jual:${b}">Jual</button>`); }).join("") : `<p class="redup">Belum ada. Barang yang lo beli di pasar masuk ke sini.</p>${darat ? `<button data-a="tab:pasar" style="width:100%">Ke pasar</button>` : ""}`}
+  ${titip.length ? `<h3>Titipan kontrak</h3>${titip.map((k) => `<div class="kartu"><b>${isiKontrak(k)}</b><br><small>Milik ${k.siapa}, tidak bisa dijual. Sisa ${Math.max(0, k.batas - g.dunia.hari)} hari, bayaran ${rp(k.bayar)} perak</small></div>`).join("")}` : ""}
+  <h3>Di gudang</h3>${gudang.length ? gudang.map((p) => { const x = g.gudang[p], ada = G.BARANG.filter((b) => x.isi[b]); return `<p class="redup" style="margin-bottom:6px">${p}, disewa sampai ${tgl(x.sampai)}${ada.length ? "" : ". Kosong."}</p>${ada.map((b) => barang(b, x.isi[b], `Modal ${rp(x.isi[b].biaya)} perak`, darat && p === g.di ? `<button data-a="pasarkan:ambil:${b}">Ambil</button>` : "")).join("")}`; }).join("") : `<p class="redup">Lo belum menyewa gudang. Sewanya di pasar.</p>`}`;
+}
+
 /* ---------- kapal ---------- */
 const bar = (n, v, t, w) => `<div class="bar"><span>${n}</span><i style="--n:${v}%${w ? `;--w:${w}` : v < 35 ? ";--w:var(--api)" : ""}"></i><span>${t}</span></div>`;
+const kartuGaji = () => { const n = G.perkiraanGaji(g); return `<div class="kartu"><b>Gajian ${G.hariGajian(g)} hari lagi</b><br><small>Upah kru dibayar tiap tanggal 1, kira-kira <span class="${n > g.uang ? "minus" : ""}">${rp(n)} perak</span>${n > g.uang ? ". Kas sekarang belum cukup" : ""}</small></div>`; };
 function kapal() {
   const t = G.KAPAL_DAGANG[g.kapal], bp = G.biayaPerbaikan(g), k = G.KOTA[g.di], kurang = t.kru - Math.floor(g.kru);
-  return `<div class="kartu"><b>${kapalku().nama}</b> <small>muat ${t.muatan} ton, upah ${G.upahHarian(g).toFixed(1).replace(".", ",")} perak sehari</small>
+  return `<div class="kartu"><b>${kapalku().nama}</b> <small>muat ${t.muatan} ton, kira-kira ${rp(G.upahHarian(g) * 30)} perak upah sebulan</small>
   ${bar("Lambung", g.lambung, Math.round(g.lambung))}${bar("Layar", g.layar, Math.round(g.layar))}${bar("Kru", (g.kru / t.kru) * 100, `${Math.floor(g.kru)}/${t.kru}`)}${bar("Semangat", g.semangat, Math.round(g.semangat))}${bar("Bekal", Math.min(100, G.hariBekal(g) * 5), `${Math.floor(G.hariBekal(g))} hari`)}
   <div class="tombol"><button data-a="perbaiki" ${bp < 0.5 ? "disabled" : ""}>Perbaiki ${bp < 0.5 ? "" : rp(bp)}</button><button data-a="kru" ${kurang < 1 ? "disabled" : ""}>Lengkapi kru ${kurang < 1 ? "" : kurang * G.HARGA_KRU}</button><button data-a="jamu" ${g.semangat > 97 ? "disabled" : ""}>Jamu kru ${rp(g.kru * 0.6)}</button><button data-a="bekal:${Math.ceil(g.kru * 7)}">Bekal 7 hari ${rp(Math.max(1, g.kru * 7 * G.HARGA_BEKAL))}</button></div></div>
+  ${kartuGaji()}
   ${t.meriam ? `<div class="kartu sisi"><div><b>${g.meriam} meriam</b> <small>dari ${t.meriam}</small><br><small>${G.HARGA_MERIAM} perak, makan ${String(G.BERAT_MERIAM).replace(".", ",")} ton per buah</small></div><div style="flex:none"><button data-a="meriam:-2" aria-label="Kurangi dua meriam" ${g.meriam ? "" : "disabled"}>−</button> <button data-a="meriam:2" aria-label="Tambah dua meriam" ${g.meriam < t.meriam ? "" : "disabled"}>+</button></div></div>` : ""}
   <div class="kartu"><div class="sisi"><div><b>${g.utang ? `Utang ${rp(g.utang)} perak` : "Tanpa utang"}</b><br><small>Bunga 2% per bulan</small></div><div style="flex:none"><button data-a="bayar" ${g.utang && g.uang >= 1 ? "" : "disabled"}>Bayar</button> <button data-a="pinjam">Pinjam 300</button></div></div></div>
   <h3>Awak ahli</h3>${g.awak.length ? g.awak.map((a) => `<div class="kartu sisi"><div><b>${a.nama}</b> <small>${G.PERAN[a.peran].nama} tingkat ${a.tingkat}</small><br><small>${G.PERAN[a.peran].guna}</small></div><button data-a="lepas:${a.nama}">Lepas</button></div>`).join("") : `<p class="redup">Belum ada. Cari di kedai, paling banyak ${G.MAKS_AWAK} orang.</p>`}
@@ -138,7 +156,7 @@ function kontrak() {
 function kedai() {
   const t = g.tawaran[g.di], k = t?.ditraktir ? G.kabarKedai(g) : null;
   return `<div class="kartu"><div class="sisi"><div><b>Kabar dari pelaut</b><br><small>Penyebab harga aneh di pelabuhan lain</small></div>${k ? "" : `<button data-a="traktir">Traktir ${G.HARGA_TRAKTIR}</button>`}</div>${k ? (k.length ? k.map((x) => `<p style="margin:8px 0 0">${x}</p>`).join("") : `<p style="margin:8px 0 0">Laut sepi, tidak ada kabar aneh.</p>`) : ""}</div>
-  <h3>Mencari kapal</h3>${t?.awak.length ? t.awak.map((a) => `<div class="kartu sisi"><div><b>${a.nama}</b> <small>${G.PERAN[a.peran].nama} tingkat ${a.tingkat}</small><br><small>${G.PERAN[a.peran].guna}. Upah ${String(a.upah).replace(".", ",")} perak sehari</small></div><button data-a="sewa:${a.nama}">Ajak</button></div>`).join("") : `<p class="redup">Tidak ada awak ahli yang menganggur.</p>`}
+  <h3>Mencari kapal</h3>${t?.awak.length ? t.awak.map((a) => `<div class="kartu sisi"><div><b>${a.nama}</b> <small>${G.PERAN[a.peran].nama} tingkat ${a.tingkat}</small><br><small>${G.PERAN[a.peran].guna}. Upah ${rp(a.upah * 30)} perak sebulan</small></div><button data-a="sewa:${a.nama}">Ajak</button></div>`).join("") : `<p class="redup">Tidak ada awak ahli yang menganggur.</p>`}
   <button data-a="tunggu" style="width:100%;margin-top:6px">Menginap 3 hari</button>`;
 }
 function catat() {
@@ -146,6 +164,23 @@ function catat() {
   return `<table><thead><tr><th>Harga terakhir</th>${P.map((p) => { const c = g.catatan[p], h = c ? g.dunia.hari - c.hari : 0; return `<th>${p === "Banjarmasin" ? "Banjar" : p}<br>${h < 1 ? "kini" : `${h} hr`}</th>`; }).join("")}</tr></thead><tbody>${G.BARANG.map((b) => { const h = P.map((p) => g.catatan[p]?.harga[b] ?? NaN), a = Math.min(...h), z = Math.max(...h); return `<tr><td>${besar(b)}</td>${h.map((x) => `<td class="${x === a ? "murah" : x === z ? "mahal" : ""}">${rp(x)}</td>`).join("")}</tr>`; }).join("")}</tbody></table>
   <p class="redup" style="margin-top:10px">Hijau paling murah, merah paling mahal. Angka hari menunjukkan umur kabar. Harga bisa sudah berubah.</p>
   <p class="redup">${sapa("asih")} memakai angka yang sama dengan buku ini.</p>`;
+}
+const POS = { jual: "Penjualan barang", kontrak: "Bayaran kontrak", rampasan: "Rampasan perang", hadiah: "Hadiah", modal: "Modal barang terjual", upah: "Upah kru", bekal: "Bekal", rawat: "Perbaikan kapal", kru: "Kru baru dan jamuan", gudang: "Sewa gudang", tebusan: "Tebusan dan denda", hilang: "Barang dan kas hilang", bunga: "Bunga utang", lain: "Lain-lain" };
+const uang = (n) => (Math.round(n) === 0 ? "0" : `${n > 0 ? "+" : "−"}${rp(Math.abs(n))}`), warna = (n) => (Math.round(n) > 0 ? "plus" : Math.round(n) < 0 ? "minus" : "");
+function neraca() {
+  const n = g.buku.length, b = g.buku[n - 1 - (u.mundur = Math.max(0, Math.min(u.mundur, n - 1)))], p = G.posisi(g), nm = (x) => G.namaBulan(x.bulan, g.dunia.kalender);
+  const baris = (t, x, tebal) => `<li class="${tebal ? "jumlah" : ""}"><span>${t}</span><b class="${warna(x)}">${uang(x)}</b></li>`, harta = (t, x, tebal) => `<li class="${tebal ? "jumlah" : ""}"><span>${t}</span><b class="${x < 0 ? "minus" : ""}">${x < 0 ? "−" : ""}${rp(Math.abs(x))}</b></li>`, laba = b ? G.labaBulan(b) : 0, akhir = g.buku.slice(-6), maks = Math.max(1, ...akhir.map((x) => Math.abs(G.labaBulan(x))));
+  return `<div class="kartu">${b ? `<div class="sisi bulan"><button data-a="bulan:1" aria-label="Bulan sebelumnya" ${u.mundur < n - 1 ? "" : "disabled"}>‹</button><div><b>${nm(b)}</b><br><small>${u.mundur ? "Laba rugi sebulan" : "Bulan ini, masih berjalan"}</small></div><button data-a="bulan:-1" aria-label="Bulan berikutnya" ${u.mundur ? "" : "disabled"}>›</button></div>
+  <ul class="rinci">${Object.entries(POS).filter(([k]) => Math.abs(b.pos[k] ?? 0) >= 0.5).map(([k, t]) => baris(t, b.pos[k])).join("")}${baris(laba < 0 ? "Rugi bersih" : "Laba bersih", laba, true)}</ul>${Math.abs(b.pos.kapal ?? 0) >= 0.5 ? `<small>${b.pos.kapal < 0 ? "Belanja" : "Hasil jual"} kapal dan meriam ${rp(Math.abs(b.pos.kapal))} perak, tidak dihitung laba rugi.</small>` : ""}` : "Belum ada catatan. Bulan pertama lo baru mulai."}</div>
+  ${n > 1 ? `<h3>Enam bulan terakhir</h3>${akhir.map((x) => { const l = G.labaBulan(x); return `<div class="bar"><span>${nm(x)}</span><i style="--n:${(Math.abs(l) / maks) * 100}%;--w:var(--${l < 0 ? "rugi" : "untung"})"></i><span class="${warna(l)}">${uang(l)}</span></div>`; }).join("")}` : ""}
+  <h3>Harta sekarang</h3><div class="kartu"><ul class="rinci">${[["Kas", p.kas], ["Barang di palka, harga beli", p.palka], ["Barang di gudang, harga beli", p.gudang], ["Kapal, harga bekas", p.kapal], ["Utang", p.utang], ["Upah kru belum dibayar", p.gaji]].filter(([, x]) => Math.abs(x) >= 0.5).map(([t, x]) => harta(t, x)).join("")}${harta("Kekayaan", G.kekayaan(g), true)}</ul></div>${kartuGaji()}`;
+}
+function capai() {
+  const d = G.daftarCapaian(g), sudah = d.filter((x) => x.hari !== undefined), r = g.rekor, rekor = (t, isi) => `<li><span>${t}</span><b>${isi}</b></li>`;
+  const kartu = (x) => { const ya = x.hari !== undefined; return `<div class="kartu sisi capai ${ya ? "sudah" : ""}"><div><b>${x.teks}</b><br><small>${ya ? `Tercapai${x.hari === null ? "" : ` ${tgl(x.hari)}`}` : x.target ? `${rp(x.kini)} dari ${rp(x.target)}` : "Belum tercapai"}</small></div><b class="${ya ? "plus" : "redup"}">${ya ? "+" : ""}${rp(x.hadiah)}</b></div>`; };
+  return `<div class="kartu"><b>${sudah.length} dari ${d.length} tercapai</b><br><small>Hadiah terkumpul ${rp(sudah.reduce((a, x) => a + x.hadiah, 0))} dari ${rp(d.reduce((a, x) => a + x.hadiah, 0))} perak</small></div>
+  <h3>Rekor lo</h3><div class="kartu"><ul class="rinci">${rekor("Untung terbesar sekali jual", r.jual ? `${rp(r.jual.n)}<small>${r.jual.teks}, ${tgl(r.jual.hari)}</small>` : "Belum ada")}${rekor("Bulan paling untung", r.bulan ? `${rp(r.bulan.n)}<small>${G.namaBulan(r.bulan.bulan, g.dunia.kalender)}</small>` : "Belum ada")}${rekor("Kekayaan tertinggi", r.kaya.n ? `${rp(r.kaya.n)}<small>${tgl(r.kaya.hari)}</small>` : "Belum ada")}${rekor("Pelabuhan disinggahi", `${g.kota.length} dari ${G.PELABUHAN.length}`)}</ul></div>
+  <h3>Belum tercapai</h3>${d.filter((x) => x.hari === undefined).map(kartu).join("") || `<p class="redup">Semua sudah tercapai.</p>`}${sudah.length ? `<h3>Sudah tercapai</h3>${sudah.map(kartu).join("")}` : ""}<p class="redup">Angka di kanan adalah hadiah dalam perak, langsung masuk kas.</p>`;
 }
 const surat = () => `${kartuJalan()}<h3 style="margin-top:0">Sikap mereka ke lo</h3>${Object.keys(G.PIHAK).filter((p) => p !== "banda" || G.pihakDi(g, "Banda") === "banda").map((p) => kartuSikap(p)).join("")}${g.kontrak.length ? `<h3>Kontrak lo</h3>${g.kontrak.map((k) => `<div class="kartu sisi"><div><b>${isiKontrak(k)}</b><br><small>${k.siapa}, sisa ${Math.max(0, k.batas - g.dunia.hari)} hari</small></div><b>${rp(k.bayar)}</b></div>`).join("")}` : ""}`;
 function gelar() {
@@ -171,7 +206,7 @@ const maju = () => (g?.laut ? 1 - Math.max(0, g.laut.sisa) / g.laut.total : 0);
 let kunciLatar = "";
 async function gambarLatar(atas, kota) {
   const r = $("wadah").getBoundingClientRect(), voc = !!g && G.pihakDi(g, kota) === "voc", k = [atas, atas === "ruang" ? u.tab : "", kota, voc, r.width, r.height].join("|"); if (k === kunciLatar || atas === "laut" || atas === "peta") return; kunciLatar = k;
-  const ruang = atas === "ruang", titik = atas === "kabin" ? TITIK_KABIN : TITIK_KOTA, nama = atas === "kabin" ? { catatan: "Buku harga", gelar: "Gelar", peta: "Peta laut", surat: "Surat" } : { pasar: "Pasar", kontrak: "Syahbandar", kedai: "Kedai", kapal: G.KOTA[kota].galangan.length ? "Galangan" : "Dermaga" };
+  const ruang = atas === "ruang", titik = atas === "kabin" ? TITIK_KABIN : TITIK_KOTA, nama = atas === "kabin" ? { neraca: "Neraca", catatan: "Buku harga", gelar: "Gelar", capai: "Pencapaian", peta: "Peta laut", surat: "Surat" } : { pasar: "Pasar", kontrak: "Syahbandar", kedai: "Kedai", kapal: G.KOTA[kota].galangan.length ? "Galangan" : "Dermaga" };
   $("papan").innerHTML = "";
   const letak = await (ruang ? lukis($("latar"), ruangan(RUANGAN[u.tab][1], kota), 240, 480, 900) : lukis($("latar"), atas === "kabin" ? kabin : pelabuhan(kota, { voc, galangan: G.KOTA[kota].galangan.length > 0 })));
   if (letak && !ruang && k === kunciLatar) $("papan").innerHTML = Object.entries(titik).map(([t, p]) => { const [x, y] = letak(p); return `<button data-a="${t === "peta" ? "atas:peta" : `tab:${t}`}" style="left:clamp(62px,${x}%,calc(100% - 62px));top:max(72px,${y}%)">${nama[t]}</button>`; }).join("");
@@ -188,7 +223,7 @@ function gambar() {
   $("ruangan").hidden = !ruang; if (ruang) $("ruangan").innerHTML = `<h2>${RUANGAN[u.tab][0]}</h2>${u.tab === "kontrak" ? `<p>${G.KOTA[g.di].penguasa}</p>` : u.tab === "kedai" ? `<p>${G.KOTA[g.di].ciri}</p>` : ""}`;
   gambarAsih(atas); gambarJaga(atas); if (atas === "laut") nyalakan3d(); if (!g.laut) gambarLatar(atas, g.di);
   $("isi").classList.toggle("kayu", !!g.laut && !g.soal);
-  $("isi").innerHTML = g.laut ? laut() : ruang ? `<div class="dalam">${bisik()}${G.tutup(g, g.di) ? `<p class="minus">Pelabuhan ditutup. Tidak ada jual beli.</p>` : ""}${{ pasar, kapal, kontrak, kedai, catatan: catat, gelar, surat }[u.tab]()}</div>` : "";
+  $("isi").innerHTML = g.laut ? laut() : ruang ? `<div class="dalam">${bisik()}${G.tutup(g, g.di) ? `<p class="minus">Pelabuhan ditutup. Tidak ada jual beli.</p>` : ""}${{ pasar, palka, kapal, kontrak, kedai, catatan: catat, neraca, capai, gelar, surat }[u.tab]()}</div>` : "";
 }
 const hasil = (j) => { kabar(j.pesan, !j.ok); if ($("tirai").hidden) kabarkan(); if (j.ok) simpan(); gambar(); };
 
@@ -204,7 +239,7 @@ const catatLaut = (t) => { if (t) catatan = [t]; };
 function sesudahSoal(j) { taksiran = null; if (!j.ok) return hasil(j); catatLaut(j.pesan); const p = !g.laut; if (p) { tiba(g.di); kabar(j.pesan); } dulu = kini = maju(); jam = 0; simpan(); gambar(); kabarkan(); }
 
 /* ---------- duel 3D di bingkai sendiri ---------- */
-let kiriman = null, yakin = null;
+let kiriman = null;
 function bukaDuel(d) { kiriman = d; frame = document.createElement("iframe"); frame.id = "duel"; frame.title = "Duel kapal"; frame.allow = "autoplay"; frame.src = "./duel.html"; document.body.append(frame); }
 addEventListener("message", (e) => {
   if (!frame || e.source !== frame.contentWindow || !e.data?.nakhoda) return; const x = e.data.nakhoda;
@@ -229,14 +264,16 @@ const AKSI = {
     bukaTirai(`<div class="sosok jaga"><span>${angga(l.status === "Aman" ? "senang" : "waspada")}</span><div><h2>${nama("angga")}</h2><small>Penasihat perang (AI)</small></div></div><div class="kartu"><b>Keamanan: <span class="${l.status === "Aman" ? "plus" : "minus"}">${l.status}</span></b>${l.ancaman === null ? "" : bar(`Dicegat`, l.ancaman * 100, p(l.ancaman), "#b8402a")}${bar("Lolos", l.hindar * 100, p(l.hindar), "#4f9d55")}${bar("Menang", l.menang * 100, p(l.menang), "#4f9d55")}<small>${l.ancaman === null ? "" : `Dicegat: risiko di jalan ke ${u.ke}. `}Lolos dan menang: lawan perompak.</small></div>
     ${l.saran.map((s) => `<div class="kartu"><b>${s.teks}</b><p style="margin:3px 0 ${s.aksi ? 8 : 0}px">${s.alasan}</p>${s.aksi && !g.laut ? `<button style="width:100%" data-a="tab:${s.aksi.tab}">${labelAksi(s.aksi)}</button>` : ""}</div>`).join("")}<button class="lain" data-a="tutup">Tutup</button>`); },
   turuti: (i) => { const a = daftarSaran[+i]?.aksi; if (!a) return; $("tirai").hidden = true;
-    if (a.jenis === "soal") return AKSI.soal(a.id); if (a.jenis === "tab") return AKSI.tab(a.tab); if (a.jenis === "tujuan") { if (a.ke === u.ke) return AKSI.berangkat(); u.ke = a.ke; return AKSI.atas("peta"); }
+    if (a.jenis === "soal") return AKSI.soal(a.id); if (a.jenis === "tab") return AKSI.tab(a.tab); if (a.jenis === "tujuan") { u.ke = a.ke; return AKSI.atas("peta"); }
     if (a.ke) u.ke = a.ke; u.barang = a.barang; u.mode = a.jenis; u.ton = a.ton; AKSI.tab("pasar"); document.querySelector(".brg.buka")?.scrollIntoView({ block: "center" }); }, tutup: () => tutupTirai(), cepat: () => { u.cepat = u.cepat === 1 ? 3 : 1; gambar(); },
   barang: (b) => { u.barang = u.barang === b ? null : b; u.mode = g.palka[b]?.ton && u.mode !== "ambil" ? "jual" : "beli"; u.ton = 0; gambar(); document.querySelector(".brg.buka")?.scrollIntoView({ block: "nearest" }); },
   mode: (m) => { u.mode = m; u.ton = 0; gambar(); }, bagi: (f) => { u.ton = Math.floor(batasTon(u.barang) * f * 10) / 10 || batasTon(u.barang) * f; gambar(); },
   laksana: () => { const b = u.barang, t = u.ton, j = u.mode === "beli" ? G.beli(g, b, t) : u.mode === "jual" ? G.jual(g, b, t) : G.pindahGudang(g, b, u.mode === "simpan" ? t : -t); u.ton = 0; if (j.ok) u.barang = null; hasil(j); },
   sewaGudang: () => hasil(G.sewaGudang(g)), perbaiki: () => hasil(G.perbaiki(g)), kru: () => hasil(G.lengkapiKru(g)), jamu: () => hasil(G.jamu(g)), bekal: (n) => hasil(G.beliBekal(g, +n)), meriam: (n) => hasil(G.aturMeriam(g, Math.min(G.KAPAL_DAGANG[g.kapal].meriam, g.meriam + +n))),
   bayar: () => hasil(G.bayarUtang(g)), pinjam: () => hasil(G.pinjam(g)), lepas: (n) => hasil(G.lepasAwak(g, n)), beliKapal: (k) => hasil(G.beliKapal(g, k)), terima: (i) => hasil(G.terima(g, +i)), serah: (i) => hasil(G.serahkanPesanan(g, +i)), traktir: () => hasil(G.traktir(g)), sewa: (n) => hasil(G.sewaAwak(g, n)), tunggu: () => hasil(G.tungguDiPelabuhan(g)),
-  berangkat: () => { const n = butuhBekal(); if (n > 0) G.beliBekal(g, n); const h = G.lama(g, u.ke) - Math.floor(G.hariBekal(g)); if (h > 0 && yakin !== u.ke) { yakin = u.ke; gambar(); return kabar(`Bekal kurang ${h} hari karena ${G.ruang(g) < 0.1 ? "palka penuh" : "uang kurang"}. Tekan Berlayar lagi kalau tetap nekat.`, true); } yakin = null; const j = G.berangkat(g, u.ke); if (!j.ok) return hasil(j); catatan = []; dulu = kini = jam = 0; u.cepat = 1; $("isi").scrollTop = 0; simpan(); gambar(); },
+  pasarkan: (x) => { const [m, b] = x.split(":"); u.barang = b; u.mode = m; u.ton = 0; AKSI.tab("pasar"); document.querySelector(".brg.buka")?.scrollIntoView({ block: "center" }); }, bulan: (n) => { u.mundur += +n; gambar(); },
+  berangkat: (nekat) => { if (!u.ke) return; const x = G.belumSiap(g, u.ke); if (x.length && !nekat) return bukaTirai(`<h2>Belum siap berlayar</h2><ul style="font-size:17px;padding-left:20px;margin:12px 0">${x.map((t) => `<li>${t}</li>`).join("")}</ul><button class="utama" data-a="tutup">Kembali</button><button class="lain" data-a="berangkat:ya">Tetap berlayar ke ${u.ke}</button>`);
+    $("tirai").hidden = true; const n = butuhBekal(); if (n > 0) G.beliBekal(g, n); const j = G.berangkat(g, u.ke); if (!j.ok) return hasil(j); catatan = []; dulu = kini = jam = 0; u.cepat = 1; $("isi").scrollTop = 0; simpan(); gambar(); },
   soal: (id) => { if (id === "duel") return bukaDuel(G.siapkanDuel(g)); if (id === "oto") { const usul = caraTerbaik(g, g.soal).p.taktik, d = G.siapkanDuel(g); $("isi").innerHTML = `<div class="dalam"><h2>Menimbang peluang…</h2></div>`; setTimeout(() => { taksiran = { d, usul, hasil: G.taksir(d) }; gambar(); }, 40); return; } sesudahSoal(G.jawab(g, id)); },
   taktik: (t) => { const d = taksiran.d; sesudahSoal(G.terapkanDuel(g, G.bacaHasil(G.adu(d, t), d.muatan))); }, batalOto: () => { taksiran = null; gambar(); },
   asal: (k) => { u.asal = k; awal(); }, lama: (t) => { u.lama = t; awal(); }, ganti: () => { u.dilaut = u.dilaut === "laut" ? "peta" : "laut"; gambar(); },
@@ -245,11 +282,12 @@ const AKSI = {
   baru: () => { g = G.permainanBaru((Math.random() * 2 ** 32) >>> 0, u.asal, u.lama); mulai(); bukaTirai(`${sosok("senang", `<small>Penasihat lo (AI)</small>`)}<p style="font-size:18px">Selamat datang di ${g.di}! Kita punya kapal kecil, ${rp(g.uang)} perak, dan utang ${rp(g.utang)}.</p><p>Gue bantu hitung dagangan, tujuan, dan pilihan di laut. Lo yang memutuskan. Ketuk muka gue kapan saja kalau butuh saran.</p><div class="kartu kenalan"><span>${angga("biasa")}</span><span><b>${nama("angga")}</b><br><small>Penasihat perang. Dia yang jaga keamanan kapal dan memberi aba-aba saat duel.</small></span></div><button class="utama" data-a="tutup">Ayo mulai</button>`); }, lanjutkan: () => { g = muat(); mulai(); },
   nama: () => bukaTirai(`<h2>Nama penasihat</h2>${[["asih", asih, "Penasihat dagang"], ["angga", angga, "Penasihat perang"]].map(([k, muka, kerja]) => `<label class="kartu kenalan ${k}"><span>${muka("senang")}</span><span>${kerja}<input id="nama-${k}" maxlength="22" autocomplete="off" value="${nama(k)}" placeholder="${NAMA[k]}"></span></label>`).join("")}<p class="redup">Kosongkan untuk kembali ke nama awal.</p><button class="utama" data-a="simpanNama">Simpan nama</button><button class="lain" data-a="tutup">Batal</button>`),
   simpanNama: () => { for (const k in NAMA) namaBaru[k] = $(`nama-${k}`).value.trim().replace(/\s+/g, " "); try { localStorage.setItem(KUNCI_NAMA, JSON.stringify(namaBaru)); } catch {} tutupTirai(); gambar(); },
+  palkaLaut: () => bukaTirai(`<h2>Palka</h2><div style="margin-top:12px">${palka()}</div><button class="lain" data-a="tutup">Tutup</button>`),
   keAwal: () => { simpan(); g = null; awal(); }, suara: () => { u.bisu = !u.bisu; menu(); },
   kirimUji: async () => { const t = teksUji(), b = $("tirai").querySelector("[data-a=kirimUji]"); try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); b.textContent = "Tersalin, tinggal tempel di chat"; } } catch (e) { if (e.name !== "AbortError") b.textContent = "Gagal menyalin"; } },
 };
 function mulai() { u.ke = null; u.atas = "kota"; u.barang = null; u.tab = "pasar"; u.mode = "beli"; taksiran = null; dulu = kini = maju(); tutupTirai(); simpan(); gambar(); }
-function menu() { bukaTirai(`<h2>Menu</h2><p style="margin-top:10px">Ketuk bangunan di kota untuk masuk. Ketuk pelabuhan di peta untuk memilih tujuan dan membandingkan harga. Bingung? Tanya ${sapa("asih")} soal dagang, ${sapa("angga")} soal keamanan. Saat berlayar, roda kemudi boleh dibiarkan. Kalau lo putar dan jarumnya tetap di hijau, kapal lebih cepat sampai 20%. Angin barat (Desember sampai Maret) mendorong ke timur, angin timur (Mei sampai September) membawa pulang. Meriam dan bekal ikut makan ruang palka.</p><p class="redup">Permainan tersimpan otomatis di browser ini saja.</p><button class="utama" data-a="tutup">Kembali bermain</button><button class="lain" data-a="nama">Ganti nama penasihat</button><button class="lain" data-a="suara">Suara duel: ${u.bisu ? "mati" : "nyala"}</button><button class="lain" data-a="kirimUji">Kirim catatan main</button><button class="lain" data-a="keAwal">Ke halaman awal</button>`); }
+function menu() { bukaTirai(`<h2>Menu</h2><p style="margin-top:10px">Ketuk bangunan di kota untuk masuk. Ketuk pelabuhan di peta untuk memilih tujuan dan membandingkan harga. Kapal hanya berangkat kalau lo tekan Berlayar di peta. Barang lo ada di menu Palka, laba rugi dan pencapaian di Kabin. Upah kru dibayar tiap tanggal 1. Bingung? Tanya ${sapa("asih")} soal dagang, ${sapa("angga")} soal keamanan. Saat berlayar, roda kemudi boleh dibiarkan. Kalau lo putar dan jarumnya tetap di hijau, kapal lebih cepat sampai 20%. Angin barat (Desember sampai Maret) mendorong ke timur, angin timur (Mei sampai September) membawa pulang. Meriam dan bekal ikut makan ruang palka.</p><p class="redup">Permainan tersimpan otomatis di browser ini saja.</p><button class="utama" data-a="tutup">Kembali bermain</button>${g?.laut ? `<button class="lain" data-a="palkaLaut">Lihat isi palka</button>` : ""}<button class="lain" data-a="nama">Ganti nama penasihat</button><button class="lain" data-a="suara">Suara duel: ${u.bisu ? "mati" : "nyala"}</button><button class="lain" data-a="kirimUji">Kirim catatan main</button><button class="lain" data-a="keAwal">Ke halaman awal</button>`); }
 $("menu").onclick = menu;
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-a]"); if (!b || b.disabled) return; const [a, ...x] = b.dataset.a.split(":"); AKSI[a]?.(x.join(":")); });
 document.addEventListener("input", (e) => { if (e.target.id !== "geser") return; u.ton = +e.target.value; const [a, k] = teksAtur(u.barang); $("laksana").textContent = a; $("laksana").disabled = !(u.ton > 0); $("kira").innerHTML = k; });
