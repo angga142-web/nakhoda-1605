@@ -248,7 +248,12 @@ function lapakBaru(g: Pick<Permainan, "dunia" | "kapal">): Permainan["lapak"] {
   const o = {} as Permainan["lapak"]; for (const p of PELABUHAN) { o[p] = {} as Record<Barang, number>; for (const b of BARANG) o[p][b] = wajarLapak(g, p, b); } return o;
 }
 function pulihLapak(g: Permainan) { for (const p of PELABUHAN) for (const b of BARANG) g.lapak[p][b] += (wajarLapak(g, p, b) - g.lapak[p][b]) * PULIH_LAPAK; }
-export const stokDijual = (g: Permainan, b: Barang) => Math.floor(g.lapak[g.di][b] * 10 + 1e-6) / 10;
+/** Yang benar-benar bisa dibeli: stok lapak, paling banyak separuh persediaan kota. Angka di layar harus sama dengan batas di `beli`. */
+export const stokDijual = (g: Permainan, b: Barang) => Math.floor(Math.min(g.lapak[g.di][b], g.dunia.stok[g.di][b] * 0.5) * 10 + 1e-6) / 10;
+/** Kenapa barang ini tidak bisa dibeli sekarang. Null berarti bisa. */
+export function halanganBeli(g: Permainan, b: Barang): "stok" | "palka" | "uang" | null {
+  return stokDijual(g, b) < 0.1 ? "stok" : ruang(g) < 0.1 ? "palka" : kutipBeli(g, b, 0.1) > g.uang ? "uang" : null;
+}
 const BULAN_PANJANG = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 export const bulanPanen = (b: Barang) => BULAN_PANJANG[Math.floor((INFO_BARANG[b].panen / 365) * 12)];
 export function ketMusim(g: Permainan, b: Barang): string {
@@ -284,7 +289,7 @@ export function beli(g: Permainan, b: Barang, ton: number): Jawab {
   if (g.laut || !(ton > 0)) return tidak("Tidak bisa membeli sekarang.");
   if (tutup(g, g.di)) return tidak("Pelabuhan ditutup.");
   if (ton > ruang(g) + 1e-6) return tidak("Palka tidak cukup.");
-  if (ton > g.dunia.stok[g.di][b] * 0.5 + 1e-6) return tidak("Stok pasar tidak cukup.");
+  if (ton > g.dunia.stok[g.di][b] * 0.5 + 1e-6) return tidak(`Yang dijual tinggal ${fmtTon(stokDijual(g, b))}.`);
   if (ton > g.lapak[g.di][b] + 1e-6) return tidak(stokDijual(g, b) < 0.1 ? `Stok ${b} di sini habis.` : `Yang dijual tinggal ${fmtTon(stokDijual(g, b))}.`);
   const biaya = kutipBeli(g, b, ton); if (biaya > g.uang + 1e-6) return tidak("Uang tidak cukup.");
   E.beli(g.dunia, g.di, b, ton); g.lapak[g.di][b] = Math.max(0, g.lapak[g.di][b] - ton); g.uang -= biaya; tambah(g.palka, b, ton, biaya);

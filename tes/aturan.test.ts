@@ -200,4 +200,6 @@ test("stok pasar: bisa habis, pulih pelan, dan mengikuti musim panen", () => {
   const wajar = G.wajarLapak(g, "Banda", "pala"); G.tungguDiPelabuhan(g, 15); const isi = g.lapak.Banda.pala; assert.ok(isi > 0.5 && isi < wajar * 0.5, `${isi} ${wajar}`);
   for (const b of G.BARANG) { const h = (hari: number) => G.wajarLapak({ kapal: "mayang", dunia: { ...g.dunia, kejadian: [], hari } }, "Gresik", b), semua = Array.from({ length: 365 }, (_, i) => h(i)); assert.ok(Math.min(...semua) > 0 && Math.max(...semua) > 2 * Math.min(...semua), b); assert.ok(G.ketMusim(g, b).includes(G.bulanPanen(b))); }
   assert.equal(G.bulanPanen("beras"), "April");
+  const x = G.permainanBaru(4, "Gresik"); assert.equal(G.halanganBeli(x, "beras"), null); x.uang = 0; assert.equal(G.halanganBeli(x, "beras"), "uang"); x.uang = 1e6;
+  x.lapak.Gresik.beras = 1e4; const s = G.stokDijual(x, "beras"); assert.ok(s <= x.dunia.stok.Gresik.beras * 0.5); x.lapak.Gresik.beras = 0; assert.equal(G.halanganBeli(x, "beras"), "stok"); x.lapak.Gresik.beras = 9; x.bekal = 1e5; assert.equal(G.halanganBeli(x, "beras"), "palka");
 });
