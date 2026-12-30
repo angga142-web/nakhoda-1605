@@ -3,7 +3,7 @@
  * jadi bisa disimpan, diputar ulang, dan nanti dijalankan server.
  */
 import { acakDari, type Acak } from "./acak.js";
-import { ALAMI, BARANG, INFO_BARANG, KAPAL_DAGANG, PELABUHAN, type Barang, type IdKapal, type Pelabuhan } from "./data.js";
+import { ALAMI, BARANG, INFO_BARANG, KAPAL_DAGANG, LETAK, PELABUHAN, type Barang, type IdKapal, type Pelabuhan } from "./data.js";
 import * as E from "./ekonomi.js";
 import { bawaKabar, buatPapan, giliran, kabarSendiri, pedagangBaru, UPAH, type Papan, type Pedagang } from "./pedagang.js";
 import { buatLaga, KAPAL, langkah, nakhoda, taktikVOC, tipe, type Bekas, type IdTempur, type Laga, type Taktik } from "./perang.js";
@@ -126,7 +126,7 @@ export const labaBulan = (b: Buku) => (Object.keys(b.pos) as Pos[]).reduce((a, p
 export function hariGajian(g: Permainan): number { let n = 1; while (bulanKe(g.dunia.hari + n) === bulanKe(g.dunia.hari)) n++; return n; }
 export const perkiraanGaji = (g: Permainan) => g.gaji + upahHarian(g) * (hariGajian(g) - 1);
 export const perkiraanTagihan = (g: Permainan) => perkiraanGaji(g) + rawatBulanan(g);
-export const musim = (hari: number) => { const m = E.muson(hari); return m > 0.35 ? "Angin barat" : m < -0.35 ? "Angin timur" : "Pancaroba"; };
+export const musim = (hari: number) => { const a = E.angin(hari); return a.kuat > 0.55 ? `Angin ${a.dari}` : `Pancaroba, angin lemah dari ${a.dari}`; };
 export const tingkat = (g: Permainan, p: Peran) => g.awak.reduce((a, x) => Math.max(a, x.peran === p ? x.tingkat : 0), 0);
 const isiPalka = (p: Palka) => BARANG.reduce((a, b) => a + (p[b]?.ton ?? 0), 0);
 export const nilaiPalka = (g: Permainan) => BARANG.reduce((a, b) => a + (g.palka[b]?.biaya ?? 0), 0);
@@ -146,7 +146,11 @@ export const posisi = (g: Permainan) => ({ kas: g.uang, palka: nilaiPalka(g), gu
 export const kekayaan = (g: Permainan) => Object.values(posisi(g)).reduce((a, x) => a + x, 0);
 export const laju = (g: Permainan) => KAPAL_DAGANG[g.kapal].laju * (0.55 + 0.45 * g.layar / 100) * (0.8 + 0.2 * g.lambung / 100) * (0.6 + 0.4 * batas(g.kru / (KAPAL_DAGANG[g.kapal].kru * 0.8), 0, 1)) * (1 + 0.05 * tingkat(g, "mudi"));
 export const lama = (g: Permainan, ke: Pelabuhan, dari = g.di) => dari === ke ? 0 : E.lamaBerlayar(dari, ke, g.dunia.hari, laju(g));
-export const anginKe = (g: Permainan, ke: Pelabuhan, dari = g.di) => { const f = E.faktorAngin(dari, ke, g.dunia.hari); return f > 0.8 ? "angin searah" : f > 0.5 ? "angin samping" : "melawan angin"; };
+export const anginKe = (g: Permainan, ke: Pelabuhan, dari = g.di) => { const d = E.dorongan(dari, ke, g.dunia.hari), a = E.angin(g.dunia.hari).dari; return d > 0.3 ? `didorong angin ${a}` : d > -0.3 ? `angin ${a} dari samping` : `melawan angin ${a}`; };
+/** Arah tiupan angin terhadap haluan kapal di laut, radian. 0 berarti dari belakang, positif berarti ke kanan. */
+export const sudutAngin = (g: Permainan) => { const A = LETAK[g.laut!.dari], B = LETAK[g.laut!.ke], w = E.angin(g.dunia.hari), s = Math.atan2(w.x, w.y) - Math.atan2(B.bujur - A.bujur, B.lintang - A.lintang); return Math.atan2(Math.sin(s), Math.cos(s)); };
+/** Berapa hari dari lama(g, ke) yang disebabkan angin dari depan. */
+export const hariTertahan = (g: Permainan, ke: Pelabuhan) => ke === g.di ? 0 : E.hariTertahan(g.di, ke, g.dunia.hari, laju(g));
 export const tutup = (g: Permainan, p: Pelabuhan) => E.tutup(g.dunia, p);
 export const gelapDi = (g: Permainan, p: Pelabuhan, b: Barang) => E.monopoli(g.dunia, p, b) && g.jalan !== "voc";
 

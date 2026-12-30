@@ -53,6 +53,7 @@ small,.redup{color:var(--redup);font-size:14px}
 .bisik.jaga{background:#5e2029}.bisik.jaga small{color:#f3dcc6}.bisik.jaga>span:first-child{background:#8a3f45}.sosok.jaga{background:linear-gradient(120deg,#5e2029,#94474c)}.sosok.jaga small{color:#f8e4d0}
 .kenalan.asih>span:first-child{background:#1d7a80!important}.kenalan>span:last-child{flex:1;min-width:0}.kenalan input{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;border:1.5px solid #a5854c;border-radius:10px;background:#fffaf0;color:inherit;font:700 18px "Alegreya Sans",sans-serif}
 .kenalan{display:flex;gap:12px;align-items:center;line-height:1.25}.kenalan>span:first-child{flex:none;width:64px;height:64px;border-radius:50%;overflow:hidden;background:#6a2a30}
+.tahan{color:#ffb59c}
 #kompas{position:absolute;left:50%;top:60px;width:min(62%,260px);height:26px;margin-left:calc(min(62%,260px)/-2);border-radius:13px;background:linear-gradient(90deg,#2a1308d9 32%,#4f9d55e8 32% 68%,#2a1308d9 68%);border:2px solid var(--emas)}
 #kompas i{position:absolute;top:-5px;left:50%;width:6px;height:32px;margin-left:-3px;border-radius:3px;background:#fff6e2;box-shadow:0 0 0 1.5px #2a1308}
 #angka{position:absolute;left:8px;bottom:8px;background:#2a1308d9;color:#fbeccb;border-radius:9px;padding:5px 11px;font-size:14px;line-height:1.25;max-width:calc(100% - 172px)}#angka b{font-size:17px;font-weight:800;display:block}
@@ -81,7 +82,7 @@ small,.redup{color:var(--redup);font-size:14px}
 @media(max-width:819px) and (orientation:landscape) and (max-height:500px){
 #app.ruang,#app.berlayar.tanya{grid-template:"atas atas" auto "peta rute" auto "peta isi" minmax(0,1fr) "nav nav" auto/minmax(0,.7fr) minmax(0,1fr)}
 #app.berlayar{grid-template:"atas atas" auto "peta rute" auto "peta isi" minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr)}
-#app.peta:not(.berlayar){grid-template:"atas atas" auto "peta rute" minmax(0,1fr) "nav nav" auto/minmax(0,1fr) minmax(0,.95fr)}#app.peta:not(.berlayar) #rute{align-content:center;overflow-y:auto;padding:4px 8px;gap:6px}#rute>.nasihat{grid-template-columns:1fr}.nasihat .bisik{min-height:0}#nav svg{display:none}#nav button{min-height:44px}#asih .muka{width:84px;height:84px}}
+#app.peta:not(.berlayar){grid-template:"atas atas" auto "peta rute" minmax(0,1fr) "nav nav" auto/minmax(0,1fr) minmax(0,.95fr)}#app.peta:not(.berlayar) #rute{align-content:safe center;overflow-y:auto;padding:4px 8px;gap:4px 6px}#rute>.nasihat{grid-template-columns:1fr}.nasihat .bisik{min-height:0}#nav svg{display:none}#nav button{min-height:44px}#asih .muka{width:84px;height:84px}}
 @media(max-height:700px){.balon small{display:none}}
 @media(max-height:500px){#papan{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:8px;justify-content:center}#papan button{position:static;transform:none;padding:4px 10px}.kota #tuju,.kabin #tuju{display:none}}
 .dasbor{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 172px minmax(0,1fr);align-items:center;padding:4px 6px;max-width:700px;margin:auto}.dasbor>div{display:grid;gap:4px;justify-items:center}

@@ -101,14 +101,18 @@ export function jarak(a: Pelabuhan, b: Pelabuhan): number {
   return Math.hypot(x, y) * 111.2;
 }
 
-/** +1 = puncak musim barat (angin ke timur, Januari), -1 = puncak musim timur (Juli). */
-export const muson = (hari: number) => Math.cos((2 * Math.PI * ((hari % HARI_SETAHUN) - 15)) / HARI_SETAHUN);
-
-/** 1 = angin penuh dari belakang, 0,3 = melawan angin. */
-export function faktorAngin(a: Pelabuhan, b: Pelabuhan, hari: number): number {
-  const A = LETAK[a], B = LETAK[b];
-  return 0.65 + 0.35 * muson(hari) * ((B.bujur - A.bujur) / Math.hypot(B.bujur - A.bujur, B.lintang - A.lintang));
+export const MATA_ANGIN = ["utara", "timur laut", "timur", "tenggara", "selatan", "barat daya", "barat", "barat laut"] as const;
+/** Angin muson: Januari kencang dari barat laut, Juli kencang dari tenggara, dan di antaranya lemah sambil berputar. x ke timur dan y ke utara adalah arah tiupannya, dari adalah asalnya. */
+export function angin(hari: number): { x: number; y: number; kuat: number; dari: (typeof MATA_ANGIN)[number] } {
+  const t = (2 * Math.PI * ((hari % HARI_SETAHUN) - 15)) / HARI_SETAHUN, a = Math.cos(t), b = 0.4 * Math.sin(t), x = a * 0.866 + b * 0.5, y = -a * 0.5 + b * 0.866;
+  return { x, y, kuat: Math.hypot(x, y), dari: MATA_ANGIN[(Math.round(Math.atan2(-x, -y) / (Math.PI / 4)) + 8) % 8] };
 }
+/** 1 = angin kencang tepat dari belakang, 0 = dari samping, -1 = tepat dari depan. */
+export function dorongan(a: Pelabuhan, b: Pelabuhan, hari: number): number {
+  const A = LETAK[a], B = LETAK[b], x = B.bujur - A.bujur, y = B.lintang - A.lintang, w = angin(hari); return (w.x * x + w.y * y) / Math.hypot(x, y);
+}
+/** Bagian dari laju penuh: sekitar 1 kalau didorong angin, 0,25 kalau tepat melawan karena harus berlayar zigzag. */
+export const faktorAngin = (a: Pelabuhan, b: Pelabuhan, hari: number) => 0.65 + 0.4 * dorongan(a, b, hari);
 
 /** Lama berlayar. 147 km per hari saat angin penuh dari belakang, 30% dari itu saat melawan. */
 export function lamaBerlayar(a: Pelabuhan, b: Pelabuhan, hari: number, laju = 1): number {
@@ -116,3 +120,5 @@ export function lamaBerlayar(a: Pelabuhan, b: Pelabuhan, hari: number, laju = 1)
   while (sisa > 0 && n < 150) { sisa -= 147 * laju * faktorAngin(a, b, hari + n); n++; }
   return n;
 }
+/** Tambahan hari karena angin dari depan, dibandingkan dengan angin samping. */
+export const hariTertahan = (a: Pelabuhan, b: Pelabuhan, hari: number, laju = 1) => Math.max(0, lamaBerlayar(a, b, hari, laju) - Math.ceil(jarak(a, b) / (147 * laju * 0.65)));

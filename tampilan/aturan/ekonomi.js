@@ -78,11 +78,16 @@ function jarak(a, b) {
   const x = (B.bujur - A.bujur) * Math.cos((A.lintang + B.lintang) / 2 * rad), y = B.lintang - A.lintang;
   return Math.hypot(x, y) * 111.2;
 }
-const muson = (hari) => Math.cos(2 * Math.PI * (hari % HARI_SETAHUN - 15) / HARI_SETAHUN);
-function faktorAngin(a, b, hari) {
-  const A = LETAK[a], B = LETAK[b];
-  return 0.65 + 0.35 * muson(hari) * ((B.bujur - A.bujur) / Math.hypot(B.bujur - A.bujur, B.lintang - A.lintang));
+const MATA_ANGIN = ["utara", "timur laut", "timur", "tenggara", "selatan", "barat daya", "barat", "barat laut"];
+function angin(hari) {
+  const t = 2 * Math.PI * (hari % HARI_SETAHUN - 15) / HARI_SETAHUN, a = Math.cos(t), b = 0.4 * Math.sin(t), x = a * 0.866 + b * 0.5, y = -a * 0.5 + b * 0.866;
+  return { x, y, kuat: Math.hypot(x, y), dari: MATA_ANGIN[(Math.round(Math.atan2(-x, -y) / (Math.PI / 4)) + 8) % 8] };
 }
+function dorongan(a, b, hari) {
+  const A = LETAK[a], B = LETAK[b], x = B.bujur - A.bujur, y = B.lintang - A.lintang, w = angin(hari);
+  return (w.x * x + w.y * y) / Math.hypot(x, y);
+}
+const faktorAngin = (a, b, hari) => 0.65 + 0.4 * dorongan(a, b, hari);
 function lamaBerlayar(a, b, hari, laju = 1) {
   let sisa = jarak(a, b), n = 0;
   while (sisa > 0 && n < 150) {
@@ -91,21 +96,25 @@ function lamaBerlayar(a, b, hari, laju = 1) {
   }
   return n;
 }
+const hariTertahan = (a, b, hari, laju = 1) => Math.max(0, lamaBerlayar(a, b, hari, laju) - Math.ceil(jarak(a, b) / (147 * laju * 0.65)));
 export {
   BEA,
   HARI_SETAHUN,
+  MATA_ANGIN,
   PANGKAT,
   SELISIH,
   TAHUN_AWAL,
+  angin,
   beli,
   buatDunia,
+  dorongan,
   faktorAngin,
   harga,
+  hariTertahan,
   jarak,
   jual,
   lamaBerlayar,
   monopoli,
-  muson,
   nilai,
   satuHari,
   tahun,

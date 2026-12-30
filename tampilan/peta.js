@@ -1,7 +1,7 @@
 // Peta laut: daratan, angin muson, jalur, dan kapal yang bergerak. Tidak bisa tergeser, jadi pemain tidak tersesat.
 import { DARATAN } from "./daratan.js";
 import { LETAK } from "./aturan/data.js";
-import { muson } from "./aturan/ekonomi.js";
+import { angin } from "./aturan/ekonomi.js";
 
 const JALUR = {
   "Banten|Gresik": [[106.2, -5.75], [108.6, -6.0], [111, -6.1], [112.75, -6.6]],
@@ -63,12 +63,19 @@ export function buatPeta(cv, saatKetuk) {
     x.fillStyle = badan; x.beginPath(); x.moveTo(-10, 0); x.quadraticCurveTo(-6, 6, 0, 6); x.quadraticCurveTo(8, 6, 12, -2); x.quadraticCurveTo(4, 2, -10, 0); x.fill();
     x.fillStyle = "#4a2f1a"; x.fillRect(-0.7, -15, 1.4, 17); x.fillStyle = layar; x.beginPath(); x.moveTo(-7, -13); x.lineTo(8, -17); x.quadraticCurveTo(11, -9, 7, -3); x.lineTo(-7, -1); x.quadraticCurveTo(-3, -7, -7, -13); x.fill(); x.restore();
   }
+  /** Mawar angin: huruf mata angin tetap, panah menunjuk ke arah angin bertiup dan makin panjang kalau kencang. */
+  function mawar(m) {
+    const R = 21, a = 36, e = H - 36, s = Math.atan2(m.x, m.y), l = 9 + 9 * m.kuat; x.save(); x.translate(a, e);
+    x.beginPath(); x.arc(0, 0, R + 8, 0, 7); x.fillStyle = "#07262ecc"; x.fill(); x.lineWidth = 1.5; x.strokeStyle = "#d9a441"; x.stroke();
+    x.font = '800 12px "Alegreya Sans",sans-serif'; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#fdf3dc"; for (const [t, i, k] of [["U", 0, -1], ["T", 1, 0], ["S", 0, 1], ["B", -1, 0]]) x.fillText(t, i * R, k * R + 0.5);
+    x.rotate(s); x.strokeStyle = x.fillStyle = "#f7c65a"; x.lineWidth = 3; x.lineCap = "round"; x.beginPath(); x.moveTo(0, l * 0.75); x.lineTo(0, -l * 0.3); x.stroke(); x.beginPath(); x.moveTo(0, -l * 0.85); x.lineTo(5.5, -l * 0.1); x.lineTo(-5.5, -l * 0.1); x.closePath(); x.fill(); x.restore();
+  }
   let akhir = 0;
   function gambar(now, g, ke, maju, tenang) {
     if (!W) return; const dt = Math.min(0.05, (now - akhir) / 1000); akhir = now;
     x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(dasar, 0, 0); x.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const m = muson(g ? g.dunia.hari : 100), v = m * 60;
-    if (!tenang) { x.lineCap = "round"; for (const b of butir) { b.x += (v * dt) / W; b.y += (v * 0.13 * dt) / H; b.u += dt * 0.4; if (b.x > 1.05) b.x = -0.05; if (b.x < -0.05) b.x = 1.05; if (b.y > 1) b.y = 0; if (b.y < 0) b.y = 1; const a = b.x * W, e = b.y * H, l = v * 0.34; x.strokeStyle = `rgba(255,255,255,${0.32 * Math.abs(m) * (0.5 + 0.5 * Math.sin(b.u * 3))})`; x.lineWidth = 1.4; x.beginPath(); x.moveTo(a, e); x.quadraticCurveTo(a - l * 0.5, e - 2, a - l, e - l * 0.13); x.stroke(); } }
+    const m = angin(g ? g.dunia.hari : 100), v = m.x * 60, vy = -m.y * 60;
+    if (!tenang) { x.lineCap = "round"; for (const b of butir) { b.x += (v * dt) / W; b.y += (vy * dt) / H; b.u += dt * 0.4; if (b.x > 1.05) b.x = -0.05; if (b.x < -0.05) b.x = 1.05; if (b.y > 1) b.y = 0; if (b.y < 0) b.y = 1; const a = b.x * W, e = b.y * H, l = v * 0.34; x.strokeStyle = `rgba(255,255,255,${0.32 * m.kuat * (0.5 + 0.5 * Math.sin(b.u * 3))})`; x.lineWidth = 1.4; x.beginPath(); x.moveTo(a, e); x.quadraticCurveTo(a - l * 0.5, e - 2, a - l, e - l * 0.13); x.stroke(); } }
     if (!g) return;
     const garis = (j, w, l, d) => { x.beginPath(); j.forEach(([b, t], i) => { const [a, e] = P(b, t); i ? x.lineTo(a, e) : x.moveTo(a, e); }); x.setLineDash(d); x.lineWidth = l; x.strokeStyle = w; x.stroke(); x.setLineDash([]); };
     const dari = g.laut ? g.laut.dari : g.di, sampai = g.laut ? g.laut.ke : ke;
@@ -81,6 +88,7 @@ export function buatPeta(cv, saatKetuk) {
       x.beginPath(); x.arc(a, e, 6.5, 0, 7); x.fillStyle = pilih ? "#f7c65a" : sini ? "#e5532d" : "#fdf3dc"; x.fill(); x.lineWidth = 2.5; x.strokeStyle = "#07262e"; x.stroke();
       const [dx, dy, al] = LABEL[p]; x.font = `800 ${hitungBesar}px "Alegreya Sans",sans-serif`; x.textAlign = al; x.lineWidth = 4; x.lineJoin = "round"; x.strokeStyle = "#07262ecc"; x.strokeText(p, a + dx, e + dy); x.fillStyle = pilih ? "#f7c65a" : "#fdf3dc"; x.fillText(p, a + dx, e + dy);
     }
+    mawar(m);
     const j = g.laut ? titik(jalur(g.laut.dari, g.laut.ke), maju) : [...ttk(g.di), 1], [a, e] = P(j[0], j[1]);
     perahu(a + (g.laut ? 0 : 17), e + (g.laut ? 0 : 3), 1.25, "#7a2417", "#f7c65a", j[2] < 0, tenang ? 0 : Math.sin(now / 420) * 0.07);
   }

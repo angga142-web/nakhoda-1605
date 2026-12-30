@@ -1,5 +1,5 @@
 import { acakDari } from "./acak.js";
-import { ALAMI, BARANG, INFO_BARANG, KAPAL_DAGANG, PELABUHAN } from "./data.js";
+import { ALAMI, BARANG, INFO_BARANG, KAPAL_DAGANG, LETAK, PELABUHAN } from "./data.js";
 import * as E from "./ekonomi.js";
 import { bawaKabar, buatPapan, giliran, kabarSendiri, pedagangBaru, UPAH } from "./pedagang.js";
 import { buatLaga, KAPAL, langkah, nakhoda, taktikVOC, tipe } from "./perang.js";
@@ -147,8 +147,8 @@ function hariGajian(g) {
 const perkiraanGaji = (g) => g.gaji + upahHarian(g) * (hariGajian(g) - 1);
 const perkiraanTagihan = (g) => perkiraanGaji(g) + rawatBulanan(g);
 const musim = (hari) => {
-  const m = E.muson(hari);
-  return m > 0.35 ? "Angin barat" : m < -0.35 ? "Angin timur" : "Pancaroba";
+  const a = E.angin(hari);
+  return a.kuat > 0.55 ? `Angin ${a.dari}` : `Pancaroba, angin lemah dari ${a.dari}`;
 };
 const tingkat = (g, p) => g.awak.reduce((a, x) => Math.max(a, x.peran === p ? x.tingkat : 0), 0);
 const isiPalka = (p) => BARANG.reduce((a, b) => a + (p[b]?.ton ?? 0), 0);
@@ -168,9 +168,14 @@ const kekayaan = (g) => Object.values(posisi(g)).reduce((a, x) => a + x, 0);
 const laju = (g) => KAPAL_DAGANG[g.kapal].laju * (0.55 + 0.45 * g.layar / 100) * (0.8 + 0.2 * g.lambung / 100) * (0.6 + 0.4 * batas(g.kru / (KAPAL_DAGANG[g.kapal].kru * 0.8), 0, 1)) * (1 + 0.05 * tingkat(g, "mudi"));
 const lama = (g, ke, dari = g.di) => dari === ke ? 0 : E.lamaBerlayar(dari, ke, g.dunia.hari, laju(g));
 const anginKe = (g, ke, dari = g.di) => {
-  const f = E.faktorAngin(dari, ke, g.dunia.hari);
-  return f > 0.8 ? "angin searah" : f > 0.5 ? "angin samping" : "melawan angin";
+  const d = E.dorongan(dari, ke, g.dunia.hari), a = E.angin(g.dunia.hari).dari;
+  return d > 0.3 ? `didorong angin ${a}` : d > -0.3 ? `angin ${a} dari samping` : `melawan angin ${a}`;
 };
+const sudutAngin = (g) => {
+  const A = LETAK[g.laut.dari], B = LETAK[g.laut.ke], w = E.angin(g.dunia.hari), s = Math.atan2(w.x, w.y) - Math.atan2(B.bujur - A.bujur, B.lintang - A.lintang);
+  return Math.atan2(Math.sin(s), Math.cos(s));
+};
+const hariTertahan = (g, ke) => ke === g.di ? 0 : E.hariTertahan(g.di, ke, g.dunia.hari, laju(g));
 const tutup = (g, p) => E.tutup(g.dunia, p);
 const gelapDi = (g, p, b) => E.monopoli(g.dunia, p, b) && g.jalan !== "voc";
 const PIHAK = { banten: "Kesultanan Banten", jawa: "Bandar Jawa", banjar: "Kesultanan Banjar", gowa: "Kerajaan Gowa", banda: "Orang kaya Banda", palembang: "Kerajaan Palembang", aceh: "Kesultanan Aceh", voc: "VOC" };
@@ -1061,6 +1066,7 @@ export {
   hariBekal,
   hariGajian,
   hariLaut,
+  hariTertahan,
   jamu,
   jawab,
   jual,
@@ -1105,6 +1111,7 @@ export {
   siapkanDuel,
   sikap,
   sisaTahun,
+  sudutAngin,
   taksir,
   tanggal,
   terapkanDuel,

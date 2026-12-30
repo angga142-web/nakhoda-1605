@@ -95,7 +95,7 @@ import { aba, caraTerbaik, laporan, saatDicegat } from "../aturan/panglima.js";
 test("Angga: tidak mengubah permainan, dan tidak pernah lebih buruk dari selalu menghindar atau membayar", () => {
   for (const kapal of ["mayang", "pencalang", "lancaran", "ghurab"] as const) {
     const jumlah = [0, 0];
-    for (let s = 1; s <= 8; s++) for (const ikut of [0, 1] as const) {
+    for (let s = 1; s <= 40; s++) for (const ikut of [0, 1] as const) {
       const g = G.permainanBaru(s, "Gresik"), t = G.KAPAL_DAGANG[kapal]; g.kapal = kapal; g.kru = t.kru; g.meriam = t.meriam; g.uang = 200 + t.harga * 0.3;
       G.beli(g, "beras", Math.min(G.maksBeli(g, "beras"), t.muatan * 0.5)); G.beliBekal(g, g.kru * 12); assert.ok(G.berangkat(g, "Makassar").ok); g.laut!.rencana = [{ pada: 0, jenis: "perompak" }]; G.hariLaut(g);
       const a = JSON.stringify(g); assert.deepEqual(saatDicegat(g), saatDicegat(g)); laporan(g, null); assert.equal(JSON.stringify(g), a); const awal = G.kekayaan(g);
@@ -159,4 +159,10 @@ test("sita menunggu kapal berlabuh, dan batal kalau kas sempat ditutup", () => {
     G.hariLaut(g); assert.equal(g.tunggak, 3); assert.equal(g.kapal, "padewakang"); g.semangat = 100; while (g.laut) G.hariLaut(g);
     assert.equal(g.kapal, "padewakang"); assert.ok(!G.berangkat(g, "Gresik").ok); if (lunas) g.uang = 50; G.tungguDiPelabuhan(g, 1); assert.equal(g.kapal, lunas ? "padewakang" : "mayang"); assert.equal(g.tunggak, 0);
   }
+});
+test("angin mengikuti delapan mata angin dan melawan angin menambah hari", () => {
+  assert.equal(E.angin(15).dari, "barat laut"); assert.equal(E.angin(197).dari, "tenggara"); assert.equal(new Set(Array.from({ length: 365 }, (_, h) => E.angin(h).dari)).size, 8); assert.ok(E.angin(106).kuat < 0.5 && E.angin(15).kuat > 0.95);
+  assert.ok(E.lamaBerlayar("Gresik", "Banjarmasin", 15) > E.lamaBerlayar("Gresik", "Banjarmasin", 197));      // ke utara melawan angin barat laut
+  for (const a of G.PELABUHAN) for (const b of G.PELABUHAN) if (a !== b) for (let h = 0; h < 365; h += 15) { const f = E.faktorAngin(a, b, h); assert.ok(f > 0.24 && f < 1.06); assert.ok(E.hariTertahan(a, b, h) <= E.lamaBerlayar(a, b, h)); if (E.dorongan(a, b, h) > 0.4) assert.equal(E.hariTertahan(a, b, h), 0, `${a} ${b} ${h}`); }
+  const g = G.permainanBaru(3, "Makassar"); while (g.dunia.hari % 365 !== 15) g.dunia.hari++; assert.equal(G.anginKe(g, "Banten"), "melawan angin barat laut"); assert.ok(G.hariTertahan(g, "Banten") >= 5); assert.equal(G.hariTertahan(g, "Banda"), 0); assert.equal(G.anginKe(g, "Banda"), "didorong angin barat laut");
 });
