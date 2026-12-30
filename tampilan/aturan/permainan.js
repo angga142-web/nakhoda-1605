@@ -25,9 +25,9 @@ const ya = (pesan = "") => ({ ok: true, pesan }), tidak = (pesan) => ({ ok: fals
 const batas = (x, a, b) => Math.min(b, Math.max(a, x));
 const rp = (x) => Math.round(x).toLocaleString("id-ID");
 const LAMA = {
-  pendek: { nama: "Pendek", ket: "Sekitar 80 pelayaran, 4 babak sejarah", tahun: [1605, 1619, 1621, 1668], kaya: 45e3, khusus: 1, selundup: 60 },
-  sedang: { nama: "Sedang", ket: "Sekitar 140 pelayaran, 8 babak", tahun: [1605, 1607, 1615, 1619, 1621, 1640, 1655, 1668], kaya: 75e3, khusus: 2, selundup: 130 },
-  panjang: { nama: "Panjang", ket: "Sekitar 300 pelayaran, 16 babak", tahun: [1605, 1606, 1607, 1610, 1615, 1616, 1619, 1620, 1621, 1622, 1630, 1640, 1654, 1655, 1660, 1668], kaya: 17e4, khusus: 4, selundup: 245 }
+  pendek: { nama: "Pendek", ket: "Sekitar 80 pelayaran, 4 babak sejarah", tahun: [1605, 1619, 1621, 1668], kaya: 75e3, khusus: 1, selundup: 60 },
+  sedang: { nama: "Sedang", ket: "Sekitar 140 pelayaran, 8 babak", tahun: [1605, 1607, 1615, 1619, 1621, 1640, 1655, 1668], kaya: 18e4, khusus: 2, selundup: 130 },
+  panjang: { nama: "Panjang", ket: "Sekitar 300 pelayaran, 16 babak", tahun: [1605, 1606, 1607, 1610, 1615, 1616, 1619, 1620, 1621, 1622, 1630, 1640, 1654, 1655, 1660, 1668], kaya: 4e5, khusus: 4, selundup: 245 }
 };
 const sikapBaru = () => ({ banten: {}, jawa: {}, banjar: {}, gowa: {}, banda: {}, palembang: {}, aceh: {}, voc: {} });
 const catatanBaru = (asal, hari) => ({ gaji: 0, buku: [], capai: {}, kota: [asal], rekor: { jual: null, bulan: null, kaya: { n: 0, hari } } });

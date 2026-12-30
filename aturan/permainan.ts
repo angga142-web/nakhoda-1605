@@ -68,9 +68,9 @@ export const rp = (x: number) => Math.round(x).toLocaleString("id-ID");
 /** Sejarah 1605-1669 dipadatkan: tiap angka adalah satu tahun permainan. */
 export type LamaMain = "pendek" | "sedang" | "panjang" | "bebas";
 export const LAMA: Record<Exclude<LamaMain, "bebas">, { nama: string; ket: string; tahun: number[]; kaya: number; khusus: number; /** ton rempah gelap untuk nilai jalan penuh, naik lebih cepat dari lamanya karena kapal makin besar */ selundup: number }> = {
-  pendek:  { nama: "Pendek",  ket: "Sekitar 80 pelayaran, 4 babak sejarah", tahun: [1605, 1619, 1621, 1668], kaya: 45000, khusus: 1, selundup: 60 },
-  sedang:  { nama: "Sedang",  ket: "Sekitar 140 pelayaran, 8 babak", tahun: [1605, 1607, 1615, 1619, 1621, 1640, 1655, 1668], kaya: 75000, khusus: 2, selundup: 130 },
-  panjang: { nama: "Panjang", ket: "Sekitar 300 pelayaran, 16 babak", tahun: [1605, 1606, 1607, 1610, 1615, 1616, 1619, 1620, 1621, 1622, 1630, 1640, 1654, 1655, 1660, 1668], kaya: 170000, khusus: 4, selundup: 245 },
+  pendek:  { nama: "Pendek",  ket: "Sekitar 80 pelayaran, 4 babak sejarah", tahun: [1605, 1619, 1621, 1668], kaya: 75000, khusus: 1, selundup: 60 },
+  sedang:  { nama: "Sedang",  ket: "Sekitar 140 pelayaran, 8 babak", tahun: [1605, 1607, 1615, 1619, 1621, 1640, 1655, 1668], kaya: 180000, khusus: 2, selundup: 130 },
+  panjang: { nama: "Panjang", ket: "Sekitar 300 pelayaran, 16 babak", tahun: [1605, 1606, 1607, 1610, 1615, 1616, 1619, 1620, 1621, 1622, 1630, 1640, 1654, 1655, 1660, 1668], kaya: 400000, khusus: 4, selundup: 245 },
 };
 const sikapBaru = (): Permainan["sikap"] => ({ banten: {}, jawa: {}, banjar: {}, gowa: {}, banda: {}, palembang: {}, aceh: {}, voc: {} });
 const catatanBaru = (asal: Pelabuhan, hari: number): Pick<Permainan, "gaji" | "buku" | "capai" | "kota" | "rekor"> => ({ gaji: 0, buku: [], capai: {}, kota: [asal], rekor: { jual: null, bulan: null, kaya: { n: 0, hari } } });
