@@ -58,6 +58,7 @@ async def main():
         await pg.click('[data-a="alat:lapak"]'); assert await pg.evaluate("nakhoda.g.uang") == 603, "hasil lapak tidak masuk kas"; await pg.click('[data-a="alat:lapak"]'); await pg.wait_for_timeout(300); await foto("02-geladak"); await pg.click('[data-a="naikAlat:jala"]'); assert await pg.evaluate("nakhoda.g.geladak.tingkat.jala") == 2, "jala tidak naik tingkat"; await pg.click("#tirai [data-a=tutup]")
         await pg.click("#ganti"); await pg.wait_for_timeout(600); await foto("02-pelabuhan")
         assert await pg.locator("#papan button").count() == 4, "papan nama bangunan kurang"
+        assert await pg.evaluate("document.getElementById('app').classList.contains('tiga')"), "latar kota belum 3D"
         await pg.click("#jaga"); await pg.wait_for_timeout(300); await foto("02-angga"); assert await pg.locator("#tirai .sosok.jaga").count() == 1, "laporan Angga tidak terbuka"; await pg.click("#tirai [data-a=tutup]")
         await pg.click('#nav [data-a="atas:kabin"]'); await pg.wait_for_timeout(500); await foto("02-kabin"); await pg.click('#nav [data-a="atas:kota"]')
         for kota in BUJUR:
@@ -81,7 +82,8 @@ async def main():
         t = await pg.locator('#rute [data-a="atas:peta"]').bounding_box(); await pg.mouse.dblclick(t["x"] + t["width"] / 2, t["y"] + t["height"] / 2); await pg.wait_for_timeout(200)
         assert not await pg.evaluate("!!nakhoda.g.laut"), "ketukan ganda di Buka peta memberangkatkan kapal"
         await pg.click('#nav [data-a="atas:kota"]'); await pg.click('#rute [data-a="atas:peta"]'); await pg.wait_for_timeout(200); await foto("07-nasihat"); assert await pg.locator("#rute .nasihat .bisik").count() == 2, "saran Asih dan Angga tidak ada di peta"
-        await pg.click("[data-a=berangkat]"); await pg.evaluate("() => { nakhoda.g.laut.rencana = []; nakhoda.g.laut.tunda = 30; }")
+        await pg.evaluate("() => { const { g, G, gambar } = nakhoda; g.harta = { relik: G.DAFTAR_RELIK[0], palsu: false, dicari: [] }; gambar(); }"); await pg.click("#harta"); assert await pg.locator("#tirai .petaharta").count() == 1, "peta harta tidak bisa dibuka dari peta laut"; await pg.click("#tirai [data-a=tutup]")
+        await pg.click("[data-a=berangkat]"); await pg.wait_for_timeout(300); await foto("08-mudi"); assert await pg.locator('[data-a="mudi:nakhoda"]').is_disabled(), "nakhoda bisa dipilih tanpa disewa"; await pg.click('[data-a="mudi:asih"]'); assert await pg.evaluate("nakhoda.g.mudi") == "asih", "pilihan kemudi tidak tersimpan"; await pg.evaluate("() => { nakhoda.g.laut.rencana = []; nakhoda.g.laut.tunda = 30; }")
         await pg.wait_for_timeout(1500); await foto("08-berlayar"); await pg.click("#ganti"); await pg.wait_for_timeout(4000); await foto("08-kemudi")
         await pg.click("#ganti"); await pg.click("#ganti"); assert await pg.evaluate("document.getElementById('app').classList.contains('dek')"), "tombol ganti tidak kembali ke kapal"
         await kejadian("legenda"); await pg.wait_for_timeout(1200); await foto("09-legenda"); assert await pg.locator("#adegan svg").count() == 1, "gambar legenda tidak muncul"

@@ -131,7 +131,7 @@ test("pencapaian: hadiahnya masuk kas sekali saja dan tanggalnya tercatat", () =
 });
 test("simpanan versi 3 dapat neraca dan pencapaian tanpa hadiah ganda", () => {
   const g = JSON.parse(JSON.stringify(G.permainanBaru(8, "Banten"))); g.versi = 3; g.tujuan = 2; for (const k of ["gaji", "buku", "capai", "kota", "rekor"]) delete g[k];
-  const b = G.naikkanVersi(g)!, kas = b.uang; assert.equal(b.versi, 9); assert.deepEqual(b.geladak.biota, []); assert.equal(b.token, 3); assert.equal(b.geladak.tingkat.jala, 1); assert.ok(b.lapak.Gresik.beras > 0); assert.deepEqual([b.legenda, b.relik, b.harta], [{}, {}, null]); assert.equal(b.tunggak, 0); assert.deepEqual(b.capai, { t0: null, t1: null }); G.cekTujuan(b); assert.equal(b.uang, kas); G.tungguDiPelabuhan(b, 40); assert.ok(b.buku.length >= 2);
+  const b = G.naikkanVersi(g)!, kas = b.uang; assert.equal(b.versi, 10); assert.deepEqual(b.geladak.biota, []); assert.equal(b.token, 3); assert.equal(b.geladak.tingkat.jala, 1); assert.ok(b.lapak.Gresik.beras > 0); assert.deepEqual([b.legenda, b.relik, b.harta], [{}, {}, null]); assert.equal(b.tunggak, 0); assert.deepEqual(b.capai, { t0: null, t1: null }); G.cekTujuan(b); assert.equal(b.uang, kas); G.tungguDiPelabuhan(b, 40); assert.ok(b.buku.length >= 2);
 });
 import { saranRute } from "../aturan/asisten.js";
 import { amanRute } from "../aturan/panglima.js";
@@ -226,5 +226,15 @@ test("biota laut: mengikuti perairan, menambah bekal sekali tiap rombongan, dan 
   G.beliBekal(g, 200); assert.ok(G.berangkat(g, "Banjarmasin").ok); g.laut!.rencana = []; assert.equal(G.biota(g, 1e6).length, 0); assert.equal(G.biota(g, 1e6 + 30000).length, 2); assert.deepEqual(id(), ["torani", "layang", "cakalang"]); g.laut!.sisa = 0.5; assert.deepEqual(id(), ["udang", "rajungan", "udang"]);
   g.bekal = 1e5; assert.ok(!G.tangkapBiota(g, 0, 1e9).ok); assert.equal(g.bekal, 1e5); assert.equal(id().length, 3); g.bekal = 60; while (g.laut) G.hariLaut(g); assert.deepEqual(id(), ["galah", "bakau", "galah"]);
   assert.deepEqual(G.naikkanVersi(JSON.parse(JSON.stringify(g))), g);      // simpanan versi terbaru harus terbuka lagi apa adanya
-  const lama = JSON.parse(JSON.stringify(g)); lama.versi = 8; delete lama.geladak.biota; const b = G.naikkanVersi(lama)!; assert.equal(b.versi, 9); assert.deepEqual(b.geladak.biota, []);
+  const lama = JSON.parse(JSON.stringify(g)); lama.versi = 8; delete lama.geladak.biota; const b = G.naikkanVersi(lama)!; assert.equal(b.versi, 10); assert.deepEqual(b.geladak.biota, []);
+});
+test("pemegang kemudi: Asih irit dan lebih cepat, Angga menghindari ancaman, nakhoda harus disewa dulu", () => {
+  const layar = (m: G.IdMudi | null, jenis?: G.JenisSoal, benih = 3) => { const g = G.permainanBaru(benih, "Gresik"); g.mudi = m; G.beliBekal(g, 200); assert.ok(G.berangkat(g, "Makassar").ok); g.laut!.rencana = jenis ? [{ pada: 0, jenis }] : []; const b = g.bekal, s = g.laut!.sisa; G.hariLaut(g); return { g, makan: b - g.bekal, jalan: s - (g.laut?.sisa ?? 0) }; };
+  const biasa = layar(null), asih = layar("asih"), angga = layar("angga"); assert.equal(biasa.makan, 6); assert.equal(asih.makan, 5); assert.ok(Math.abs(asih.jalan / biasa.jalan - 1.04) < 1e-9); assert.equal(angga.jalan, biasa.jalan);
+  let lolos = 0; for (let i = 1; i <= 200; i++) { if (!layar("angga", "perompak", i).g.soal) lolos++; if (i < 30) assert.ok(layar("asih", "perompak", i).g.soal); } assert.ok(lolos > 32 && lolos < 70, `lolos ${lolos} dari 200`);
+  assert.ok(layar("angga", "badai").g.soal, "badai tidak boleh ikut terhindar");
+  const g = G.permainanBaru(4, "Makassar"); assert.ok(!G.pilihMudi(g, "nakhoda").ok); g.awak = ["a", "b", "c"].map((nama) => ({ nama, asal: "Banten", peran: "tabib", tingkat: 1, upah: 1 })); g.tawaran.Makassar!.awak = [{ nama: "N", asal: "Makassar", peran: "nakhoda", tingkat: 3, upah: 4.2 }, { nama: "M", asal: "Makassar", peran: "nakhoda", tingkat: 1, upah: 1 }];
+  assert.ok(G.sewaAwak(g, "N").ok, "nakhoda tidak mengambil jatah awak ahli"); assert.ok(!G.sewaAwak(g, "M").ok); assert.ok(G.pilihMudi(g, "nakhoda").ok); assert.ok(Math.abs(G.ketMudi(g).laju - 0.14) < 1e-9); G.lepasAwak(g, "N"); assert.equal(g.mudi, null);
+  let ada = 0; for (let i = 1; i <= 60; i++) if (G.permainanBaru(i, "Makassar").tawaran.Makassar!.awak.some((a) => a.peran === "nakhoda")) ada++; assert.ok(ada > 15 && ada < 50, `nakhoda muncul ${ada} dari 60`);
+  const lama = JSON.parse(JSON.stringify(g)); lama.versi = 9; delete lama.mudi; assert.equal(G.naikkanVersi(lama)!.mudi, null);
 });

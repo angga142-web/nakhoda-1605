@@ -51,13 +51,13 @@ function mendesak(g) {
   return o;
 }
 function amanRute(g, ke) {
-  const m = mendesak(g)[0], b = G.bahaya(g, ke), angka = `Risiko dicegat ${persen(G.peluangAncaman(g, ke))}, kalau sampai dicegat peluang lolos ${persen(G.peluangHindar(g, "perompak"))}.`;
+  const m = mendesak(g)[0], b = G.bahaya(g, ke), angka = `Risiko dicegat ${persen(G.peluangDicegat(g, ke))}, kalau sampai dicegat peluang lolos ${persen(G.peluangHindar(g, "perompak"))}.`;
   if (m) return { ...m, alasan: `${angka} ${m.alasan}` };
   return { oleh: "angga", teks: { rendah: "Jalur ini cukup aman.", sedang: "Jalur ini agak rawan.", tinggi: "Jalur ini berbahaya." }[b], alasan: `${angka}${b === "rendah" ? "" : " Sisakan perak buat bayar kalau gagal kabur."}`, nada: b === "rendah" ? "senang" : "waspada" };
 }
 function laporan(g, ke) {
   const t = KAPAL_DAGANG[g.kapal], o = mendesak(g), genting = o.length, unggul = (x) => [...x].sort((a, b) => b.menang - a.menang)[0];
-  const p = unggul(peluangLawan(g, "perompak")), hindar = G.peluangHindar(g, "perompak"), ancaman = ke && !g.laut ? G.peluangAncaman(g, ke) : null;
+  const p = unggul(peluangLawan(g, "perompak")), hindar = G.peluangHindar(g, "perompak"), ancaman = ke && !g.laut ? G.peluangDicegat(g, ke) : null;
   o.push(p.menang >= 0.75 ? { oleh: "angga", teks: "Perompak bukan masalah buat kita.", alasan: `Kalau dicegat, ${NAMA_TAKTIK[p.taktik]}. Menang ${persen(p.menang)} di duel percobaan.`, nada: "senang" } : { oleh: "angga", teks: "Kita belum sanggup melawan perompak.", alasan: `Menang cuma ${persen(p.menang)}. Kalau dicegat, menghindar dulu (${persen(hindar)}), lalu bayar kalau gagal.`, nada: "biasa" });
   if (!g.laut) {
     const beli = t.meriam - g.meriam, harga = beli * G.HARGA_MERIAM, muat = G.ruang(g) >= beli * G.BERAT_MERIAM;
@@ -67,7 +67,7 @@ function laporan(g, ke) {
       else o.push({ oleh: "angga", teks: "Belum perlu tambah meriam.", alasan: `${beli} meriam lagi memakan ${String(beli * G.BERAT_MERIAM).replace(".", ",")} ton, tapi peluang menang lawan perompak hampir sama. Lebih berguna kru yang lengkap.`, nada: "biasa" });
     }
     const a = g.tawaran[g.di]?.awak.find((x) => (x.peran === "mudi" || x.peran === "meriam" && g.meriam > 0) && x.tingkat > G.tingkat(g, x.peran));
-    if (a && g.awak.length < G.MAKS_AWAK && g.uang > 300) o.push({ oleh: "angga", teks: `Ajak ${a.nama} dari kedai.`, alasan: `${G.PERAN[a.peran].nama} tingkat ${a.tingkat}. ${G.PERAN[a.peran].guna}.`, nada: "senang", aksi: { jenis: "tab", tab: "kedai" } });
+    if (a && G.awakAhli(g) < G.MAKS_AWAK && g.uang > 300) o.push({ oleh: "angga", teks: `Ajak ${a.nama} dari kedai.`, alasan: `${G.PERAN[a.peran].nama} tingkat ${a.tingkat}. ${G.PERAN[a.peran].guna}.`, nada: "senang", aksi: { jenis: "tab", tab: "kedai" } });
   }
   const buruk = (ancaman ?? 0) >= 0.3 && p.menang < 0.75;
   return { status: genting > 1 || genting && buruk ? "Gawat" : genting || buruk ? "Waspada" : "Aman", ancaman, hindar, menang: p.menang, cara: p.taktik, saran: o.slice(0, 5) };

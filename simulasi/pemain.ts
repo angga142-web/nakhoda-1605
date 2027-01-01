@@ -6,6 +6,7 @@ import { acakDari } from "../aturan/acak.js";
 /** Ambil semua hasil geladak babak ini, seperti pemain yang rajin mengetuk. Yang pintar juga menaikkan tingkatnya kalau kasnya longgar. */
 function petik(g: G.Permainan, naik: boolean) {
   if (!process.env.TANPA_BIOTA) for (const x of G.biota(g, 1e12)) G.tangkapBiota(g, x.n, 1e12);
+  if (process.env.MUDI !== "tidak") { if (process.env.MUDI === "nakhoda" && !g.laut && !G.tingkat(g, "nakhoda") && g.uang > 400) { const a = g.tawaran[g.di]?.awak.find((x) => x.peran === "nakhoda"); if (a) G.sewaAwak(g, a.nama); } g.mudi = process.env.MUDI === "nakhoda" && G.tingkat(g, "nakhoda") ? "nakhoda" : process.env.MUDI === "angga" ? "angga" : "asih"; }
   for (const a of G.DAFTAR_ALAT) { if (!process.env.TANPA_GELADAK && G.hasilAlat(g, a, 1e12).siap) G.ambilAlat(g, a, 1e12); if (naik && !process.env.TANPA_GELADAK && g.geladak.tingkat[a] < G.TINGKAT_MAKS && g.uang > 6 * G.HARGA_ALAT[g.geladak.tingkat[a]]) G.naikkanAlat(g, a); }
 }
 type Gaya = "pintar" | "pemula";

@@ -1,6 +1,7 @@
 // Kapal 3D yang jadi layar utama: bersandar di dermaga kota, atau berlayar di laut lepas. Hiasan saja, hitungannya di aturan/permainan.js.
 import * as P from "./aturan/perang.js";
 import { warnaKota } from "./lukis.js";
+import { buatRuang } from "./ruang3d.js";
 
 export function buatDermaga(cv, M) {
   const T = window.THREE, mesin = new T.WebGLRenderer({ canvas: cv, antialias: true }), adegan = new T.Scene(), cam = new T.PerspectiveCamera(38, 1, 0.5, 2400);
@@ -17,7 +18,8 @@ export function buatDermaga(cv, M) {
   const buang = (o) => { adegan.remove(o); o.traverse((m) => { m.geometry?.dispose(); if (m.material && !m.material.map) m.material.dispose(); }); };
 
   /* ---------- dermaga: bentuk dan warna ikut kota ---------- */
-  let kota = null, namaKota = "", pejalan = [];
+  const ruang = buatRuang(T, { taruh, kotak, tabung, orang, keranjang, atap: (...a) => atap(...a) });
+  let kota = null, namaKota = "", pejalan = [], papan = {};
   const atap = (ke, bentuk, warna, w, h, d, y) => {
     if (["pelana", "rumbia", "tinggi"].includes(bentuk)) { const t = bentuk === "tinggi" ? h * 1.5 : h, s = new T.Shape(); s.moveTo(-w * 0.62, 0); s.lineTo(0, t); s.lineTo(w * 0.62, 0); s.closePath(); const g = new T.ExtrudeGeometry(s, { depth: d * 1.25, bevelEnabled: false }); g.translate(0, 0, -d * 0.625); g.rotateY(Math.PI / 2); taruh(ke, g, warna, 0, y, 0); return; }
     const bawah = new T.CylinderGeometry(0.42, 1, 1, 4, 1).rotateY(Math.PI / 4), puncak = new T.ConeGeometry(0.44, 1, 4).rotateY(Math.PI / 4), r = Math.max(w, d) * 0.92;
@@ -29,7 +31,10 @@ export function buatDermaga(cv, M) {
     for (let i = -9; i <= 9; i++) { tabung(kota, 0.28, 0.32, 6, "#5a3a20", tepi - 0.3, 0, i * 7.5, 8); if (i % 2 === 0) tabung(kota, 0.34, 0.4, 0.9, "#3d3128", tepi + 0.9, 2.8, i * 7.5, 8); }
     const y = 2.2, rumah = (x, z, w, h, d, s) => { const o = new T.Group(), k = r.panggung ? 1.5 : 0.25; if (r.panggung) for (const i of [-1, 1]) for (const j of [-1, 1]) tabung(o, 0.16, 0.18, k, r.tiang, i * w * 0.42, k / 2, j * d * 0.42, 6); else kotak(o, w * 1.1, k, d * 1.1, "#a59a86", 0, k / 2, 0);
       kotak(o, w, h, d, r.dinding, 0, k + h / 2, 0); kotak(o, w * 1.03, 0.16, d * 1.03, r.lis, 0, k + h * 0.96, 0); kotak(o, 0.1, h * 0.66, d * 0.2, r.kayu, -w / 2 - 0.04, k + h * 0.33, 0); for (const j of [-1, 1]) kotak(o, 0.1, h * 0.3, d * 0.15, "#f7cf7a", -w / 2 - 0.04, k + h * 0.55, j * d * 0.3); atap(o, r.bentuk, r.atap, w, h * 1.05 * s, d, k + h); o.position.set(x, y, z); kota.add(o); };
-    for (let i = 0; i < 9; i++) rumah(tepi + 15 + a(i) * 3, (i - 4) * 11.5, 6 + a(i + 20) * 1.6, 3 + a(i + 40) * 0.8, 7.2, 1); for (let i = 0; i < 8; i++) rumah(tepi + 28 + a(i + 60) * 4, (i - 3.5) * 13, 7.5, 3.6 + a(i + 80), 8, 1.25);
+    for (let i = 0; i < 9; i++) if (i !== 2 && i !== 6) rumah(tepi + 15 + a(i) * 3, (i - 4) * 11.5, 6 + a(i + 20) * 1.6, 3 + a(i + 40) * 0.8, 7.2, 1);
+    // dua bangunan yang punya menu: syahbandar dengan bendera, dan kedai dengan lentera
+    rumah(tepi + 17, -23, 9, 5.2, 11, 1.25); rumah(tepi + 15, 23, 7.5, 3.6, 10, 1); for (const s of [-1, 1]) { tabung(kota, 0.1, 0.14, 11, "#5a3a20", tepi + 10.5, y + 5.5, -23 + s * 4.5, 7); kotak(kota, 0.06, 1.3, 2.2, r.kain[s < 0 ? 0 : 1], tepi + 10.5, y + 10.2, -23 + s * 4.5 + 1.2); }
+    for (let i = 0; i < 5; i++) taruh(kota, new T.SphereGeometry(0.3, 10, 8), "#ffc46a", tepi + 10.6, y + 4.1, 19 + i * 2, { emissive: "#ff9a2c" }); papan = { pasar: [tepi + 7, y + 4.2, 3], kontrak: [tepi + 14, y + 8.5, -23], kedai: [tepi + 13, y + 7, 23] }; for (let i = 0; i < 8; i++) rumah(tepi + 28 + a(i + 60) * 4, (i - 3.5) * 13, 7.5, 3.6 + a(i + 80), 8, 1.25);
     const t = r.tenda ?? [r.kain[0], r.kain[2]]; for (let i = 0; i < 5; i++) { const o = new T.Group(), z = (i - 2) * 9.5 + 4; for (const u of [-1, 1]) for (const v of [-1, 1]) tabung(o, 0.07, 0.07, 2.3, "#6b4526", u * 1.1, 1.15, v * 1.5, 6); for (let k = 0; k < 6; k++) { const m = kotak(o, 2.9, 0.07, 0.6, t[k % 2], -0.1, 2.4, -1.5 + k * 0.6); m.rotation.z = 0.18; } kotak(o, 1.3, 0.8, 2.9, r.kayu, 0, 0.4, 0); ["#f2ead2", "#3a2a20", "#b2542c", "#d8a83c"].forEach((w, k) => keranjang(o, w, 0, 0.8, -1 + k * 0.68, 0.7)); o.position.set(tepi + 7, y, z); kota.add(o); }
     for (let i = 0; i < 9; i++) { const o = new T.Group(), h = 6 + a(i + 7) * 3, l = 0.5 - a(i + 9); let m; for (let k = 0; k < 6; k++) { m = tabung(o, 0.17, 0.22, h / 6 + 0.1, "#8a6a45", l * (k / 5) ** 2 * 2, h / 12 + (k * h) / 6, 0, 7); m.rotation.z = -l * (k / 5) * 0.5; } for (let k = 0; k < 9; k++) { const g = new T.PlaneGeometry(3.4, 0.75, 5, 1), p = g.attributes.position; for (let n = 0; n < p.count; n++) { const u = p.getX(n) / 3.4 + 0.5; p.setZ(n, -(u ** 2) * 1.5 + 0.35 * u); p.setY(n, p.getY(n) * (1 - u * 0.8)); } g.translate(1.7, 0, 0).rotateX(-Math.PI / 2).rotateY((k / 9) * 6.283); g.computeVertexNormals(); taruh(o, g, k % 2 ? "#5f8f45" : "#4c7c3c", l * 2, h, 0); } o.position.set(tepi + 11 + a(i + 3) * 2, y, (i - 4) * 11 + 6); kota.add(o); }
     for (let i = 0; i < 9; i++) { const z = (i - 4) * 5.4 + a(i + 11) * 2, x = tepi + 2.6 + a(i + 12) * 1.6; i % 3 ? kotak(kota, 1, 0.9, 1, ["#a57743", "#8a5a2e"][i % 2], x, y + 0.45, z) : tabung(kota, 0.45, 0.45, 1, "#9a6b38", x, y + 0.5, z, 12); }
@@ -78,37 +83,49 @@ export function buatDermaga(cv, M) {
   }
 
   /* ---------- kamera: geser untuk memutar ---------- */
-  let W = 0, H = 0, waktu = 0, jalan = 0, sudut = 0, naik = 0, putar = 0, pegang = null, dilaut = null;
+  let W = 0, H = 0, suasana = "", bingkai = "", genap = false, waktu = 0, jalan = 0, sudut = 0, naik = 0, putar = 0, pegang = null, dilaut = null, simpanan = 0;
   cv.style.touchAction = "none"; cv.style.cursor = "grab";
   cv.onpointerdown = (e) => { pegang = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); }; cv.onpointerup = cv.onpointercancel = () => { pegang = null; };
   cv.onpointermove = (e) => { if (!pegang) return; putar = -(e.clientX - pegang[0]) * 0.006; sudut += putar; naik = Math.max(-0.22, Math.min(0.5, naik + (e.clientY - pegang[1]) * 0.004)); pegang = [e.clientX, e.clientY]; };
-  const ukur = () => { const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return; W = r.width; H = r.height; mesin.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); };
+  const ukur = () => { const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return; W = r.width; H = r.height; mesin.setSize(W, H, false); bingkai = ""; };
+  /** Gambar memenuhi seluruh kanvas, tapi bidikannya dipaskan ke jendela [x, y, lebar, tinggi] yang tidak tertutup panel. */
+  const bidik = (fov, j) => { const k = [fov, ...j, W, H].join("|"); if (k === bingkai) return false; bingkai = k; cam.fov = fov; cam.setViewOffset(j[2], j[3], -j[0], -j[1], W, H); return true; };
+  const letak = (v) => { v.project(cam); return [(v.x * 0.5 + 0.5) * W, (0.5 - v.y * 0.5) * H]; };
   new ResizeObserver(ukur).observe(cv); ukur();
   const v1 = new T.Vector3(), v2 = new T.Vector3(), acak = (a) => (Math.random() - 0.5) * 2 * a;
   return {
-    /** s: { dt, kapal, kota, laut, tingkat, kru, lambung, layar, angin, laju, peti, biota: [{ n, id, bentuk }], percik } */
+    /** s: { dt, suasana, jendela, voc, isi, kapal, kota, laut, tingkat, kru, lambung, layar, angin, laju, peti, biota: [{ n, id, bentuk }], percik }. suasana: dek, kota, kapal, atau salah satu ruang di ruang3d.js */
     gambar(s) {
-      if (!W) return; const dt = s.dt, k = JSON.stringify(s.tingkat);
+      if (!W) return; let dt = s.dt; const k = JSON.stringify(s.tingkat), jendela = s.jendela ?? [0, 0, W, H], R = ruang.kamera(s.suasana);
+      if (s.suasana !== suasana) { suasana = s.suasana; sudut = naik = putar = 0; bingkai = ""; }
+      if (bidik(R ? 46 : 38, jendela)) genap = false; else if (suasana !== "dek" && (genap = !genap)) { simpanan += dt; return; }      // di balik menu cukup setengah laju, hemat baterai
+      dt += simpanan; simpanan = 0;
+      if (R) {
+        waktu += dt; const layar = ruang.siapkan(suasana, s.kota, s.voc, s.isi); ruang.jalan(waktu); if (!pegang) putar *= 1 - Math.min(1, dt * 4); sudut = Math.max(-0.45, Math.min(0.45, sudut + (pegang ? 0 : putar)));
+        const t = Math.tan(0.4014), d = Math.max(R.lebar / 2 / (t * cam.aspect), 1.75 / t), az = sudut + Math.sin(waktu * 0.16) * 0.07, dy = R.dari[1] - R.ke[1]; cam.position.set(R.ke[0] + Math.sin(az) * d, R.ke[1] + (dy * d) / R.dari[2] + naik * 2, R.ke[2] + Math.cos(az) * d); cam.lookAt(...R.ke); mesin.render(layar, cam); return;
+      }
       lambat += ((dt > 0.03 && dt < 0.3 ? 1 : 0) - lambat) * 0.03; if (lambat > 0.6 && rasio > 0.7) { rasio *= 0.8; lambat = 0; mesin.setPixelRatio(rasio); ukur(); if (rasio < 1) mesin.shadowMap.autoUpdate = false; }
       if (s.kapal !== idKapal) bangunKapal(s.kapal); if (k !== kunciAlat) { kunciAlat = k; bangunAlat(s.tingkat); } const tepi = t().lebar / 2 + 2.2;
       if (!s.laut && s.kota !== namaKota) { namaKota = s.kota; bangunKota(s.kota, tepi); const r = warnaKota(s.kota); langit.material.uniforms.a.value.set(r.langit[0]); langit.material.uniforms.b.value.set(r.langit[2]); laut.material.uniforms.kabut.value.set(r.langit[2]); adegan.fog.color.set(r.langit[2]); }
       if (s.laut !== dilaut) { dilaut = s.laut; sudut = naik = 0; if (s.laut) { langit.material.uniforms.a.value.set("#2f86a0"); langit.material.uniforms.b.value.set("#f3c594"); laut.material.uniforms.kabut.value.set("#f3c594"); adegan.fog.color.set("#f3c594"); namaKota = ""; } }
       if (kota) kota.visible = !s.laut; waktu += dt * (s.laut ? 1 : 0.55); if (s.laut) jalan += dt * 7 * s.laju; else jalan = 0;
-      const z = -jalan, K = kapal.k, G = kapal.G, l = L(); dayung.forEach((m) => { m.visible = s.laut; }); K.y = -z; K.v = s.laut ? 7 : 0; K.naik = s.laut ? 2 : 0; K.kru = Math.max(1, Math.min(t().kru, s.kru)); K.lambung = (t().lambung * s.lambung) / 100; K.layar = s.layar; kapal.perbarui(K, s.laut ? s.angin : 0.6, waktu, dt, 0);
+      const z = -jalan, K = kapal.k, G = kapal.G, l = L(); dayung.forEach((m) => { m.visible = s.laut; }); K.y = -z; K.v = s.laut ? 7 : 0; K.naik = s.laut || suasana === "kapal" ? 2 : 0; K.kru = Math.max(1, Math.min(t().kru, s.kru)); K.lambung = (t().lambung * s.lambung) / 100; K.layar = s.layar; kapal.perbarui(K, s.laut ? s.angin : 0.6, waktu, dt, 0);
       jauh.position.set(0, 0, z); laut.position.set(0, 0, z); laut.material.uniforms.geser.value.set(0, z); laut.material.uniforms.t.value = waktu;
       for (const p of pejalan) { p.z += p.v * dt; if (Math.abs(p.z) > 34) p.v = -p.v; p.o.position.z = p.z; p.o.rotation.y = p.v > 0 ? 0 : Math.PI; p.o.position.y = 2.2 + Math.abs(Math.sin(waktu * 9 + p.v * 9)) * 0.07; }
       if (alat.tukang) alat.tukang.rotation.x = Math.sin(waktu * 7) * 0.16;
       // kamera dari sisi laut, sedikit dari haluan, mundur sampai seluruh kapal masuk
-      if (!pegang) { putar *= 1 - Math.min(1, dt * 4); sudut += putar; } const az = (s.laut ? -0.95 : -0.98) + sudut + Math.sin(waktu * 0.12) * 0.04, el = 0.42 + naik, lebar = 2 * Math.atan(Math.tan((cam.fov * Math.PI) / 360) * cam.aspect), d = Math.max((l * 0.56) / Math.tan(Math.min(lebar, 0.9) / 2), l * (cam.aspect > 1.3 ? 1.5 : 1.2)) + 4;
-      cam.position.set(Math.sin(az) * Math.cos(el) * d, Math.sin(el) * d + 1, z - Math.cos(az) * Math.cos(el) * d); cam.lookAt(0, l * (H > 300 && H < 520 ? 0.07 : 0.17), z);      // layar pendek: kapal naik sedikit supaya lautnya kelihatan
+      if (!pegang) { putar *= 1 - Math.min(1, dt * 4); sudut += putar; } const az = (s.laut ? -0.95 : -0.98) + sudut + (suasana === "kapal" ? -0.2 + Math.sin(waktu * 0.35) * 0.55 : Math.sin(waktu * 0.12) * 0.04), pamer = suasana === "kapal", el = (pamer ? 0.2 : 0.42) + naik, lebar = 2 * Math.atan(Math.tan((cam.fov * Math.PI) / 360) * cam.aspect), d = Math.max((l * 0.56) / Math.tan(Math.min(lebar, 0.9) / 2), l * (pamer ? (l < 18 ? 1.62 : 1.32) : cam.aspect > 1.3 ? 1.5 : 1.2)) + (pamer ? 1 : 4);
+      cam.position.set(Math.sin(az) * Math.cos(el) * d, Math.sin(el) * d + 1, z - Math.cos(az) * Math.cos(el) * d); if (suasana === "kota") { const jauh = Math.max(46, 30 / cam.aspect), q = -1.2 + sudut * 0.5 + Math.sin(waktu * 0.1) * 0.05; cam.position.set(tepi + 8 + Math.sin(q) * jauh, 20 + naik * 30 + jauh * 0.2, -Math.cos(q) * jauh); cam.lookAt(tepi + 8, 3, 0); } else cam.lookAt(0, l * (pamer ? (l < 18 ? 0.42 : 0.33) : H > 300 && H < 520 ? 0.07 : 0.17), z);      // layar pendek: kapal naik sedikit supaya lautnya kelihatan
       sinar.position.set(-40, 62, z - 26); sinar.target.position.set(4, 0, z); const c = sinar.shadow.camera, j = l * 0.9 + 14; if (c.right !== j) { c.left = c.bottom = -j; c.right = c.top = j; c.far = 190; c.updateProjectionMatrix(); }
       G.updateMatrixWorld(); if (Math.random() < dt * 5) { v1.copy(kait.dapur); v1.y -= 1.6; G.localToWorld(v1); efek.lepas(v1, v2.set(acak(0.3), 1.5, s.laut ? 2.5 : 0.3), "#efe8dc", 1.9, 0.35, 1.7, 0.4, -0.25); }
       if (s.laut && Math.random() < dt * 16) { buih = -buih || 1; efek.lepas(v1.set(buih * t().lebar * 0.42, 0.6, z - l * 0.36 + acak(1)), v2.set(buih * 1.7, 1.1, 4), "#f4fbf7", 1.1, 0.4, 2.1, 0.55, 2.4); }
       if (s.percik) { v1.copy(kait[s.percik] ?? rombongan[s.percik[1]]?.G.position ?? peti.position); if (kait[s.percik]) G.localToWorld(v1); for (let i = 0; i < 12; i++) efek.lepas(v1, v2.set(acak(3), 2 + Math.random() * 3, acak(3)), "#ffd98a", 0.7, 0.35, 0.1, 1, 7); }
-      peti.visible = s.peti; if (s.peti) { const x = -t().lebar / 2 - 4.5, pz = z - l * 0.34; peti.position.set(x, M.tinggiAir(x, pz, waktu) + 0.25, pz); peti.rotation.set(Math.sin(waktu) * 0.2, 0.6, Math.sin(waktu * 1.3) * 0.2); }
+      const dek = suasana === "dek"; peti.visible = dek && s.peti; if (peti.visible) { const x = -t().lebar / 2 - 4.5, pz = z - l * 0.34; peti.position.set(x, M.tinggiAir(x, pz, waktu) + 0.25, pz); peti.rotation.set(Math.sin(waktu) * 0.2, 0.6, Math.sin(waktu * 1.3) * 0.2); }
       gerakRombongan(s.biota, z, l); efek.jalan(dt); mesin.render(adegan, cam);
     },
     /** Letak gelembung tiap alat di layar, dalam piksel. */
-    titik() { const o = {}; if (!W || !kapal) return o; for (const [n, p] of [...Object.entries(kait), ["peti", peti.visible ? peti.position : null], ...rombongan.map((r, n) => [`b${n}`, r.G.visible ? r.G.position : null])]) { if (!p) continue; v1.copy(p); if (n === "peti") v1.y += 1.6; else if (!kait[n]) v1.y += 0.5; else kapal.G.localToWorld(v1); v1.project(cam); o[n] = [(v1.x * 0.5 + 0.5) * W, (0.5 - v1.y * 0.5) * H]; } return o; },
+    titik() { const o = {}; if (!W || !kapal) return o; for (const [n, p] of [...Object.entries(kait), ["peti", peti.visible ? peti.position : null], ...rombongan.map((r, n) => [`b${n}`, r.G.visible ? r.G.position : null])]) { if (!p) continue; v1.copy(p); if (n === "peti") v1.y += 1.6; else if (!kait[n]) v1.y += 0.5; else kapal.G.localToWorld(v1); o[n] = letak(v1); } return o; },
+    /** Letak papan nama di kota dan kabin, dalam piksel. */
+    label() { if (!W) return {}; if (ruang.kamera(suasana)) return Object.fromEntries(Object.entries(ruang.titik()).map(([n, p]) => [n, letak(v1.set(...p))])); return kapal ? Object.fromEntries(Object.entries({ ...papan, kapal: [0, kapal.L * 0.3, 0] }).map(([n, p]) => [n, letak(v1.set(...p))])) : {}; },
   };
 }
