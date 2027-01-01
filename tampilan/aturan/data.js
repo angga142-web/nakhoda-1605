@@ -36,9 +36,38 @@ const KAPAL_DAGANG = {
   ghurab: { muatan: 120, kru: 90, meriam: 16, harga: 12e3, laju: 1 },
   jong: { muatan: 200, kru: 150, meriam: 14, harga: 3e4, laju: 0.75 }
 };
+const BIOTA = {
+  teri: { nama: "Teri", bentuk: "teri" },
+  cumi: { nama: "Cumi-cumi", bentuk: "cumi" },
+  rajungan: { nama: "Rajungan", bentuk: "kepiting" },
+  bakau: { nama: "Kepiting bakau", bentuk: "kepiting" },
+  bandeng: { nama: "Bandeng", bentuk: "ikan" },
+  belanak: { nama: "Belanak", bentuk: "ikan" },
+  layang: { nama: "Layang", bentuk: "ikan" },
+  tongkol: { nama: "Tongkol", bentuk: "tuna" },
+  cakalang: { nama: "Cakalang", bentuk: "tuna" },
+  madidihang: { nama: "Madidihang", bentuk: "tuna" },
+  torani: { nama: "Ikan terbang", bentuk: "terbang" },
+  udang: { nama: "Udang", bentuk: "udang" },
+  galah: { nama: "Udang galah", bentuk: "udang" },
+  patin: { nama: "Patin", bentuk: "ikan" }
+};
+const BIOTA_KOTA = {
+  Banten: ["rajungan", "teri", "cumi"],
+  Gresik: ["bandeng", "rajungan", "belanak"],
+  Banjarmasin: ["galah", "bakau", "galah"],
+  Makassar: ["torani", "layang", "cakalang"],
+  Banda: ["cakalang", "layang", "madidihang"],
+  Palembang: ["patin", "galah", "patin"],
+  Aceh: ["tongkol", "layang", "cakalang"]
+};
+const BIOTA_LAUT = { Palembang: ["udang", "rajungan", "udang"], Banjarmasin: ["udang", "rajungan", "udang"] };
 export {
   ALAMI,
   BARANG,
+  BIOTA,
+  BIOTA_KOTA,
+  BIOTA_LAUT,
   INFO_BARANG,
   KAPAL_DAGANG,
   LETAK,

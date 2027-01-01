@@ -52,6 +52,31 @@ export function buatDermaga(cv, M) {
   }
   const peti = new T.Group(); { kotak(peti, 1.5, 1, 1, "#9a6b38", 0, 0, 0); for (const x of [-0.5, 0.5]) kotak(peti, 0.14, 1.06, 1.06, "#e0b252", x, 0, 0); peti.visible = false; adegan.add(peti); }
 
+  /* ---------- hewan laut: tiga rombongan berputar di sekitar kapal ---------- */
+  const WARNA = { teri: ["#cfe3ea", "#8fb4c4"], bandeng: ["#dfe9ea", "#6f95a3"], belanak: ["#d5d8cf", "#7d8674"], layang: ["#cfe6ee", "#2f7fa8"], tongkol: ["#d4dde4", "#27466b"], cakalang: ["#dfe4ea", "#2b3f78"], madidihang: ["#eee6c0", "#274a86"], patin: ["#dcd9d2", "#5c6470"], torani: ["#d8ecf4", "#2a6cb0"], cumi: ["#f0c9c4", "#c7736f"], rajungan: ["#9fc3dd", "#3f74a8"], bakau: ["#a9a05a", "#5f6a35"], udang: ["#f3c3a4", "#e08a62"], galah: ["#a9c6c0", "#3d6f9a"] };
+  const bola = new T.SphereGeometry(1, 12, 9);
+  /** Satu hewan menghadap -z, panjang sekitar 2. */
+  function hewan(id, bentuk) {
+    const o = new T.Group(), [a, b] = WARNA[id].map((w) => mat(w, { emissive: w, emissiveIntensity: 0.18 })), bulat = (m, x, y, z, sx, sy, sz) => { const k = taruh(o, bola, m, x, y, z); k.scale.set(sx, sy, sz); return k; }, sirip = (m, t) => { const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(t, 3)); g.computeVertexNormals(); return taruh(o, g, m, 0, 0, 0); };
+    if (bentuk === "kepiting") { bulat(b, 0, 0, 0, 0.85, 0.3, 0.55); bulat(a, 0, -0.08, 0, 0.8, 0.25, 0.5); for (const s of [-1, 1]) { for (let i = 0; i < 3; i++) { const k = tabung(o, 0.05, 0.08, 0.95, b, s * 1.05, 0, -0.1 + i * 0.3, 5); k.rotation.z = s * 1.1; } const k = tabung(o, 0.09, 0.12, 0.8, b, s * 0.85, 0.1, -0.65, 6); k.rotation.x = 1; bulat(a, s * 0.95, 0.3, -1.05, 0.17, 0.15, 0.36); bulat(mat("#1d1712"), s * 0.22, 0.3, -0.45, 0.08, 0.08, 0.08); } }
+    else if (bentuk === "cumi") { const k = taruh(o, new T.ConeGeometry(0.36, 1.7, 12), a, 0, 0, 0.35); k.rotation.x = Math.PI / 2; bulat(a, 0, 0, -0.55, 0.3, 0.28, 0.28); sirip(b, [0, 0.05, 1.2, 0.75, 0.05, 0.7, 0, 0.05, 0.35, 0, 0.05, 1.2, -0.75, 0.05, 0.7, 0, 0.05, 0.35]); for (let i = 0; i < 6; i++) { const t = tabung(o, 0.05, 0.03, 0.8, b, Math.cos(i * 1.05) * 0.17, Math.sin(i * 1.05) * 0.15, -1.1, 5); t.rotation.x = Math.PI / 2; } for (const s of [-1, 1]) bulat(mat("#1d1712"), s * 0.28, 0.08, -0.6, 0.08, 0.08, 0.08); }
+    else if (bentuk === "udang") { for (let i = 0; i < 6; i++) bulat(i % 2 ? a : b, 0, 0.16 - ((i - 1.5) / 4) ** 2 * 0.5, -0.6 + i * 0.3, 0.27 - i * 0.028, 0.29 - i * 0.03, 0.22); sirip(b, [0, -0.1, 1, 0.35, -0.2, 1.45, -0.35, -0.2, 1.45]); for (const s of [-1, 1]) { const k = tabung(o, 0.02, 0.02, 1.3, b, s * 0.25, 0.3, -1.3, 4); k.rotation.x = 1.3; k.rotation.z = s * 0.3; if (id === "galah") { const c = tabung(o, 0.05, 0.07, 1.3, b, s * 0.4, 0, -1.2, 5); c.rotation.x = 1.5; } bulat(mat("#1d1712"), s * 0.18, 0.25, -0.75, 0.07, 0.07, 0.07); } }
+    else { const g = bentuk === "tuna" ? 0.42 : bentuk === "teri" ? 0.2 : 0.32; bulat(b, 0, 0.05, 0, g * 0.72, g, 1); bulat(a, 0, -0.06, -0.03, g * 0.7, g * 0.9, 0.94); sirip(b, [0, 0, 0.8, 0, g * 1.5, 1.4, 0, 0.05, 1.12, 0, 0, 0.8, 0, -g * 1.5, 1.4, 0, 0.05, 1.12]); sirip(id === "madidihang" ? mat("#f2c53d") : b, [0, g * 0.9, -0.25, 0, g * 1.75, 0.3, 0, g * 0.7, 0.4]); for (const s of [-1, 1]) { bulat(mat("#1d1712"), s * g * 0.5, 0.06, -0.72, 0.06, 0.07, 0.07); if (bentuk === "terbang") sirip(mat("#a9d4ea", { transparent: true, opacity: 0.85 }), [s * 0.15, 0.08, -0.4, s * 1.6, 0.35, 0.1, s * 0.15, 0.06, 0.45]); } }
+    return o;
+  }
+  const rombongan = [0, 1, 2].map(() => { const G = new T.Group(); G.visible = false; adegan.add(G); return { G, id: "", ekor: [] }; }), riakGeo = new T.RingGeometry(0.72, 0.85, 28).rotateX(-Math.PI / 2);
+  function isiRombongan(r, id, bentuk) { for (const c of [...r.G.children]) { r.G.remove(c); c.traverse((m) => { if (m.geometry && m.geometry !== bola && m.geometry !== riakGeo) m.geometry.dispose(); m.material?.dispose(); }); } r.id = id; r.bentuk = bentuk; r.ekor = []; if (!id) return;
+    for (let i = 0; i < ({ teri: 9, kepiting: 2, cumi: 3, tuna: 3 }[bentuk] ?? 4); i++) { const o = hewan(id, bentuk), riak = new T.Mesh(riakGeo, new T.MeshBasicMaterial({ color: "#f4fbf7", transparent: true, depthWrite: false })); r.G.add(o, riak); r.ekor.push({ o, riak }); } }
+  /** Letaknya di sisi laut yang menghadap kamera awal, di luar lambung. */
+  const TEMPAT = [[0.44, -0.26], [0.5, 0.06], [0.4, 0.34]];
+  function gerakRombongan(daftar, z, l) {
+    rombongan.forEach((r, n) => { const ada = daftar.find((x) => x.n === n); if ((ada?.id ?? "") !== r.id) isiRombongan(r, ada?.id ?? "", ada?.bentuk); r.G.visible = !!ada; if (!ada) return;
+      const [maju, samping] = TEMPAT[n], s = Math.max(0.8, l / 20) * (r.bentuk === "teri" ? 0.5 : r.bentuk === "tuna" ? 1.15 : 0.9), m = maju * l + t().lebar * 0.25, cx = -0.83 * m - 0.56 * samping * l, cz = z - 0.56 * m + 0.83 * samping * l; r.G.position.set(cx, 0, cz);
+      r.ekor.forEach(({ o, riak }, i) => { const arah = n % 2 ? 1 : -1, laju = r.bentuk === "kepiting" ? 0.3 : r.bentuk === "terbang" ? 1 : 0.65, a = arah * waktu * laju + i * (6.283 / r.ekor.length), R = (r.bentuk === "teri" ? 1.3 + (i % 3) * 0.8 : 1.9 + (i % 2) * 0.5) * s, x = Math.cos(a) * R, y = Math.sin(a) * R * 0.75, air = M.tinggiAir(cx + x, cz + y, waktu), f = waktu * 1.5 + i * 2.1, tinggi = { kepiting: 0, cumi: 0.35, udang: 0.7, terbang: 1.9 }[r.bentuk] ?? 1, loncat = Math.max(0, Math.sin(f)) * tinggi * s;
+        o.position.set(x, air + 0.12 * s + loncat, y); o.scale.setScalar(s); o.rotation.set(Math.sin(f) > 0 && tinggi ? Math.cos(f) * 0.6 : 0, Math.atan2(Math.sin(a) * arah, -Math.cos(a) * 0.75 * arah), 0, "YXZ");
+        riak.position.set(x, air + 0.1, y); const k = (waktu * 0.7 + i * 0.37) % 1; riak.scale.setScalar(s * (0.7 + k * 1.1)); riak.material.opacity = 0.5 * (1 - k); }); });
+  }
+
   /* ---------- kamera: geser untuk memutar ---------- */
   let W = 0, H = 0, waktu = 0, jalan = 0, sudut = 0, naik = 0, putar = 0, pegang = null, dilaut = null;
   cv.style.touchAction = "none"; cv.style.cursor = "grab";
@@ -61,7 +86,7 @@ export function buatDermaga(cv, M) {
   new ResizeObserver(ukur).observe(cv); ukur();
   const v1 = new T.Vector3(), v2 = new T.Vector3(), acak = (a) => (Math.random() - 0.5) * 2 * a;
   return {
-    /** s: { dt, kapal, kota, laut, tingkat, kru, lambung, layar, angin, laju, peti, percik } */
+    /** s: { dt, kapal, kota, laut, tingkat, kru, lambung, layar, angin, laju, peti, biota: [{ n, id, bentuk }], percik } */
     gambar(s) {
       if (!W) return; const dt = s.dt, k = JSON.stringify(s.tingkat);
       lambat += ((dt > 0.03 && dt < 0.3 ? 1 : 0) - lambat) * 0.03; if (lambat > 0.6 && rasio > 0.7) { rasio *= 0.8; lambat = 0; mesin.setPixelRatio(rasio); ukur(); if (rasio < 1) mesin.shadowMap.autoUpdate = false; }
@@ -75,15 +100,15 @@ export function buatDermaga(cv, M) {
       if (alat.tukang) alat.tukang.rotation.x = Math.sin(waktu * 7) * 0.16;
       // kamera dari sisi laut, sedikit dari haluan, mundur sampai seluruh kapal masuk
       if (!pegang) { putar *= 1 - Math.min(1, dt * 4); sudut += putar; } const az = (s.laut ? -0.95 : -0.98) + sudut + Math.sin(waktu * 0.12) * 0.04, el = 0.42 + naik, lebar = 2 * Math.atan(Math.tan((cam.fov * Math.PI) / 360) * cam.aspect), d = Math.max((l * 0.56) / Math.tan(Math.min(lebar, 0.9) / 2), l * (cam.aspect > 1.3 ? 1.5 : 1.2)) + 4;
-      cam.position.set(Math.sin(az) * Math.cos(el) * d, Math.sin(el) * d + 1, z - Math.cos(az) * Math.cos(el) * d); cam.lookAt(0, l * 0.17, z);
+      cam.position.set(Math.sin(az) * Math.cos(el) * d, Math.sin(el) * d + 1, z - Math.cos(az) * Math.cos(el) * d); cam.lookAt(0, l * (H > 300 && H < 520 ? 0.07 : 0.17), z);      // layar pendek: kapal naik sedikit supaya lautnya kelihatan
       sinar.position.set(-40, 62, z - 26); sinar.target.position.set(4, 0, z); const c = sinar.shadow.camera, j = l * 0.9 + 14; if (c.right !== j) { c.left = c.bottom = -j; c.right = c.top = j; c.far = 190; c.updateProjectionMatrix(); }
       G.updateMatrixWorld(); if (Math.random() < dt * 5) { v1.copy(kait.dapur); v1.y -= 1.6; G.localToWorld(v1); efek.lepas(v1, v2.set(acak(0.3), 1.5, s.laut ? 2.5 : 0.3), "#efe8dc", 1.9, 0.35, 1.7, 0.4, -0.25); }
       if (s.laut && Math.random() < dt * 16) { buih = -buih || 1; efek.lepas(v1.set(buih * t().lebar * 0.42, 0.6, z - l * 0.36 + acak(1)), v2.set(buih * 1.7, 1.1, 4), "#f4fbf7", 1.1, 0.4, 2.1, 0.55, 2.4); }
-      if (s.percik) { v1.copy(kait[s.percik] ?? peti.position); if (kait[s.percik]) G.localToWorld(v1); for (let i = 0; i < 12; i++) efek.lepas(v1, v2.set(acak(3), 2 + Math.random() * 3, acak(3)), "#ffd98a", 0.7, 0.35, 0.1, 1, 7); }
+      if (s.percik) { v1.copy(kait[s.percik] ?? rombongan[s.percik[1]]?.G.position ?? peti.position); if (kait[s.percik]) G.localToWorld(v1); for (let i = 0; i < 12; i++) efek.lepas(v1, v2.set(acak(3), 2 + Math.random() * 3, acak(3)), "#ffd98a", 0.7, 0.35, 0.1, 1, 7); }
       peti.visible = s.peti; if (s.peti) { const x = -t().lebar / 2 - 4.5, pz = z - l * 0.34; peti.position.set(x, M.tinggiAir(x, pz, waktu) + 0.25, pz); peti.rotation.set(Math.sin(waktu) * 0.2, 0.6, Math.sin(waktu * 1.3) * 0.2); }
-      efek.jalan(dt); mesin.render(adegan, cam);
+      gerakRombongan(s.biota, z, l); efek.jalan(dt); mesin.render(adegan, cam);
     },
     /** Letak gelembung tiap alat di layar, dalam piksel. */
-    titik() { const o = {}; if (!W || !kapal) return o; for (const [n, p] of [...Object.entries(kait), ["peti", peti.visible ? peti.position : null]]) { if (!p) continue; v1.copy(p); if (n === "peti") v1.y += 1.6; else kapal.G.localToWorld(v1); v1.project(cam); o[n] = [(v1.x * 0.5 + 0.5) * W, (0.5 - v1.y * 0.5) * H]; } return o; },
+    titik() { const o = {}; if (!W || !kapal) return o; for (const [n, p] of [...Object.entries(kait), ["peti", peti.visible ? peti.position : null], ...rombongan.map((r, n) => [`b${n}`, r.G.visible ? r.G.position : null])]) { if (!p) continue; v1.copy(p); if (n === "peti") v1.y += 1.6; else if (!kait[n]) v1.y += 0.5; else kapal.G.localToWorld(v1); v1.project(cam); o[n] = [(v1.x * 0.5 + 0.5) * W, (0.5 - v1.y * 0.5) * H]; } return o; },
   };
 }

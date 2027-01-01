@@ -9,7 +9,7 @@ Rencana lengkap, riset, dan sumber sejarah ada di `RENCANA.md` (salinan 29 Des 2
 ## Perintah
 
     npm ci
-    npm run tes        # 32 tes aturan, sekitar 15 detik
+    npm run tes        # 33 tes aturan, sekitar 15 detik
     npm run cek        # tipe TypeScript, hanya aturan/ simulasi/ tes/
     npm run bangun     # aturan/*.ts -> tampilan/aturan/*.js
     npm run layar      # main satu putaran penuh di browser, gambar ke hasil/layar/ (butuh Playwright Python)
@@ -68,8 +68,10 @@ Main dari HP: https://angga142-web.github.io/nakhoda-1605/ . Tiap push ke `main`
 - **Pelayaran berwaktu nyata** (1 Jan 2027, meniru Penguin Isle): satu hari di laut = `HARI_NYATA` 20 detik, jadi 6 hari sekitar 2 menit, dan tetap jalan saat halaman ditutup. Tampilan mengirim `Date.now()` ke `G.majukan(g, kini)`; `aturan/` sendiri tetap tidak membaca jam. Kapal berhenti di kejadian sampai pemain menjawab. Di pelabuhan waktu dunia tidak berjalan. Jam HP yang dimajukan bisa mencurangi ini, di server harus memakai jam server.
 - `g.token`: mulai 3, tambah 1 dari tiap tujuan dan pencapaian, tiap 5 pelayaran, kadang dari peti hanyut. `G.lewati` memakai satu token untuk sisa pelayaran, selalu lewat konfirmasi. Pembelian dengan uang sungguhan belum ada, perlu server dan penyedia pembayaran.
 - `g.geladak`: empat alat (jala, dapur, tukang, lapak), satu hasil tiap `ISI_ALAT` 30 detik, paling banyak `JATAH` 3 kali tiap singgah atau pelayaran (`babakGeladak`), lima tingkat. Tanpa jatah, diam di pelabuhan jadi uang tanpa batas. Bot `simulasi/pemain.ts` ikut memetik; `TANPA_GELADAK=1` mematikannya untuk pembanding. Kekayaan bot pintar di kampanye sedang dengan dan tanpa geladak (60 permainan): bebas 28.800 dan 31.300, VOC 43.200 dan 43.000, penyelundup 37.500 dan 33.000, jadi pengaruhnya di dalam ayunan acak.
+- **Biota laut**: tiga rombongan hewan di sekitar kapal tiap singgah atau pelayaran, diketuk untuk bekal seperlima hari makan kru (`tangkapBiota`). Jenisnya per pelabuhan di `BIOTA_KOTA` (`data.ts`). Di laut, paruh pertama memakai perairan asal, sisanya tujuan, dan `BIOTA_LAUT` mengganti hewan sungai. Modelnya dipilih dari `bentuk` (`hewan` di `dermaga.js`). `TANPA_BIOTA=1` mematikannya di bot. Kampanye sedang dengan dan tanpa biota (60): bebas 26.800 dan 28.800, VOC 46.600 dan 43.200, di dalam ayunan acak.
 - Layar `kota` menampilkan `dermaga.js` (kelas `dek`), gambar kota lama ada di tombol Kota (`u.lukisan`) dan dipakai kalau WebGL gagal. Di laut `u.dilaut` bernilai `dek`, `laut` (kemudi), atau `peta`; waktu ada kejadian `dek` diganti `laut` supaya musuhnya kelihatan. Gelembung adalah tombol HTML yang mengikuti titik 3D (`gambarGeladak`).
-- `Permainan` versi 8 menambah `jam`, `token`, dan `geladak`. Versi 7 menambah `lapak`. Versi 6 menambah `legenda`, `relik`, dan `harta`. Versi 5 menambah `tunggak` dan `sita`. Versi 4 menambah upah bulanan, buku, dan pencapaian. Versi 3 menambah Palembang dan Aceh. Jalur peta untuk tiap pasang pelabuhan ada di `JALUR` (`peta.js`).
+- Menaikkan versi juga berarti mengubah batas `> 9` di awal `naikkanVersi`. Kalau lupa, simpanan baru ditolak.
+- `Permainan` versi 9 menambah `geladak.biota`. Versi 8 menambah `jam`, `token`, dan `geladak`. Versi 7 menambah `lapak`. Versi 6 menambah `legenda`, `relik`, dan `harta`. Versi 5 menambah `tunggak` dan `sita`. Versi 4 menambah upah bulanan, buku, dan pencapaian. Versi 3 menambah Palembang dan Aceh. Jalur peta untuk tiap pasang pelabuhan ada di `JALUR` (`peta.js`).
 - `u.atas` menentukan layar: `kota`, `kabin`, `peta`, atau `ruang` (isi ruang dari `u.tab`). Di laut memakai `u.dilaut`.
 - `window.nakhoda.g` membuka keadaan permainan di konsol. Berguna untuk tes.
 

@@ -46,3 +46,17 @@ export const KAPAL_DAGANG: Record<IdKapal, { muatan: number; kru: number; meriam
   ghurab:     { muatan: 120, kru: 90,  meriam: 16, harga: 12000, laju: 1.0 },
   jong:       { muatan: 200, kru: 150, meriam: 14, harga: 30000, laju: 0.75 },
 };
+
+/** Hewan laut yang bisa ditangkap dari kapal. Sumber sebarannya ada di RENCANA.md. Bentuk dipakai tampilan untuk memilih model. */
+export const BIOTA = {
+  teri: { nama: "Teri", bentuk: "teri" }, cumi: { nama: "Cumi-cumi", bentuk: "cumi" }, rajungan: { nama: "Rajungan", bentuk: "kepiting" }, bakau: { nama: "Kepiting bakau", bentuk: "kepiting" },
+  bandeng: { nama: "Bandeng", bentuk: "ikan" }, belanak: { nama: "Belanak", bentuk: "ikan" }, layang: { nama: "Layang", bentuk: "ikan" }, tongkol: { nama: "Tongkol", bentuk: "tuna" }, cakalang: { nama: "Cakalang", bentuk: "tuna" }, madidihang: { nama: "Madidihang", bentuk: "tuna" },
+  torani: { nama: "Ikan terbang", bentuk: "terbang" }, udang: { nama: "Udang", bentuk: "udang" }, galah: { nama: "Udang galah", bentuk: "udang" }, patin: { nama: "Patin", bentuk: "ikan" },
+} as const;
+export type IdBiota = keyof typeof BIOTA;
+/** Tiga rombongan di tiap pelabuhan. Palembang dan Banjarmasin pelabuhan sungai, jadi laut lepasnya punya daftar sendiri. */
+export const BIOTA_KOTA: Record<Pelabuhan, IdBiota[]> = {
+  Banten: ["rajungan", "teri", "cumi"], Gresik: ["bandeng", "rajungan", "belanak"], Banjarmasin: ["galah", "bakau", "galah"], Makassar: ["torani", "layang", "cakalang"],
+  Banda: ["cakalang", "layang", "madidihang"], Palembang: ["patin", "galah", "patin"], Aceh: ["tongkol", "layang", "cakalang"],
+};
+export const BIOTA_LAUT: Partial<Record<Pelabuhan, IdBiota[]>> = { Palembang: ["udang", "rajungan", "udang"], Banjarmasin: ["udang", "rajungan", "udang"] };

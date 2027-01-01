@@ -356,3 +356,18 @@ Dari ulasan dan panduan, gamenya sendiri belum dimainkan.
 | [Hasil tetap masuk saat aplikasi ditutup](https://m-s-y.com/en/app/review/penguin-isle/) | Kapal tetap berlayar saat halaman ditutup |
 | [Tiket lewati iklan dan permata dijual](https://apps.apple.com/gb/app/penguin-isle/id1474314811) | Token melewati pelayaran. Tanpa iklan, belum dijual |
 | [Habitat akhir bisa menunggu satu sampai dua minggu](https://m-s-y.com/en/app/review/penguin-isle/) | Sengaja tidak ditiru, pelayaran hanya beberapa menit |
+
+## Sumber biota laut (dicek 2 Jan 2027)
+
+Dari hasil pencarian, belum membaca makalahnya utuh. Hampir semuanya data perikanan sekarang, bukan catatan abad ke-17.
+
+| Perairan | Hewan | Sumber |
+| --- | --- | --- |
+| Banten | Rajungan, teri, cumi-cumi | [IPB, komoditas unggulan Teluk Banten](https://journal.ipb.ac.id/index.php/bulpsp/article/view/6243/11959) |
+| Gresik | Bandeng, belanak, rajungan | Studi tangkapan nelayan Ujungpangkah 2021, [salah satu hasil pencarian](https://journal.umg.ac.id/index.php/jpp/article/download/3063/1896), perlu dicocokkan |
+| Banjarmasin | Udang galah, kepiting bakau | [Kompas, Pulau Curiak](https://lestari.kompas.com/read/2025/05/08/074743886/mangrove-rusak-populasi-udang-galah-di-curiak-menurun), [ULM, Aluh-Aluh](https://ppjp.ulm.ac.id/journal/index.php/es/article/view/522) |
+| Palembang | Patin, udang galah | [KKP, udang galah Sungai Musi](https://ejournal-balitbang.kkp.go.id/index.php/jppi/article/view/4485). Patin Musi dari riset KKP 2003 |
+| Makassar | Ikan terbang, layang, cakalang | [Cultural Survival, nelayan Mandar](https://www.culturalsurvival.org/publications/cultural-survival-quarterly/flying-fishermen-mandar?form=donatenow), [Unhas, purse seine](https://journal.unhas.ac.id/index.php/torani/article/view/52223/14711) |
+| Banda | Cakalang, madidihang, layang | [KKP, tuna Laut Banda](https://ejournal-balitbang.kkp.go.id/index.php/jkpi/article/download/36/33), [Mongabay, Pulau Rhun](https://mongabay.co.id/2020/12/08/bukan-covid-19-infrastruktur-perikanan-yang-jadi-kendala-nelayan-pulau-rhun-maluku-kenapa/) |
+| Aceh | Cakalang, tongkol, layang | [KKP, PPS Kutaraja](https://ejournal-balitbang.kkp.go.id/index.php/psnp/article/view/13987) |
+| Laut lepas Palembang dan Banjarmasin | Udang, rajungan | Udang dari studi tuguk di muara Musi dan Barito. Rajungan di sini dugaan, belum ada sumbernya |

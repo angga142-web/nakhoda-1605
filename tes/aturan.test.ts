@@ -131,7 +131,7 @@ test("pencapaian: hadiahnya masuk kas sekali saja dan tanggalnya tercatat", () =
 });
 test("simpanan versi 3 dapat neraca dan pencapaian tanpa hadiah ganda", () => {
   const g = JSON.parse(JSON.stringify(G.permainanBaru(8, "Banten"))); g.versi = 3; g.tujuan = 2; for (const k of ["gaji", "buku", "capai", "kota", "rekor"]) delete g[k];
-  const b = G.naikkanVersi(g)!, kas = b.uang; assert.equal(b.versi, 8); assert.equal(b.token, 3); assert.equal(b.geladak.tingkat.jala, 1); assert.ok(b.lapak.Gresik.beras > 0); assert.deepEqual([b.legenda, b.relik, b.harta], [{}, {}, null]); assert.equal(b.tunggak, 0); assert.deepEqual(b.capai, { t0: null, t1: null }); G.cekTujuan(b); assert.equal(b.uang, kas); G.tungguDiPelabuhan(b, 40); assert.ok(b.buku.length >= 2);
+  const b = G.naikkanVersi(g)!, kas = b.uang; assert.equal(b.versi, 9); assert.deepEqual(b.geladak.biota, []); assert.equal(b.token, 3); assert.equal(b.geladak.tingkat.jala, 1); assert.ok(b.lapak.Gresik.beras > 0); assert.deepEqual([b.legenda, b.relik, b.harta], [{}, {}, null]); assert.equal(b.tunggak, 0); assert.deepEqual(b.capai, { t0: null, t1: null }); G.cekTujuan(b); assert.equal(b.uang, kas); G.tungguDiPelabuhan(b, 40); assert.ok(b.buku.length >= 2);
 });
 import { saranRute } from "../aturan/asisten.js";
 import { amanRute } from "../aturan/panglima.js";
@@ -218,4 +218,13 @@ test("geladak: hasil dibatasi jatah, tercatat di neraca, dan tidak bertambah kal
   for (const a of G.DAFTAR_ALAT) { const x = g.geladak.tingkat[a]; assert.ok(G.naikkanAlat(g, a).ok); assert.equal(g.geladak.tingkat[a], x + 1); } assert.ok(Math.abs(g.uang - kas - buku()) < 1e-6);
   assert.ok(!G.adaPeti(g, 1e9)); G.beliBekal(g, 100); assert.ok(G.berangkat(g, "Banten").ok); assert.equal(G.hasilAlat(g, "lapak", g.jam).sisa, G.JATAH); assert.ok(G.ambilPeti(g, g.jam + G.PETI_MUNCUL).ok); assert.ok(!G.ambilPeti(g, 1e9).ok);
   g.uang = 0; assert.ok(!G.naikkanAlat(g, "jala").ok);
+});
+test("biota laut: mengikuti perairan, menambah bekal sekali tiap rombongan, dan tidak masuk kalau palka penuh", () => {
+  const g = G.permainanBaru(6, "Makassar"), id = () => G.biota(g, 1e9).map((x) => x.id); G.majukan(g, 1e6);
+  assert.deepEqual(id(), ["torani", "layang", "cakalang"]);
+  const awal = g.bekal; for (let i = 0; i < 9; i++) for (let n = 0; n < 3; n++) G.tangkapBiota(g, n, 1e9); assert.equal(g.bekal, awal + 3 * Math.ceil(g.kru * 0.2)); assert.equal(id().length, 0);
+  G.beliBekal(g, 200); assert.ok(G.berangkat(g, "Banjarmasin").ok); g.laut!.rencana = []; assert.equal(G.biota(g, 1e6).length, 0); assert.equal(G.biota(g, 1e6 + 30000).length, 2); assert.deepEqual(id(), ["torani", "layang", "cakalang"]); g.laut!.sisa = 0.5; assert.deepEqual(id(), ["udang", "rajungan", "udang"]);
+  g.bekal = 1e5; assert.ok(!G.tangkapBiota(g, 0, 1e9).ok); assert.equal(g.bekal, 1e5); assert.equal(id().length, 3); g.bekal = 60; while (g.laut) G.hariLaut(g); assert.deepEqual(id(), ["galah", "bakau", "galah"]);
+  assert.deepEqual(G.naikkanVersi(JSON.parse(JSON.stringify(g))), g);      // simpanan versi terbaru harus terbuka lagi apa adanya
+  const lama = JSON.parse(JSON.stringify(g)); lama.versi = 8; delete lama.geladak.biota; const b = G.naikkanVersi(lama)!; assert.equal(b.versi, 9); assert.deepEqual(b.geladak.biota, []);
 });

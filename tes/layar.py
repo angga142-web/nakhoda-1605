@@ -54,6 +54,7 @@ async def main():
 
         await pg.goto(f"http://127.0.0.1:{srv.server_port}/index.html", wait_until="domcontentloaded"); await pg.wait_for_timeout(700); await foto("01-awal")
         await pg.click("[data-a=baru]"); await pg.wait_for_timeout(300); await foto("02-asih"); await pg.click("[data-a=tutup]"); await pg.wait_for_function("document.querySelectorAll('#geladak .siap').length === 4", timeout=30000); await pg.wait_for_timeout(1500); await foto("02-dermaga")
+        bekal = await pg.evaluate("nakhoda.g.bekal"); await pg.evaluate("document.querySelector('[data-a=\"biota:0\"]').click()"); assert await pg.evaluate("nakhoda.g.bekal") == bekal + 2, "tangkapan tidak masuk bekal"; await pg.wait_for_timeout(300); assert not await pg.locator('[data-a="biota:0"]').is_visible(), "rombongan yang ditangkap masih ada"
         await pg.click('[data-a="alat:lapak"]'); assert await pg.evaluate("nakhoda.g.uang") == 603, "hasil lapak tidak masuk kas"; await pg.click('[data-a="alat:lapak"]'); await pg.wait_for_timeout(300); await foto("02-geladak"); await pg.click('[data-a="naikAlat:jala"]'); assert await pg.evaluate("nakhoda.g.geladak.tingkat.jala") == 2, "jala tidak naik tingkat"; await pg.click("#tirai [data-a=tutup]")
         await pg.click("#ganti"); await pg.wait_for_timeout(600); await foto("02-pelabuhan")
         assert await pg.locator("#papan button").count() == 4, "papan nama bangunan kurang"
