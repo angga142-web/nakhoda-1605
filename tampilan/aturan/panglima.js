@@ -52,7 +52,9 @@ function mendesak(g) {
 }
 function amanRute(g, ke) {
   const m = mendesak(g)[0], b = G.bahaya(g, ke), angka = `Risiko dicegat ${persen(G.peluangDicegat(g, ke))}, kalau sampai dicegat peluang lolos ${persen(G.peluangHindar(g, "perompak"))}.`;
-  if (m) return { ...m, alasan: `${angka} ${m.alasan}` };
+  const sarang = G.lewatSarang(g, ke) !== null;
+  if (m) return { ...m, alasan: `${sarang ? `Lewat sarang perompak di ${G.namaSarang(g)}. ` : ""}${angka} ${m.alasan}` };
+  if (sarang) return { oleh: "angga", teks: `Jalur ini lewat ${G.namaSarang(g)}, sarang perompak.`, alasan: `${angka} Mereka pindah paling lama ${Math.max(1, g.rawan.sampai - g.dunia.hari)} hari lagi.`, nada: "waspada" };
   return { oleh: "angga", teks: { rendah: "Jalur ini cukup aman.", sedang: "Jalur ini agak rawan.", tinggi: "Jalur ini berbahaya." }[b], alasan: `${angka}${b === "rendah" ? "" : " Sisakan perak buat bayar kalau gagal kabur."}`, nada: b === "rendah" ? "senang" : "waspada" };
 }
 function laporan(g, ke) {

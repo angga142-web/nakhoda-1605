@@ -4,6 +4,7 @@ import * as E from "./ekonomi.js";
 import { DAFTAR_LEGENDA, DAFTAR_RELIK, LEGENDA, RELIK } from "./legenda.js";
 import { bawaKabar, buatPapan, giliran, kabarSendiri, pedagangBaru, UPAH } from "./pedagang.js";
 import { buatLaga, KAPAL, langkah, nakhoda, taktikVOC, tipe } from "./perang.js";
+import { DAFTAR_RAWAN, lewatRawan, RAWAN } from "./jalur.js";
 const SKALA = 0.12, SAINGAN = 13, BERAT_BEKAL = 4e-3, HARGA_BEKAL = 0.05, BERAT_MERIAM = 0.5, HARGA_MERIAM = 45;
 const SEWA_GUDANG = 8, LAMA_GUDANG = 30, MUAT_GUDANG = 40, MAKS_AWAK = 3;
 const KOTA = {
@@ -34,9 +35,10 @@ const sikapBaru = () => ({ banten: {}, jawa: {}, banjar: {}, gowa: {}, banda: {}
 const catatanBaru = (asal, hari) => ({ gaji: 0, buku: [], capai: {}, kota: [asal], rekor: { jual: null, bulan: null, kaya: { n: 0, hari } } });
 const geladakBaru = () => ({ jam: 0, token: TOKEN_AWAL, geladak: { tingkat: { jala: 1, dapur: 1, tukang: 1, lapak: 1 }, ambil: nolAlat(0), sejak: nolAlat(0), mulai: 0, peti: false, biota: [] } });
 const legendaBaru = () => ({ legenda: {}, relik: {}, harta: null });
+const rawanBaru = (r, hari, lama2) => ({ di: pilihDari(r, DAFTAR_RAWAN.filter((x) => x !== lama2)), sampai: hari + 45 + Math.floor(r() * 31) });
 function naikkanVersi(x) {
   const g = x;
-  if (!g?.dunia || g.versi > 10) return null;
+  if (!g?.dunia || g.versi > 11) return null;
   if (g.versi === 1) {
     Object.assign(g, { versi: 2, lama: "bebas", sikap: sikapBaru(), jalan: null, tamat: null, terus: true });
     g.hitung.selundup = 0;
@@ -67,7 +69,8 @@ function naikkanVersi(x) {
     g.geladak.biota = [];
   }
   if (g.versi === 9) Object.assign(g, { versi: 10, mudi: null });
-  return g.versi === 10 ? g : null;
+  if (g.versi === 10) Object.assign(g, { versi: 11, rawan: rawanBaru(acakDari(g), g.dunia.hari) });
+  return g.versi === 11 ? g : null;
 }
 function permainanBaru(benih, asal = "Gresik", lama2 = "sedang") {
   const inti = { rng: benih >>> 0 }, r = acakDari(inti), dunia = E.buatDunia(SKALA);
@@ -79,8 +82,9 @@ function permainanBaru(benih, asal = "Gresik", lama2 = "sedang") {
     for (const s of saingan) giliran(dunia, s, papan, r);
   }
   const g = {
-    versi: 10,
+    versi: 11,
     mudi: null,
+    rawan: rawanBaru(r, dunia.hari),
     ...geladakBaru(),
     lapak: lapakBaru({ dunia, kapal: "mayang" }),
     tunggak: 0,
@@ -183,6 +187,10 @@ const SULIT = {
   // 0.02, bunga utang per bulan
   ancaman: 1.8,
   // 1, kali peluang dicegat (tetap paling banyak satu per pelayaran)
+  sarang: 2,
+  // kali peluang dicegat kalau jalurnya lewat sarang perompak
+  sepi: 0.8,
+  // dan kalau tidak. Keduanya diatur supaya rata-ratanya tetap
   tebusan: 1.8,
   // 1, kali tebusan perompak dan pungutan
   kejadian: 0.6,
@@ -650,9 +658,11 @@ function cekTujuan(g) {
   const k = kekayaan(g);
   if (k > g.rekor.kaya.n) g.rekor.kaya = { n: k, hari: g.dunia.hari };
 }
+const lewatSarang = (g, ke) => lewatRawan(g.di, ke, g.rawan.di);
+const namaSarang = (g) => RAWAN[g.rawan.di].nama;
 function peluangAncaman(g, ke) {
   const gelap = isiPalka(g.gelap) > 0, jauh = E.jarak(g.di, ke) / 1200;
-  return batas((0.05 + 0.13 * jauh + Math.min(0.12, nilaiPalka(g) / 4e4)) * SULIT.ancaman + (gelap ? 0.25 : 0) + (sikap(g, "voc") <= -4 ? 0.06 : 0), 0, 0.55);
+  return batas((0.05 + 0.13 * jauh + Math.min(0.12, nilaiPalka(g) / 4e4)) * SULIT.ancaman * (lewatSarang(g, ke) === null ? SULIT.sepi : SULIT.sarang) + (gelap ? 0.25 : 0) + (sikap(g, "voc") <= -4 ? 0.06 : 0), 0, 0.55);
 }
 const peluangDicegat = (g, ke) => peluangAncaman(g, ke) * (1 - ketMudi(g).lolos);
 const bahaya = (g, ke) => {
@@ -680,7 +690,8 @@ function berangkat(g, ke) {
   const r = acakDari(g), total = E.jarak(g.di, ke), rencana = [];
   if (r() < peluangAncaman(g, ke)) {
     const gelap = isiPalka(g.gelap) > 0, voc = g.jalan !== "voc" && sikap(g, "voc") < 4 && E.tahun(g.dunia) >= 1615 && (g.di === "Banda" || ke === "Banda" || g.di === "Makassar" || ke === "Makassar");
-    rencana.push({ pada: 0.3 + r() * 0.45, jenis: gelap && r() < 0.8 ? "patroli" : voc && r() < 0.5 ? "pungutan" : "perompak" });
+    const sarang = lewatSarang(g, ke);
+    rencana.push({ pada: sarang === null ? 0.3 + r() * 0.45 : batas(sarang + (r() - 0.5) * 0.06, 0.1, 0.9), jenis: gelap && r() < 0.8 ? "patroli" : voc && r() < 0.5 ? "pungutan" : "perompak" });
   }
   const biasa = ["badai", "badai", "karam", "papasan", "papasan", "tenang", "sakit", "karang", "ikan"];
   const aneh = (j) => ["karam", "papasan", "ikan", "tenang"].includes(j) && r() < 0.75 ? "legenda" : j;
@@ -734,6 +745,10 @@ function hariDunia(g) {
   E.satuHari(g.dunia, r);
   pulihLapak(g);
   for (const s of g.saingan) giliran(g.dunia, s, g.papan, r);
+  if (g.dunia.hari >= g.rawan.sampai) {
+    g.rawan = rawanBaru(r, g.dunia.hari, g.rawan.di);
+    g.berita.push(`Kabar laut: perompak sekarang berkumpul di ${namaSarang(g)}.`);
+  }
   if (bulanKe(g.dunia.hari) !== bl) gajian(g, bl);
   const upah = upahHarian(g), bunga = g.utang * SULIT.bunga / 30;
   g.gaji += upah;
@@ -1449,6 +1464,7 @@ export {
   legendaCocok,
   lengkapiKru,
   lepasAwak,
+  lewatSarang,
   lewati,
   majukan,
   maksBeli,
@@ -1458,6 +1474,7 @@ export {
   naikkanAlat,
   naikkanVersi,
   namaBulan,
+  namaSarang,
   nilaiGudang,
   nilaiPalka,
   ongkosHarian,

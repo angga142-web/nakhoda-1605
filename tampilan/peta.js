@@ -2,36 +2,9 @@
 import { DARATAN } from "./daratan.js";
 import { LETAK } from "./aturan/data.js";
 import { angin } from "./aturan/ekonomi.js";
+import { jalur, RAWAN, titik } from "./aturan/jalur.js";
 
-const JALUR = {
-  "Banten|Gresik": [[106.2, -5.75], [108.6, -6.0], [111, -6.1], [112.75, -6.6]],
-  "Banten|Banjarmasin": [[106.2, -5.75], [110, -5], [114.4, -4.25]],
-  "Banten|Makassar": [[106.2, -5.75], [112, -5.75], [118.9, -5.45]],
-  "Banten|Banda": [[106.2, -5.75], [112, -5.9], [118.5, -6.2], [120.6, -6.7], [123.2, -6.3]],
-  "Gresik|Banjarmasin": [[112.78, -6.6], [114.4, -4.3]],
-  "Gresik|Makassar": [[112.78, -6.6], [115, -6.2], [118.9, -5.5]],
-  "Gresik|Banda": [[112.78, -6.6], [118.5, -6.4], [120.6, -6.7], [123.2, -6.3]],
-  "Banjarmasin|Makassar": [[114.45, -4.25], [116.6, -4.7], [118.9, -5.2]],
-  "Banjarmasin|Banda": [[114.45, -4.25], [118.7, -5.9], [120.6, -6.7], [123.2, -6.3]],
-  "Banten|Palembang": [[106.2, -5.75], [106.6, -4.5], [107.1, -2.4], [105.8, -1.2], [105, -1.8], [105, -2.3]],
-  "Gresik|Palembang": [[112.78, -6.6], [107.8, -2.2], [105.7, -1.2], [105, -1.8], [105, -2.3]],
-  "Banjarmasin|Palembang": [[114.45, -4.25], [109.5, -3.7], [107.8, -2.2], [105.7, -1.2], [105, -1.8], [105, -2.3]],
-  "Makassar|Palembang": [[118.9, -5.2], [110.4, -3.5], [105.7, -1.2], [105, -1.8], [105, -2.3]],
-  "Banda|Palembang": [[123.2, -6.3], [120.6, -6.7], [118.5, -6.2], [107.1, -2.2], [105.8, -1.2], [105, -1.8], [105, -2.3]],
-  "Banten|Aceh": [[105.9, -5.8], [105.5, -6.1], [104.1, -6.1], [100.5, -2.2], [97.3, 2.6], [94.9, 5.2], [95.1, 5.7]],
-  "Gresik|Aceh": [[112.78, -6.6], [105.8, -0.3], [99.1, 4], [97.3, 5.6], [95.3, 5.8]],
-  "Banjarmasin|Aceh": [[114.45, -4.25], [109.5, -3.7], [107.8, -2.2], [97.3, 5.6], [95.3, 5.8]],
-  "Makassar|Aceh": [[118.9, -5.2], [110.4, -3.5], [98.8, 4.3], [97.3, 5.6], [95.3, 5.8]],
-  "Banda|Aceh": [[123.2, -6.3], [120.6, -6.7], [118.5, -6.2], [108.4, -2.6], [97.3, 5.6], [95.3, 5.8]],
-  "Palembang|Aceh": [[105, -2.3], [104.6, -1], [104.1, -0.5], [103.6, 1], [99.7, 3.8], [97, 5.8], [95.3, 5.8]],
-  "Makassar|Banda": [[119.15, -5.75], [120.6, -6.7], [123.2, -6.3]],
-};
 const ttk = (p) => [LETAK[p].bujur, LETAK[p].lintang];
-export function jalur(a, b) { const x = JALUR[`${a}|${b}`]; return x ? [ttk(a), ...x, ttk(b)] : [ttk(a), ...[...(JALUR[`${b}|${a}`] ?? [])].reverse(), ttk(b)]; }
-export function titik(j, f) {
-  const p = []; let t = 0; for (let i = 1; i < j.length; i++) { const l = Math.hypot(j[i][0] - j[i - 1][0], j[i][1] - j[i - 1][1]); p.push(l); t += l; }
-  let s = Math.min(1, Math.max(0, f)) * t; for (let i = 0; i < p.length; i++) { if (s <= p[i] || i === p.length - 1) { const k = p[i] ? s / p[i] : 0, a = j[i], b = j[i + 1]; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, b[0] - a[0]]; } s -= p[i]; }
-}
 const GUNUNG = [[105.42, -6.1, 0.6], [107.6, -7, 0.9], [110.4, -7.45, 1.1], [112.9, -8, 1.15], [115.4, -8.3, 0.8], [116.45, -8.4, 1.1], [118, -8.25, 1.1], [121.6, -8.7, 0.8], [119.95, -5.35, 1], [120.3, -3.1, 1.1], [121.3, -1.9, 1], [115.7, -2.6, 0.8], [113.6, -0.6, 1.1], [116.2, 0.8, 1], [110.4, 0.4, 0.8], [102.3, -2.6, 1], [104, -4.9, 0.9], [100.9, -1.4, 1], [127.8, 0.9, 0.8], [129.5, -3.15, 0.8], [126.6, -3.4, 0.7], [129.98, -4.35, 0.75], [124.7, -9.4, 0.8], [98.8, 2.5, 1], [96.9, 4.6, 1], [100.2, 0.3, 0.9], [101.3, -1.9, 1.1]];
 const LABEL = { Banten: [-10, 22, "left"], Gresik: [2, 23, "center"], Banjarmasin: [0, -14, "center"], Makassar: [4, 23, "center"], Banda: [7, -13, "right"], Palembang: [-12, 5, "right"], Aceh: [12, -2, "left"] };
 
@@ -70,6 +43,10 @@ export function buatPeta(cv, saatKetuk) {
     x.font = '800 12px "Alegreya Sans",sans-serif'; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#f2faf6"; for (const [t, i, k] of [["U", 0, -1], ["T", 1, 0], ["S", 0, 1], ["B", -1, 0]]) x.fillText(t, i * R, k * R + 0.5);
     x.rotate(s); x.strokeStyle = x.fillStyle = "#ffb25e"; x.lineWidth = 3; x.lineCap = "round"; x.beginPath(); x.moveTo(0, l * 0.75); x.lineTo(0, -l * 0.3); x.stroke(); x.beginPath(); x.moveTo(0, -l * 0.85); x.lineTo(5.5, -l * 0.1); x.lineTo(-5.5, -l * 0.1); x.closePath(); x.fill(); x.restore();
   }
+  function tengkorak(a, e, r) {
+    x.save(); x.translate(a, e); x.scale(r / 10, r / 10); x.fillStyle = "#fff1ea"; x.beginPath(); x.arc(0, -2, 8, 0, 7); x.fill(); x.fillRect(-4.5, 4, 9, 5.5);
+    x.fillStyle = "#3a1030"; x.beginPath(); x.arc(-3.2, -1.5, 2.2, 0, 7); x.arc(3.2, -1.5, 2.2, 0, 7); x.fill(); x.fillRect(-0.8, 2, 1.6, 2); x.fillRect(-2, 6.5, 1, 3); x.fillRect(1, 6.5, 1, 3); x.restore();
+  }
   let akhir = 0;
   function gambar(now, g, ke, maju, tenang) {
     if (!W) return; const dt = Math.min(0.05, (now - akhir) / 1000); akhir = now;
@@ -78,6 +55,8 @@ export function buatPeta(cv, saatKetuk) {
     if (!tenang) { x.lineCap = "round"; for (const b of butir) { b.x += (v * dt) / W; b.y += (vy * dt) / H; b.u += dt * 0.4; if (b.x > 1.05) b.x = -0.05; if (b.x < -0.05) b.x = 1.05; if (b.y > 1) b.y = 0; if (b.y < 0) b.y = 1; const a = b.x * W, e = b.y * H, l = v * 0.34; x.strokeStyle = `rgba(255,255,255,${0.32 * m.kuat * (0.5 + 0.5 * Math.sin(b.u * 3))})`; x.lineWidth = 1.4; x.beginPath(); x.moveTo(a, e); x.quadraticCurveTo(a - l * 0.5, e - 2, a - l, e - l * 0.13); x.stroke(); } }
     if (!g) return;
     const garis = (j, w, l, d) => { x.beginPath(); j.forEach(([b, t], i) => { const [a, e] = P(b, t); i ? x.lineTo(a, e) : x.moveTo(a, e); }); x.setLineDash(d); x.lineWidth = l; x.strokeStyle = w; x.stroke(); x.setLineDash([]); };
+    const z = RAWAN[g.rawan.di], [za, ze] = P(z.bujur, z.lintang), zr = z.jari * sk;
+    x.beginPath(); x.arc(za, ze, zr, 0, 7); x.fillStyle = "#c8243a4d"; x.fill(); x.setLineDash([5, 5]); x.lineWidth = 2; x.strokeStyle = "#ff8a7a"; x.stroke(); x.setLineDash([]); tengkorak(za, ze, Math.max(10, zr * 0.6));
     const dari = g.laut ? g.laut.dari : g.di, sampai = g.laut ? g.laut.ke : ke;
     if (sampai && sampai !== dari) { const j = jalur(dari, sampai); garis(j, "#0a133090", 5, []); garis(j, "#ffb25e", 2.6, [7, 6]); }
     for (const s of g.saingan) if (s.tiba > g.dunia.hari && s.dari !== s.di) { const [b, l, d] = titik(jalur(s.dari, s.di), (g.dunia.hari - s.berangkat) / (s.tiba - s.berangkat)), [a, e] = P(b, l); perahu(a, e, 0.62, "#5a3a20", "#e9ddc0", d < 0, 0); }
