@@ -52,3 +52,30 @@ export function lewatRawan(a: Pelabuhan, b: Pelabuhan, id: IdRawan): number | nu
   for (let i = 0; i <= 100; i++) { const [x, y] = titik(j, i / 100); if (Math.hypot(x - z.bujur, y - z.lintang) <= z.jari) kena.push(i / 100); }
   return kena.length ? (kena[0] + kena[kena.length - 1]) / 2 : null;
 }
+
+/* ---------- memutar ---------- */
+/** Titik laut untuk mengitari tiap sarang. Selat Malaka tidak punya celah, jadi memutarnya lewat Banten dan pantai barat Sumatra. */
+const KITAR: Record<Exclude<IdRawan, "malaka">, Titik[][]> = {
+  bangka:   [[[106.7, -3.7], [106, -3.25], [105.2, -2.5]], [[108.3, -1.7], [107.3, -0.3], [105.9, -0.2]]],
+  jawa:     [[[109, -4.2], [110.6, -3.9], [112.2, -4.2]]],
+  makassar: [[[115, -6.3], [116.6, -6.7], [118.2, -6.3]]],
+  flores:   [[[121, -7.8], [123.3, -7.8], [124.6, -6.2]]],
+};
+const KM = 111.2, MIN_KITAR = 220;
+const panjang = (j: Titik[]) => { let t = 0; for (let i = 1; i < j.length; i++) t += Math.hypot(j[i][0] - j[i - 1][0], j[i][1] - j[i - 1][1]); return t; };
+const jauhDari = (j: Titik[], z: { bujur: number; lintang: number }) => { let d = Infinity; for (let i = 0; i <= 200; i++) { const [x, y] = titik(j, i / 200); d = Math.min(d, Math.hypot(x - z.bujur, y - z.lintang)); } return d; };
+const ingat = new Map<string, Titik[]>();
+/** Jalur yang mengitari sarang. Sama dengan jalur biasa kalau memang tidak lewat. */
+export function jalurPutar(a: Pelabuhan, b: Pelabuhan, id: IdRawan): Titik[] {
+  const kunci = `${a}|${b}|${id}`, ada = ingat.get(kunci); if (ada) return ada;
+  const j = jalur(a, b), z = RAWAN[id]; let o = j;
+  if (lewatRawan(a, b, id) !== null) {
+    const calon: Titik[][] = [];
+    if (id === "malaka") calon.push([...jalur(a, "Banten").slice(0, -1), ...jalur("Banten", b).slice(1)]);
+    else for (const k of KITAR[id]) for (const t of [k, [...k].reverse()]) for (let m = 1; m < j.length; m++) for (let n = m; n < j.length; n++) calon.push([...j.slice(0, m), ...t, ...j.slice(n)]);
+    o = calon.filter((c) => jauhDari(c, z) > z.jari).sort((x, y) => panjang(x) - panjang(y))[0] ?? j;
+  }
+  ingat.set(kunci, o); return o;
+}
+/** Tambahan jarak dalam km kalau memutar. Paling sedikit MIN_KITAR, karena menghindar juga berarti berlayar lebih hati-hati. */
+export const jarakKitar = (a: Pelabuhan, b: Pelabuhan, id: IdRawan) => Math.max(MIN_KITAR, (panjang(jalurPutar(a, b, id)) - panjang(jalur(a, b))) * KM);

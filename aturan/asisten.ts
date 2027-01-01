@@ -6,7 +6,7 @@ import { ALAMI, BARANG, INFO_BARANG, KAPAL_DAGANG, PELABUHAN, type Barang, type 
 import { PANGKAT, tahun } from "./ekonomi.js";
 import { KAPAL } from "./perang.js";
 import { LEGENDA, type Akibat, type Legenda } from "./legenda.js";
-import { mendesak, saatDicegat } from "./panglima.js";
+import { mendesak, saatCakrawala, saatDicegat } from "./panglima.js";
 import * as G from "./permainan.js";
 
 export type Nada = "senang" | "biasa" | "waspada";
@@ -95,7 +95,9 @@ function saatKejadian(g: G.Permainan): Saran[] {
   const pilih = (id: string, teks: string, alasan: string, nada: Nada = "biasa"): Saran[] => [{ teks, alasan, nada, aksi: { jenis: "soal", id } }];
   const laju = 147 * G.laju(g), cukup = G.hariBekal(g) - v.sisa / Math.max(40, laju * 0.6);
   switch (s.jenis) {
-    case "perompak": case "pungutan": case "patroli": return [saatDicegat(g)];
+    case "perompak": case "pungutan": case "patroli": case "sarang": return [saatDicegat(g)];
+    case "cakrawala": return [saatCakrawala(g)];
+    case "barter": { const b = s.barter!, untung = Math.max(0, ...PELABUHAN.map((p) => G.perkiraanJual(g, b.barang, b.ton, p) ?? 0)) - b.harga; return boleh("beli") && untung > 0 ? pilih("beli", "Beli, ini murah.", `Di pelabuhan yang tepat bisa untung sekitar ${G.rp(untung)} perak.`, "senang") : pilih("lewat", "Tidak usah.", boleh("beli") ? "Menurut buku harga kita, tidak ada untungnya." : "Kas kita tidak cukup."); }
     case "badai": {
       const h = KAPAL_DAGANG[g.kapal].harga, rusak = (15 * 0.0016 + 19 * 0.0006) * h;
       if (cukup < 2) return pilih("terjang", "Terobos.", "Bekal kita tidak cukup kalau harus menunggu dua hari.", "waspada");

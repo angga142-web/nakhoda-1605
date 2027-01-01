@@ -118,8 +118,8 @@ export function dorongan(a: Pelabuhan, b: Pelabuhan, hari: number): number {
 export const faktorAngin = (a: Pelabuhan, b: Pelabuhan, hari: number) => 0.65 + 0.4 * dorongan(a, b, hari);
 
 /** Lama berlayar. 147 km per hari saat angin penuh dari belakang, 30% dari itu saat melawan. */
-export function lamaBerlayar(a: Pelabuhan, b: Pelabuhan, hari: number, laju = 1): number {
-  let sisa = jarak(a, b), n = 0;
+export function lamaBerlayar(a: Pelabuhan, b: Pelabuhan, hari: number, laju = 1, tambahan = 0): number {
+  let sisa = jarak(a, b) + tambahan, n = 0;
   while (sisa > 0 && n < 150) { sisa -= 147 * laju * faktorAngin(a, b, hari + n); n++; }
   return n;
 }

@@ -70,9 +70,9 @@ export function buatKemudi(cv) {
       // pelabuhan membesar saat mendekat
       const f = Math.max(0, (s.maju - 0.72) / 0.28); darat.visible = f > 0; if (f > 0) { const d = 660 - f * 440; darat.position.set(20 - putar * 30, 0, z - d); darat.scale.setScalar(1); }
       // kapal lain sesuai kejadian
-      const id = s.soal?.musuh ?? (s.soal?.jenis === "papasan" ? "padewakang" : null), kunci = id ? s.soal.judul + id : ""; if (kunci !== muncul0) { muncul0 = kunci; muncul = 0; } muncul = Math.min(1, muncul + dt * 0.35);
+      const id = s.soal?.musuh ?? ({ papasan: "padewakang", barter: "padewakang", cakrawala: "padewakang" }[s.soal?.jenis] ?? null), kunci = id ? s.soal.judul + id : ""; if (kunci !== muncul0) { muncul0 = kunci; muncul = 0; } muncul = Math.min(1, muncul + dt * 0.35);
       for (const [k, m] of lain) m.G.visible = k === id;
-      if (id) { const m = ambil(id), q = s.soal.terpojok ? 46 : 92, d = q + (1 - muncul) ** 2 * 170; m.G.visible = true; m.k.x = (1 - muncul) * 60 - 6; m.k.y = -(z - d); m.k.h = s.soal.jenis === "papasan" ? 2.7 : 1.9 + muncul * 0.35; m.perbarui(m.k, m.k.h + 1, waktu, dt, 0); }
+      if (id) { const m = ambil(id), q = s.soal.terpojok ? 46 : s.soal.jenis === "cakrawala" ? 190 : 92, d = q + (1 - muncul) ** 2 * 170; m.G.visible = true; m.k.x = (1 - muncul) * 60 - 6; m.k.y = -(z - d); m.k.h = s.soal.jenis === "papasan" ? 2.7 : 1.9 + muncul * 0.35; m.perbarui(m.k, m.k.h + 1, waktu, dt, 0); }
       if (Math.random() < dt * 14 * s.laju) { const k = Math.random() < 0.5 ? -1 : 1; efek.lepas(v1.set(k * 3.6, 0.9, z - 9 + acak(2)), v2.set(k * 2.2, 1.6 + Math.random(), 3), "#f2fbf7", 1.1, 0.5, 2.6, 0.55, 3); }
       if (gelap > 0.4) for (let i = 0; i < 3; i++) efek.lepas(v1.set(acak(12), 11, z - 6 + acak(9)), v2.set(-5, -26, 3), "#cfe3e6", 0.4, 0.09, 0.09, 0.7);
       if (s.soal?.jenis === "ikan" && Math.random() < dt * 9) efek.lepas(v1.set(acak(9), 0.6, z - 18 + acak(7)), v2.set(acak(2), 6, 2), "#e9fbff", 0.8, 0.7, 0.4, 1, 12);

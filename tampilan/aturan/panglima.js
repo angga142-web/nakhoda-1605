@@ -32,6 +32,10 @@ function nilaiLawan(g, s, p) {
 }
 const caraTerbaik = (g, s) => peluangLawan(g, s.musuh).map((p) => ({ p, nilai: nilaiLawan(g, s, p) })).sort((a, b) => b.nilai - a.nilai)[0];
 function saatDicegat(g) {
+  if (g.soal.jenis === "sarang") {
+    const { p: p2 } = caraTerbaik(g, g.soal), maju = p2.menang >= (g.soal.sisa > 1 ? 0.75 : 0.6);
+    return { oleh: "angga", teks: maju ? "Serbu!" : "Mundur dulu.", alasan: `Menang ${persen(p2.menang)} di duel percobaan dengan keadaan kapal sekarang.${g.soal.sisa > 1 ? ` Ingat, masih ${g.soal.sisa} perahu.` : ""}`, nada: maju ? "senang" : "waspada", aksi: { jenis: "soal", id: maju ? "oto" : "mundur" } };
+  }
   const s = g.soal, musuh = KAPAL[s.musuh].nama.replace("Perahu perompak", "perompak"), boleh = (id2) => s.pilihan.some((p2) => p2.id === id2 && !p2.mati);
   const { p, nilai } = caraTerbaik(g, s), gelap = BARANG.reduce((a, b) => a + (g.gelap[b]?.biaya ?? 0), 0);
   const id = s.jenis === "patroli" ? "serah" : "bayar", damai = boleh(id) ? -(s.jenis === "patroli" ? gelap : s.tebusan ?? 0) : -Infinity, terpojok = Math.max(damai, nilai);
@@ -43,6 +47,12 @@ function saatDicegat(g) {
   if (menghindar >= damai) return jadi("hindar", "Menghindar dulu, jangan cari ribut.", `Peluang lolos ${persen(hindar)}. ${boleh(id) ? id === "serah" ? "Kalau gagal, barangnya masih bisa diserahkan." : `Kalau gagal, kita masih bisa bayar ${G.rp(s.tebusan)} perak.` : "Uang kita tidak cukup buat membayar."}`);
   return id === "serah" ? jadi("serah", "Serahkan barangnya.", `Melawan ${musuh} cuma menang ${persen(p.menang)}. Kapal dan kru lebih berharga.`) : jadi("bayar", "Bayar, jangan gengsi.", `${G.rp(s.tebusan)} perak lebih murah daripada kalah. Peluang menang kita cuma ${persen(p.menang)}.`);
 }
+function saatCakrawala(g) {
+  const d = G.dugaan(g.soal.layar), bisa = g.soal.pilihan.some((p) => p.id === "amati"), jadi = (id, teks, alasan, nada) => ({ oleh: "angga", teks, alasan, nada, aksi: { jenis: "soal", id } });
+  if (d.perompak > 0.45) return jadi("lewat", "Gue curiga. Biarkan.", "Ciri-cirinya mirip perompak yang menyamar.", "waspada");
+  if (d.perompak < 0.15) return jadi("dekati", "Kelihatannya aman.", d.hanyut > d.dagang ? "Lebih mirip kapal hanyut. Mungkin masih ada isinya." : "Lebih mirip kapal dagang.", "senang");
+  return bisa ? jadi("amati", "Belum jelas. Amati lagi.", "Ciri yang kelihatan masih bisa cocok buat pedagang atau perompak.", "biasa") : jadi("lewat", "Tetap tidak jelas. Biarkan.", "Kalau ragu, muatan kita lebih berharga.", "waspada");
+}
 function mendesak(g) {
   const o = [], t = KAPAL_DAGANG[g.kapal], gelap = BARANG.reduce((a, b) => a + (g.gelap[b]?.ton ?? 0), 0), kapal = { jenis: "tab", tab: "kapal" };
   if (Math.min(g.lambung, g.layar) < 55) o.push({ oleh: "angga", teks: "Perbaiki kapal dulu sebelum berangkat.", alasan: `Lambung ${Math.round(g.lambung)}, layar ${Math.round(g.layar)}. Kapal rusak jalannya pelan dan gampang dikejar.`, nada: "waspada", aksi: kapal });
@@ -50,9 +60,13 @@ function mendesak(g) {
   if (gelap > 0.05 && !g.laut) o.push({ oleh: "angga", teks: "Ada selundupan di palka.", alasan: `${G.fmtTon(gelap)} pala atau fuli menaikkan risiko dicegat 25%. Kalau bertemu patroli VOC, bisa disita.`, nada: "waspada" });
   return o;
 }
-function amanRute(g, ke) {
-  const m = mendesak(g)[0], b = G.bahaya(g, ke), angka = `Risiko dicegat ${persen(G.peluangDicegat(g, ke))}, kalau sampai dicegat peluang lolos ${persen(G.peluangHindar(g, "perompak"))}.`;
-  const sarang = G.lewatSarang(g, ke) !== null;
+function amanRute(g, ke, cara = "lurus") {
+  if (cara === "serbu") {
+    const p = [...peluangLawan(g, "perompak")].sort((a, b2) => b2.menang - a.menang)[0], siap2 = p.menang >= 0.75;
+    return { oleh: "angga", teks: siap2 ? "Kita sanggup menyerbu." : "Jangan dulu, kita belum kuat.", alasan: `Sekali duel kita menang ${persen(p.menang)}, dan di sana ada ${G.perahuSarang(g)} perahu yang harus dikalahkan. ${siap2 ? "Pastikan lambung dan kru penuh." : "Tambah kru, meriam, atau kapal yang lebih besar."}`, nada: siap2 ? "senang" : "waspada" };
+  }
+  const m = mendesak(g)[0], b = G.bahaya(g, ke, cara), angka = `Risiko dicegat ${persen(G.peluangDicegat(g, ke, cara))}, kalau sampai dicegat peluang lolos ${persen(G.peluangHindar(g, "perompak"))}.`;
+  const sarang = cara === "lurus" && G.lewatSarang(g, ke) !== null;
   if (m) return { ...m, alasan: `${sarang ? `Lewat sarang perompak di ${G.namaSarang(g)}. ` : ""}${angka} ${m.alasan}` };
   if (sarang) return { oleh: "angga", teks: `Jalur ini lewat ${G.namaSarang(g)}, sarang perompak.`, alasan: `${angka} Mereka pindah paling lama ${Math.max(1, g.rawan.sampai - g.dunia.hari)} hari lagi.`, nada: "waspada" };
   return { oleh: "angga", teks: { rendah: "Jalur ini cukup aman.", sedang: "Jalur ini agak rawan.", tinggi: "Jalur ini berbahaya." }[b], alasan: `${angka}${b === "rendah" ? "" : " Sisakan perak buat bayar kalau gagal kabur."}`, nada: b === "rendah" ? "senang" : "waspada" };
@@ -98,5 +112,6 @@ export {
   laporan,
   mendesak,
   peluangLawan,
+  saatCakrawala,
   saatDicegat
 };

@@ -89,8 +89,8 @@ function dorongan(a, b, hari) {
   return (w.x * x + w.y * y) / Math.hypot(x, y);
 }
 const faktorAngin = (a, b, hari) => 0.65 + 0.4 * dorongan(a, b, hari);
-function lamaBerlayar(a, b, hari, laju = 1) {
-  let sisa = jarak(a, b), n = 0;
+function lamaBerlayar(a, b, hari, laju = 1, tambahan = 0) {
+  let sisa = jarak(a, b) + tambahan, n = 0;
   while (sisa > 0 && n < 150) {
     sisa -= 147 * laju * faktorAngin(a, b, hari + n);
     n++;

@@ -2,7 +2,7 @@
 import { DARATAN } from "./daratan.js";
 import { LETAK } from "./aturan/data.js";
 import { angin } from "./aturan/ekonomi.js";
-import { jalur, RAWAN, titik } from "./aturan/jalur.js";
+import { jalur, jalurPutar, RAWAN, titik } from "./aturan/jalur.js";
 
 const ttk = (p) => [LETAK[p].bujur, LETAK[p].lintang];
 const GUNUNG = [[105.42, -6.1, 0.6], [107.6, -7, 0.9], [110.4, -7.45, 1.1], [112.9, -8, 1.15], [115.4, -8.3, 0.8], [116.45, -8.4, 1.1], [118, -8.25, 1.1], [121.6, -8.7, 0.8], [119.95, -5.35, 1], [120.3, -3.1, 1.1], [121.3, -1.9, 1], [115.7, -2.6, 0.8], [113.6, -0.6, 1.1], [116.2, 0.8, 1], [110.4, 0.4, 0.8], [102.3, -2.6, 1], [104, -4.9, 0.9], [100.9, -1.4, 1], [127.8, 0.9, 0.8], [129.5, -3.15, 0.8], [126.6, -3.4, 0.7], [129.98, -4.35, 0.75], [124.7, -9.4, 0.8], [98.8, 2.5, 1], [96.9, 4.6, 1], [100.2, 0.3, 0.9], [101.3, -1.9, 1.1]];
@@ -48,18 +48,19 @@ export function buatPeta(cv, saatKetuk) {
     x.fillStyle = "#3a1030"; x.beginPath(); x.arc(-3.2, -1.5, 2.2, 0, 7); x.arc(3.2, -1.5, 2.2, 0, 7); x.fill(); x.fillRect(-0.8, 2, 1.6, 2); x.fillRect(-2, 6.5, 1, 3); x.fillRect(1, 6.5, 1, 3); x.restore();
   }
   let akhir = 0;
-  function gambar(now, g, ke, maju, tenang) {
+  function gambar(now, g, ke, maju, tenang, putar = false) {
     if (!W) return; const dt = Math.min(0.05, (now - akhir) / 1000); akhir = now;
     x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(dasar, 0, 0); x.setTransform(dpr, 0, 0, dpr, 0, 0);
     const m = angin(g ? g.dunia.hari : 100), v = m.x * 60, vy = -m.y * 60;
     if (!tenang) { x.lineCap = "round"; for (const b of butir) { b.x += (v * dt) / W; b.y += (vy * dt) / H; b.u += dt * 0.4; if (b.x > 1.05) b.x = -0.05; if (b.x < -0.05) b.x = 1.05; if (b.y > 1) b.y = 0; if (b.y < 0) b.y = 1; const a = b.x * W, e = b.y * H, l = v * 0.34; x.strokeStyle = `rgba(255,255,255,${0.32 * m.kuat * (0.5 + 0.5 * Math.sin(b.u * 3))})`; x.lineWidth = 1.4; x.beginPath(); x.moveTo(a, e); x.quadraticCurveTo(a - l * 0.5, e - 2, a - l, e - l * 0.13); x.stroke(); } }
     if (!g) return;
     const garis = (j, w, l, d) => { x.beginPath(); j.forEach(([b, t], i) => { const [a, e] = P(b, t); i ? x.lineTo(a, e) : x.moveTo(a, e); }); x.setLineDash(d); x.lineWidth = l; x.strokeStyle = w; x.stroke(); x.setLineDash([]); };
-    const z = RAWAN[g.rawan.di], [za, ze] = P(z.bujur, z.lintang), zr = z.jari * sk;
-    x.beginPath(); x.arc(za, ze, zr, 0, 7); x.fillStyle = "#c8243a4d"; x.fill(); x.setLineDash([5, 5]); x.lineWidth = 2; x.strokeStyle = "#ff8a7a"; x.stroke(); x.setLineDash([]); tengkorak(za, ze, Math.max(10, zr * 0.6));
+    const lewat = (a, b) => g.laut?.putar ? jalurPutar(a, b, g.laut.putar) : putar && !g.laut ? jalurPutar(a, b, g.rawan.di) : jalur(a, b);
+    if (!g.rawan.bubar) { const z = RAWAN[g.rawan.di], [za, ze] = P(z.bujur, z.lintang), zr = z.jari * sk;
+    x.beginPath(); x.arc(za, ze, zr, 0, 7); x.fillStyle = "#c8243a4d"; x.fill(); x.setLineDash([5, 5]); x.lineWidth = 2; x.strokeStyle = "#ff8a7a"; x.stroke(); x.setLineDash([]); tengkorak(za, ze, Math.max(10, zr * 0.6)); }
     const dari = g.laut ? g.laut.dari : g.di, sampai = g.laut ? g.laut.ke : ke;
-    if (sampai && sampai !== dari) { const j = jalur(dari, sampai); garis(j, "#0a133090", 5, []); garis(j, "#ffb25e", 2.6, [7, 6]); }
-    for (const s of g.saingan) if (s.tiba > g.dunia.hari && s.dari !== s.di) { const [b, l, d] = titik(jalur(s.dari, s.di), (g.dunia.hari - s.berangkat) / (s.tiba - s.berangkat)), [a, e] = P(b, l); perahu(a, e, 0.62, "#5a3a20", "#e9ddc0", d < 0, 0); }
+    if (sampai && sampai !== dari) { const j = lewat(dari, sampai); garis(j, "#0a133090", 5, []); garis(j, "#ffb25e", 2.6, [7, 6]); }
+    for (const s of [...g.saingan].reverse()) if (s.tiba > g.dunia.hari && s.dari !== s.di) { const [b, l, d] = titik(jalur(s.dari, s.di), (g.dunia.hari - s.berangkat) / (s.tiba - s.berangkat)), [a, e] = P(b, l); s === g.saingan[0] ? perahu(a, e, 0.9, "#0d3340", "#4fd08a", d < 0, 0) : perahu(a, e, 0.62, "#5a3a20", "#e9ddc0", d < 0, 0); }
     const { hitungBesar } = { hitungBesar: Math.max(14, Math.min(17, sk * 0.9)) };
     for (const p in LETAK) {
       const [a, e] = P(...ttk(p)), pilih = p === sampai, sini = !g.laut && p === g.di;
@@ -68,7 +69,7 @@ export function buatPeta(cv, saatKetuk) {
       const [dx, dy, al] = LABEL[p]; x.font = `800 ${hitungBesar}px "Alegreya Sans",sans-serif`; x.textAlign = al; x.lineWidth = 4; x.lineJoin = "round"; x.strokeStyle = "#0a1330cc"; x.strokeText(p, a + dx, e + dy); x.fillStyle = pilih ? "#ffb25e" : "#f2faf6"; x.fillText(p, a + dx, e + dy);
     }
     mawar(m);
-    const j = g.laut ? titik(jalur(g.laut.dari, g.laut.ke), maju) : [...ttk(g.di), 1], [a, e] = P(j[0], j[1]);
+    const j = g.laut ? titik(lewat(g.laut.dari, g.laut.ke), maju) : [...ttk(g.di), 1], [a, e] = P(j[0], j[1]);
     perahu(a + (g.laut ? 0 : 17), e + (g.laut ? 0 : 3), 1.25, "#7a2417", "#ffb25e", j[2] < 0, tenang ? 0 : Math.sin(now / 420) * 0.07);
   }
   cv.onclick = (ev) => { const r = cv.getBoundingClientRect(), a = ev.clientX - r.left, e = ev.clientY - r.top; let t = null, d = 46; for (const p in LETAK) { const [b, l] = P(...ttk(p)), s = Math.hypot(a - b, e - l); if (s < d) { d = s; t = p; } } if (t) saatKetuk(t); };

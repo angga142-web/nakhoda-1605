@@ -1,5 +1,7 @@
 /** Pemain otomatis yang bermain lewat aturan yang sama dengan layar, untuk mengecek keseimbangan mode solo. */
 import { mkdirSync, writeFileSync } from "node:fs";
+import { putuskan } from "../aturan/wakil.js";
+import { amanRute, saatCakrawala } from "../aturan/panglima.js";
 import * as G from "../aturan/permainan.js";
 import { acakDari } from "../aturan/acak.js";
 
@@ -10,6 +12,8 @@ function petik(g: G.Permainan, naik: boolean) {
   for (const a of G.DAFTAR_ALAT) { if (!process.env.TANPA_GELADAK && G.hasilAlat(g, a, 1e12).siap) G.ambilAlat(g, a, 1e12); if (naik && !process.env.TANPA_GELADAK && g.geladak.tingkat[a] < G.TINGKAT_MAKS && g.uang > 6 * G.HARGA_ALAT[g.geladak.tingkat[a]]) G.naikkanAlat(g, a); }
 }
 type Gaya = "pintar" | "pemula";
+/** COBA=putar|buru|balap|wakil membuat bot selalu memutar, menerima sayembara, menerima balapan, atau menyerahkan kejadian ke penasihat, untuk mengukur nilainya. */
+const COBA = process.env.COBA;
 /** pemula: tujuan acak, isi satu barang, jarang memperbaiki kapal. pintar: mengejar untung per hari dari buku catatan dan mengisi palka dengan beberapa barang. */
 export function main(benih: number, gaya: Gaya, hari: number, tahun: number | G.LamaMain = 1605, jalan: G.Jalan | null = null) {
   const g = G.permainanBaru(benih, G.PELABUHAN[benih % 4], tahun), awal = g.dunia.hari, r = acakDari({ rng: benih + 99 });
@@ -17,11 +21,12 @@ export function main(benih: number, gaya: Gaya, hari: number, tahun: number | G.
   while (g.dunia.hari - awal < hari) {
     if (g.soal) {
       soal++;
-      const s = g.soal;
+      const s = g.soal; if (COBA === "wakil") { putuskan(g); continue; }
       if (s.musuh) {
-        if (!s.terpojok) G.jawab(g, "hindar");
+        if (!s.terpojok && s.jenis !== "sarang") G.jawab(g, "hindar");
         else if (!G.jawab(g, "bayar").ok && !G.jawab(g, "serah").ok) { const d = G.siapkanDuel(g), t = G.taksir(d, 3)[0], h = G.bacaHasil(G.adu(d, t.taktik), d.muatan); if (h.hasil === "kalah") kalah++; G.terapkanDuel(g, h); }
-      } else G.jawab(g, s.pilihan.filter((p) => !p.mati)[gaya === "pintar" ? 0 : Math.floor(r() * s.pilihan.filter((p) => !p.mati).length)].id);
+      } else if (s.jenis === "cakrawala" && gaya === "pintar") G.jawab(g, (saatCakrawala(g).aksi as { id: string }).id);
+      else G.jawab(g, s.pilihan.filter((p) => !p.mati)[gaya === "pintar" ? 0 : Math.floor(r() * s.pilihan.filter((p) => !p.mati).length)].id);
       continue;
     }
     petik(g, gaya === "pintar" && !g.laut);
@@ -44,7 +49,11 @@ export function main(benih: number, gaya: Gaya, hari: number, tahun: number | G.
     const t = g.tawaran[g.di]; if (t) for (const k of [...t.kontrak]) if (k.jenis !== "pesanan" && (k.ke === ke || (k.voc && !g.kontrak.some((x) => x.voc))) && G.lama(g, ke) + 2 < k.batas - g.dunia.hari) G.terima(g, k.id);
     if (gaya === "pintar") { for (const x of G.BARANG.map((b) => { const t = G.maksBeli(g, b); return { b, m: t < 0.5 || (G.gelapDi(g, g.di, b) && jalan !== "penyelundup") ? 0 : (G.perkiraanJual(g, b, t, ke)! - G.kutipBeli(g, b, t)) / t }; }).filter((x) => x.m > 0).sort((x, y) => y.m - x.m)) { const t = G.maksBeli(g, x.b); if (t >= 0.3) G.beli(g, x.b, t); } }
     else if (barang && top > 0) G.beli(g, barang, G.maksBeli(g, barang));
-    if (!G.berangkat(g, ke).ok) G.tungguDiPelabuhan(g);
+    if (COBA === "buru" && g.lambung > 85) G.terimaSayembara(g);
+    if (COBA === "balap" && G.terimaBalap(g).ok) ke = g.lawan.balap!.ke;
+    const cara = COBA === "putar" || COBA === "buru" ? G.pilihanCara(g, ke).find((c) => c === (COBA === "putar" ? "putar" : amanRute(g, ke, "serbu").nada === "senang" ? "serbu" : "putar")) : undefined;
+    const kurang = G.bekalPerlu(g, ke, cara); if (cara && kurang) G.beliBekal(g, kurang);
+    if (!G.berangkat(g, ke, cara).ok) G.tungguDiPelabuhan(g);
     terendah = Math.min(terendah, G.kekayaan(g));
   }
   return { g, naik, terendah, kalah, soal, bulan };

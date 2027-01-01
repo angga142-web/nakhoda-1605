@@ -2,7 +2,7 @@ import { ALAMI, BARANG, INFO_BARANG, KAPAL_DAGANG, PELABUHAN } from "./data.js";
 import { PANGKAT, tahun } from "./ekonomi.js";
 import { KAPAL } from "./perang.js";
 import { LEGENDA } from "./legenda.js";
-import { mendesak, saatDicegat } from "./panglima.js";
+import { mendesak, saatCakrawala, saatDicegat } from "./panglima.js";
 import * as G from "./permainan.js";
 const LANGKA = 0.25;
 const TERJAUH = 45;
@@ -95,7 +95,14 @@ function saatKejadian(g) {
     case "perompak":
     case "pungutan":
     case "patroli":
+    case "sarang":
       return [saatDicegat(g)];
+    case "cakrawala":
+      return [saatCakrawala(g)];
+    case "barter": {
+      const b = s.barter, untung = Math.max(0, ...PELABUHAN.map((p) => G.perkiraanJual(g, b.barang, b.ton, p) ?? 0)) - b.harga;
+      return boleh("beli") && untung > 0 ? pilih("beli", "Beli, ini murah.", `Di pelabuhan yang tepat bisa untung sekitar ${G.rp(untung)} perak.`, "senang") : pilih("lewat", "Tidak usah.", boleh("beli") ? "Menurut buku harga kita, tidak ada untungnya." : "Kas kita tidak cukup.");
+    }
     case "badai": {
       const h = KAPAL_DAGANG[g.kapal].harga, rusak = (15 * 16e-4 + 19 * 6e-4) * h;
       if (cukup < 2) return pilih("terjang", "Terobos.", "Bekal kita tidak cukup kalau harus menunggu dua hari.", "waspada");

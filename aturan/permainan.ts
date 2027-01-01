@@ -6,10 +6,10 @@ import { acakDari, type Acak } from "./acak.js";
 import { ALAMI, BARANG, BIOTA, BIOTA_KOTA, BIOTA_LAUT, INFO_BARANG, KAPAL_DAGANG, LETAK, PELABUHAN, type Barang, type IdBiota, type IdKapal, type Pelabuhan } from "./data.js";
 import * as E from "./ekonomi.js";
 import { DAFTAR_LEGENDA, DAFTAR_RELIK, LEGENDA, RELIK, type Akibat, type IdLegenda, type IdRelik, type Legenda, type PilihanLegenda } from "./legenda.js";
-import { bawaKabar, buatPapan, giliran, kabarSendiri, pedagangBaru, UPAH, type Papan, type Pedagang } from "./pedagang.js";
+import { kekayaan as hartaPedagang, bawaKabar, buatPapan, giliran, kabarSendiri, pedagangBaru, UPAH, type Papan, type Pedagang } from "./pedagang.js";
 import { buatLaga, KAPAL, langkah, nakhoda, taktikVOC, tipe, type Bekas, type IdTempur, type Laga, type Taktik } from "./perang.js";
 
-import { DAFTAR_RAWAN, lewatRawan, RAWAN, type IdRawan } from "./jalur.js";
+import { DAFTAR_RAWAN, jarakKitar, lewatRawan, RAWAN, type IdRawan } from "./jalur.js";
 
 export { BARANG, BIOTA, INFO_BARANG, KAPAL_DAGANG, PELABUHAN };
 export type { Barang, IdKapal, Pelabuhan };
@@ -41,18 +41,18 @@ export interface Kontrak { voc?: boolean; id: number; jenis: "antar" | "pesanan"
 export interface Isi { ton: number; biaya: number }
 type Palka = Partial<Record<Barang, Isi>>;
 export interface Catatan { hari: number; harga: Record<Barang, number> }
-export type JenisSoal = "perompak" | "patroli" | "pungutan" | "badai" | "karam" | "papasan" | "tenang" | "sakit" | "karang" | "ikan" | "berontak" | "legenda";
+export type JenisSoal = "perompak" | "patroli" | "pungutan" | "badai" | "karam" | "papasan" | "tenang" | "sakit" | "karang" | "ikan" | "berontak" | "legenda" | "sarang" | "cakrawala" | "barter";
 export interface Pilihan { id: string; label: string; ket?: string; mati?: boolean }
-export interface Soal { jenis: JenisSoal; legenda?: IdLegenda; judul: string; teks: string; musuh?: IdTempur; terpojok?: boolean; tebusan?: number; pilihan: Pilihan[] }
-export interface Pelayaran { dari: Pelabuhan; ke: Pelabuhan; berangkat: number; sisa: number; total: number; tunda: number; rencana: { pada: number; jenis: JenisSoal }[]; /** sudah dibayar token, jadi sisa jalannya tidak menunggu */ lewat?: boolean }
+export interface Soal { jenis: JenisSoal; legenda?: IdLegenda; judul: string; teks: string; musuh?: IdTempur; terpojok?: boolean; tebusan?: number; /** perahu yang masih harus dikalahkan di sarang */ sisa?: number; layar?: Cakrawala; barter?: { barang: Barang; ton: number; harga: number }; pilihan: Pilihan[] }
+export interface Pelayaran { dari: Pelabuhan; ke: Pelabuhan; berangkat: number; sisa: number; total: number; tunda: number; rencana: { pada: number; jenis: JenisSoal; /** ancamannya sudah lewat, jadi kapal di cakrawala bukan perompak */ aman?: boolean }[]; /** sarang yang dikitari, untuk menggambar jalurnya */ putar?: IdRawan; /** sudah dibayar token, jadi sisa jalannya tidak menunggu */ lewat?: boolean }
 export interface Permainan {
-  versi: 11; lama: LamaMain; sikap: Record<Pihak, Record<string, number>>; jalan: Jalan | null; tamat: Warisan | null; terus: boolean; rng: number; mulai: number; asal: Pelabuhan; dunia: E.Dunia; saingan: Pedagang[]; papan: Papan;
+  versi: 12; lama: LamaMain; sikap: Record<Pihak, Record<string, number>>; jalan: Jalan | null; tamat: Warisan | null; terus: boolean; rng: number; mulai: number; asal: Pelabuhan; dunia: E.Dunia; saingan: Pedagang[]; papan: Papan;
   uang: number; utang: number; kapal: IdKapal; lambung: number; layar: number; kru: number; meriam: number; bekal: number; semangat: number; amanah: number;
   palka: Palka; gelap: Palka; awak: Awak[]; kontrak: Kontrak[]; nomor: number;
-  tawaran: Partial<Record<Pelabuhan, { hari: number; kontrak: Kontrak[]; awak: Awak[]; ditraktir: boolean; /** ada pelaut yang menjual peta harta */ peta?: boolean }>>;
+  tawaran: Partial<Record<Pelabuhan, { hari: number; kontrak: Kontrak[]; awak: Awak[]; ditraktir: boolean; /** ada pelaut yang menjual peta harta */ peta?: boolean; /** tantangan balapan dari saingan */ balap?: { ke: Pelabuhan; taruhan: number } }>>;
   gudang: Partial<Record<Pelabuhan, { sampai: number; isi: Palka }>>; catatan: Partial<Record<Pelabuhan, Catatan>>;
   di: Pelabuhan; laut: Pelayaran | null; soal: Soal | null; berita: string[]; tujuan: number; gelar: number;
-  hitung: { pelayaran: number; laba: number; ancaman: number; menang: number; kontrak: number; banda: number; selundup: number; voc: number };
+  hitung: { pelayaran: number; laba: number; ancaman: number; menang: number; kontrak: number; banda: number; selundup: number; voc: number; sarang: number };
   /** upah yang sudah jadi hak kru tapi belum dibayar, lunas tiap tanggal 1 */ gaji: number; buku: Buku[]; capai: Record<string, number | null>; kota: Pelabuhan[]; rekor: Rekor;
   /** berapa gajian berturut-turut kas minus */ tunggak: number; /** berapa kali kapal pernah disita */ sita: number;
   /** legenda yang pernah ditemui dan harinya */ legenda: Partial<Record<IdLegenda, number>>; relik: Partial<Record<IdRelik, { hari: number; nasib: "simpan" | "jual" | "serah" }>>;
@@ -60,8 +60,10 @@ export interface Permainan {
   /** waktu nyata (milidetik) yang terakhir dihitung. 0 berarti belum pernah. Selalu dikirim dari tampilan, aturan tidak membaca jam sendiri */ jam: number; token: number;
   /** alat di geladak yang menghasilkan sesuatu selama pemain menunggu. ambil dan sejak diulang tiap berangkat dan tiba */ geladak: { tingkat: Record<Alat, number>; ambil: Record<Alat, number>; sejak: Record<Alat, number>; mulai: number; peti: boolean; /** rombongan hewan laut yang sudah ditangkap */ biota: number[] };
   /** peta harta yang sedang dipegang. Palsu tidak boleh dibocorkan ke pemain. */ harta: { relik: IdRelik; palsu: boolean; dicari: Pelabuhan[] } | null;
-  /** siapa yang memegang kemudi. Null berarti belum pernah memilih. */ mudi: IdMudi | null;
-  /** tempat perompak berkumpul sekarang, dan sampai hari apa sebelum mereka pindah */ rawan: { di: IdRawan; sampai: number };
+  /** siapa yang memegang kemudi. Null berarti belum pernah memilih. */ mudi: IdMudi | null; /** kejadian di jalan diputuskan penasihat, jadi kapal tidak berhenti menunggu pemain */ wakil: boolean;
+  /** tempat perompak berkumpul sekarang, dan sampai hari apa sebelum mereka pindah */ rawan: { di: IdRawan; sampai: number; /** sudah ditumpas, laut aman sampai hari itu */ bubar: boolean };
+  /** sayembara menumpas sarang yang sedang dipegang */ buru: { hadiah: number; dari: Pelabuhan } | null;
+  /** saingan bernama, yaitu `saingan[0]`. balap berisi hari ia akan sampai dan tidak boleh ditampilkan */ lawan: { menang: number; kalah: number; borong: { di: Pelabuhan; barang: Barang; hari: number } | null; balap: { ke: Pelabuhan; taruhan: number; mulai: number; tiba: number } | null };
 }
 export type Pos = "jual" | "modal" | "kontrak" | "rampasan" | "hadiah" | "upah" | "perawatan" | "bekal" | "rawat" | "kru" | "gudang" | "tebusan" | "hilang" | "bunga" | "lain" | "harta" | "geladak" | "kapal";
 export interface Buku { bulan: number; pos: Partial<Record<Pos, number>> }
@@ -83,10 +85,11 @@ const sikapBaru = (): Permainan["sikap"] => ({ banten: {}, jawa: {}, banjar: {},
 const catatanBaru = (asal: Pelabuhan, hari: number): Pick<Permainan, "gaji" | "buku" | "capai" | "kota" | "rekor"> => ({ gaji: 0, buku: [], capai: {}, kota: [asal], rekor: { jual: null, bulan: null, kaya: { n: 0, hari } } });
 const geladakBaru = (): Pick<Permainan, "jam" | "token" | "geladak"> => ({ jam: 0, token: TOKEN_AWAL, geladak: { tingkat: { jala: 1, dapur: 1, tukang: 1, lapak: 1 }, ambil: nolAlat(0), sejak: nolAlat(0), mulai: 0, peti: false, biota: [] } });
 const legendaBaru = (): Pick<Permainan, "legenda" | "relik" | "harta"> => ({ legenda: {}, relik: {}, harta: null });
-const rawanBaru = (r: () => number, hari: number, lama?: IdRawan): Permainan["rawan"] => ({ di: pilihDari(r, DAFTAR_RAWAN.filter((x) => x !== lama)), sampai: hari + 45 + Math.floor(r() * 31) });
+const rawanBaru = (r: () => number, hari: number, lama?: IdRawan): Permainan["rawan"] => ({ di: pilihDari(r, DAFTAR_RAWAN.filter((x) => x !== lama)), sampai: hari + 45 + Math.floor(r() * 31), bubar: false });
+const lawanBaru = (): Pick<Permainan, "buru" | "lawan" | "wakil"> => ({ wakil: false, buru: null, lawan: { menang: 0, kalah: 0, borong: null, balap: null } });
 /** Simpanan versi lama tetap bisa dibuka. */
 export function naikkanVersi(x: unknown): Permainan | null {
-  const g = x as Permainan & { versi: number }; if (!g?.dunia || (g.versi as number) > 11) return null;
+  const g = x as Permainan & { versi: number }; if (!g?.dunia || (g.versi as number) > 12) return null;
   if ((g.versi as number) === 1) { Object.assign(g, { versi: 2, lama: "bebas", sikap: sikapBaru(), jalan: null, tamat: null, terus: true }); g.hitung.selundup = 0; g.hitung.voc = 0; }
   if ((g.versi as number) === 2) {                            // versi 3: Palembang dan Aceh
     const baru = E.buatDunia(g.dunia.skala), papan = buatPapan({ ...baru, hari: g.dunia.hari }); Object.assign(g, { versi: 3 }); g.sikap = { ...sikapBaru(), ...g.sikap };
@@ -104,7 +107,8 @@ export function naikkanVersi(x: unknown): Permainan | null {
   if ((g.versi as number) === 8) { Object.assign(g, { versi: 9 }); g.geladak.biota = []; }      // versi 9: hewan laut di sekitar kapal
   if ((g.versi as number) === 9) Object.assign(g, { versi: 10, mudi: null });      // versi 10: kemudi bisa diserahkan
   if ((g.versi as number) === 10) Object.assign(g, { versi: 11, rawan: rawanBaru(acakDari(g), g.dunia.hari) });      // versi 11: daerah rawan perompak
-  return g.versi === 11 ? g : null;
+  if ((g.versi as number) === 11) { Object.assign(g, { versi: 12, ...lawanBaru() }); g.rawan.bubar = false; g.hitung.sarang = 0; }      // versi 12: sayembara, saingan bernama, dan kejadian yang diputuskan penasihat
+  return g.versi === 12 ? g : null;
 }
 
 export function permainanBaru(benih: number, asal: Pelabuhan = "Gresik", lama: LamaMain | number = "sedang"): Permainan {
@@ -114,9 +118,9 @@ export function permainanBaru(benih: number, asal: Pelabuhan = "Gresik", lama: L
   const saingan = Array.from({ length: SAINGAN }, () => pedagangBaru(r, dunia.hari)), papan = buatPapan(dunia);
   for (let i = 0; i < 200; i++) { E.satuHari(dunia, r); for (const s of saingan) giliran(dunia, s, papan, r); }
   const g: Permainan = {
-    versi: 11, mudi: null, rawan: rawanBaru(r, dunia.hari), ...geladakBaru(), lapak: lapakBaru({ dunia, kapal: "mayang" }), tunggak: 0, sita: 0, ...legendaBaru(), ...catatanBaru(asal, dunia.hari), lama: typeof lama === "number" ? "bebas" : lama, sikap: sikapBaru(), jalan: null, tamat: null, terus: false, rng: 0, mulai: dunia.hari, asal, dunia, saingan, papan, uang: 600, utang: 500, kapal: "mayang", lambung: 100, layar: 100, kru: 6, meriam: 0, bekal: 60, semangat: 80, amanah: 50,
+    versi: 12, mudi: null, ...lawanBaru(), rawan: rawanBaru(r, dunia.hari), ...geladakBaru(), lapak: lapakBaru({ dunia, kapal: "mayang" }), tunggak: 0, sita: 0, ...legendaBaru(), ...catatanBaru(asal, dunia.hari), lama: typeof lama === "number" ? "bebas" : lama, sikap: sikapBaru(), jalan: null, tamat: null, terus: false, rng: 0, mulai: dunia.hari, asal, dunia, saingan, papan, uang: 600, utang: 500, kapal: "mayang", lambung: 100, layar: 100, kru: 6, meriam: 0, bekal: 60, semangat: 80, amanah: 50,
     palka: {}, gelap: {}, awak: [], kontrak: [], nomor: 1, tawaran: {}, gudang: {}, catatan: {}, di: asal, laut: null, soal: null, berita: [], tujuan: 0, gelar: 0,
-    hitung: { pelayaran: 0, laba: 0, ancaman: 0, menang: 0, kontrak: 0, banda: 0, selundup: 0, voc: 0 },
+    hitung: { pelayaran: 0, laba: 0, ancaman: 0, menang: 0, kontrak: 0, banda: 0, selundup: 0, voc: 0, sarang: 0 },
   };
   g.rng = inti.rng;
   kabarSendiri(dunia, papan, asal); salinKabar(g); isiTawaran(g);
@@ -180,7 +184,10 @@ export const nilaiGudang = (g: Permainan) => PELABUHAN.reduce((a, p) => a + BARA
 export const posisi = (g: Permainan) => ({ kas: g.uang, palka: nilaiPalka(g), gudang: nilaiGudang(g), kapal: KAPAL_DAGANG[g.kapal].harga * 0.6 * (g.lambung / 100), utang: -g.utang, gaji: -g.gaji });
 export const kekayaan = (g: Permainan) => Object.values(posisi(g)).reduce((a, x) => a + x, 0);
 export const laju = (g: Permainan) => KAPAL_DAGANG[g.kapal].laju * (0.55 + 0.45 * g.layar / 100) * (0.8 + 0.2 * g.lambung / 100) * (0.6 + 0.4 * batas(g.kru / (KAPAL_DAGANG[g.kapal].kru * 0.8), 0, 1)) * (1 + 0.05 * tingkat(g, "mudi"));
-export const lama = (g: Permainan, ke: Pelabuhan, dari = g.di) => dari === ke ? 0 : E.lamaBerlayar(dari, ke, g.dunia.hari, laju(g));
+/** lurus = jalur biasa, putar = mengitari sarang perompak, serbu = sengaja masuk ke sarang untuk sayembara. */
+export type Cara = "lurus" | "putar" | "serbu";
+const tambahan = (g: Permainan, ke: Pelabuhan, cara: Cara) => cara === "putar" && lewatSarang(g, ke) !== null ? jarakKitar(g.di, ke, g.rawan.di) : 0;
+export const lama = (g: Permainan, ke: Pelabuhan, cara: Cara = "lurus") => g.di === ke ? 0 : E.lamaBerlayar(g.di, ke, g.dunia.hari, laju(g), tambahan(g, ke, cara));
 export const anginKe = (g: Permainan, ke: Pelabuhan, dari = g.di) => { const d = E.dorongan(dari, ke, g.dunia.hari), a = E.angin(g.dunia.hari).dari; return d > 0.3 ? `didorong angin ${a}` : d > -0.3 ? `angin ${a} dari samping` : `melawan angin ${a}`; };
 /** Arah tiupan angin terhadap haluan kapal di laut, radian. 0 berarti dari belakang, positif berarti ke kanan. */
 export const sudutAngin = (g: Permainan) => { const A = LETAK[g.laut!.dari], B = LETAK[g.laut!.ke], w = E.angin(g.dunia.hari), s = Math.atan2(w.x, w.y) - Math.atan2(B.bujur - A.bujur, B.lintang - A.lintang); return Math.atan2(Math.sin(s), Math.cos(s)); };
@@ -490,6 +497,8 @@ export const CAPAIAN: { id: string; teks: string; hadiah: number; target: number
   { id: "bandar", teks: "Singgah di semua pelabuhan", hadiah: 50, target: PELABUHAN.length, kini: (g) => g.kota.length },
   { id: "sahabat3", teks: "Bersahabat dengan tiga penguasa", hadiah: 40, target: 3, kini: (g) => (Object.keys(PIHAK) as Pihak[]).filter((p) => sikap(g, p) >= 6).length },
   { id: "menang3", teks: "Menangkan tiga pertempuran", hadiah: 50, target: 3, kini: (g) => g.hitung.menang },
+  { id: "sarang1", teks: "Menumpas satu sarang perompak", hadiah: 40, target: 1, kini: (g) => g.hitung.sarang },
+  { id: "balap3", teks: "Menang balapan tiga kali", hadiah: 30, target: 3, kini: (g) => g.lawan.menang },
   { id: "relik1", teks: "Menemukan relik pertama", hadiah: 10, target: 1, kini: (g) => Object.keys(g.relik).length },
   { id: "relikSemua", teks: "Menemukan semua relik", hadiah: 50, target: DAFTAR_RELIK.length, kini: (g) => Object.keys(g.relik).length },
   { id: "legenda10", teks: "Mencatat sepuluh legenda dan keanehan", hadiah: 20, target: 10, kini: (g) => Object.keys(g.legenda).length },
@@ -508,24 +517,24 @@ export function cekTujuan(g: Permainan) {
 /* ---------- berlayar ---------- */
 export type Bahaya = "rendah" | "sedang" | "tinggi";
 /** Bagian jalur yang melewati sarang perompak sekarang (0 sampai 1), atau null kalau aman. */
-export const lewatSarang = (g: Permainan, ke: Pelabuhan) => lewatRawan(g.di, ke, g.rawan.di);
+export const lewatSarang = (g: Permainan, ke: Pelabuhan) => g.rawan.bubar ? null : lewatRawan(g.di, ke, g.rawan.di);
 export const namaSarang = (g: Permainan) => RAWAN[g.rawan.di].nama;
 /** Peluang ada satu ancaman di pelayaran ini. Tidak pernah lebih dari satu. */
-export function peluangAncaman(g: Permainan, ke: Pelabuhan): number {
+export function peluangAncaman(g: Permainan, ke: Pelabuhan, cara: Cara = "lurus"): number {
   const gelap = isiPalka(g.gelap) > 0, jauh = E.jarak(g.di, ke) / 1200;
-  return batas((0.05 + 0.13 * jauh + Math.min(0.12, nilaiPalka(g) / 40000)) * SULIT.ancaman * (lewatSarang(g, ke) === null ? SULIT.sepi : SULIT.sarang) + (gelap ? 0.25 : 0) + (sikap(g, "voc") <= -4 ? 0.06 : 0), 0, 0.55);
+  return batas((0.05 + 0.13 * jauh + Math.min(0.12, nilaiPalka(g) / 40000)) * SULIT.ancaman * (cara === "putar" || lewatSarang(g, ke) === null ? SULIT.sepi : SULIT.sarang) + (gelap ? 0.25 : 0) + (sikap(g, "voc") <= -4 ? 0.06 : 0), 0, cara === "putar" || lewatSarang(g, ke) === null ? 0.4 : 0.55);
 }
 /** Yang benar-benar sampai ke kapal, setelah pemegang kemudi sempat memutar. */
-export const peluangDicegat = (g: Permainan, ke: Pelabuhan) => peluangAncaman(g, ke) * (1 - ketMudi(g).lolos);
-export const bahaya = (g: Permainan, ke: Pelabuhan): Bahaya => { const p = peluangDicegat(g, ke); return p < 0.15 ? "rendah" : p < 0.3 ? "sedang" : "tinggi"; };
+export const peluangDicegat = (g: Permainan, ke: Pelabuhan, cara: Cara = "lurus") => peluangAncaman(g, ke, cara) * (1 - ketMudi(g).lolos);
+export const bahaya = (g: Permainan, ke: Pelabuhan, cara: Cara = "lurus"): Bahaya => { const p = cara === "serbu" ? 1 : peluangDicegat(g, ke, cara); return p < 0.15 ? "rendah" : p < 0.3 ? "sedang" : "tinggi"; };
 
 /** Bekal yang masih harus dibeli untuk sampai, dengan cadangan tiga hari. */
-export const bekalPerlu = (g: Permainan, ke: Pelabuhan) => Math.max(0, Math.ceil((lama(g, ke) + 3) * g.kru - g.bekal));
+export const bekalPerlu = (g: Permainan, ke: Pelabuhan, cara: Cara = "lurus") => Math.max(0, Math.ceil((lama(g, ke, cara) + 3) * g.kru - g.bekal));
 /** Hal yang sebaiknya dibereskan sebelum berangkat. Kosong berarti siap. */
-export function belumSiap(g: Permainan, ke: Pelabuhan): string[] {
+export function belumSiap(g: Permainan, ke: Pelabuhan, cara: Cara = "lurus"): string[] {
   const o: string[] = []; if (g.tunggak && g.uang < perkiraanTagihan(g)) o.push(peringatanSita(g));
-  const beli = Math.max(0, Math.min(bekalPerlu(g, ke), Math.floor((ruang(g) + 1e-9) / BERAT_BEKAL), Math.floor(g.uang / HARGA_BEKAL)));
-  const kurang = lama(g, ke) - Math.floor((g.bekal + beli) / Math.max(1, g.kru));
+  const beli = Math.max(0, Math.min(bekalPerlu(g, ke, cara), Math.floor((ruang(g) + 1e-9) / BERAT_BEKAL), Math.floor(g.uang / HARGA_BEKAL)));
+  const kurang = lama(g, ke, cara) - Math.floor((g.bekal + beli) / Math.max(1, g.kru));
   if (muatDagang(g) < 0.05 && muatKontrak(g) < 0.05) o.push("Palka kosong, jadi tidak ada yang bisa dijual di sana.");
   if (kurang > 0) o.push(`Bekal kurang ${kurang} hari karena ${ruang(g) < 0.1 ? "palka penuh" : "uang kurang"}.`);
   if (g.kru < KAPAL_DAGANG[g.kapal].kru * 0.7) o.push(`Kru baru ${Math.floor(g.kru)} dari ${KAPAL_DAGANG[g.kapal].kru} orang.`);
@@ -533,23 +542,115 @@ export function belumSiap(g: Permainan, ke: Pelabuhan): string[] {
   return o;
 }
 
-export function berangkat(g: Permainan, ke: Pelabuhan): Jawab {
+/* ---------- sayembara menumpas sarang ---------- */
+export const HADIAH_SARANG = 220, AMAN_SARANG = 30;
+/** Kapal berkru banyak harus mengalahkan tiga perahu. Yang kecil cukup kepalanya, karena tidak pernah menang dua kali berturut-turut. */
+export const perahuSarang = (g: Permainan) => KAPAL_DAGANG[g.kapal].kru >= 60 ? 3 : 1;
+/** Hadiah dari syahbandar di sini, atau null. Hanya ditawarkan di pelabuhan yang jalurnya terganggu, dan kalau masih ada waktu. */
+export const sayembara = (g: Permainan): number | null => !g.laut && !g.buru && !g.rawan.bubar && g.rawan.sampai - g.dunia.hari >= 12 && PELABUHAN.some((p) => p !== g.di && lewatSarang(g, p) !== null) ? HADIAH_SARANG : null;
+export function terimaSayembara(g: Permainan): Jawab { const h = sayembara(g); if (h === null) return tidak("Tidak ada sayembara di sini."); g.buru = { hadiah: h, dari: g.di }; return ya("Sayembara diterima. Pilih Serbu di peta."); }
+/** Cara yang bisa dipilih untuk jalur ini. Kosong kalau tidak lewat sarang. */
+export const pilihanCara = (g: Permainan, ke: Pelabuhan): Cara[] => ke === g.di || lewatSarang(g, ke) === null ? [] : g.buru ? ["lurus", "putar", "serbu"] : ["lurus", "putar"];
+function soalSarang(g: Permainan, sisa: number): Soal {
+  return { jenis: "sarang", musuh: "perompak", sisa, judul: sisa > 1 ? "Sarang perompak" : "Perahu kepala perompak", teks: sisa > 1 ? `Layar mereka berbaris di ${namaSarang(g)}. Ada ${sisa} perahu yang harus dikalahkan satu per satu, tanpa sempat memperbaiki kapal.` : perahuSarang(g) > 1 ? "Anak buahnya sudah kalah. Tinggal kepalanya. Kerusakan kapal dan kru lo tetap terbawa." : `Perahu jaga dari ${g.buru!.dari} menahan anak buahnya. Kepalanya bagian lo.`,
+    pilihan: [{ id: "duel", label: "Serbu sendiri", ket: "Duel 3D, lo yang pegang kemudi" }, { id: "oto", label: "Selesaikan otomatis", ket: "Nakhoda komputer yang memimpin" }, { id: "mundur", label: "Mundur", ket: "Tambah 1 hari. Sayembaranya tetap berlaku" }] };
+}
+function tumpas(g: Permainan) {
+  const b = g.buru!; g.buru = null; g.rawan = { di: g.rawan.di, sampai: g.dunia.hari + AMAN_SARANG, bubar: true }; g.hitung.sarang++;
+  g.uang += b.hadiah; bukukan(g, "hadiah", b.hadiah); g.amanah = batas(g.amanah + 5, 0, 100); ubahSikap(g, PEMILIK[b.dari], "Menumpas perompak", 2, 6);
+  g.berita.push(`Sarang bubar: Perompak di ${namaSarang(g)} kabur. Hadiah ${rp(b.hadiah)} perak dari ${b.dari}, amanah naik 5, dan laut aman ${AMAN_SARANG} hari.`);
+}
+
+/* ---------- kapal di cakrawala ---------- */
+export type IsiLayar = "dagang" | "hanyut" | "perompak";
+/** isi adalah jawabannya dan tidak boleh ditampilkan sebelum didekati. ciri sudah diundi semua, yang kelihatan baru `lihat` pertama. */
+export interface Cakrawala { isi: IsiLayar; ciri: [number, number][]; lihat: number }
+const ISI_LAYAR: IsiLayar[] = ["dagang", "hanyut", "perompak"], BAGIAN: Record<IsiLayar, number> = { dagang: 0.45, hanyut: 0.27, perompak: 0.28 }, PERGI = 0.2, MAKS_LIHAT = 3;
+/** Tiap ciri punya peluang muncul menurut isi kapalnya: dagang, hanyut, perompak. */
+const CIRI: { teks: string; p: [number, number, number] }[][] = [
+  [{ teks: "Geladaknya penuh orang.", p: [0.15, 0, 0.65] }, { teks: "Cuma beberapa orang di geladak.", p: [0.8, 0.1, 0.3] }, { teks: "Tidak kelihatan seorang pun di geladak.", p: [0.05, 0.9, 0.05] }],
+  [{ teks: "Lambungnya rendah, sarat muatan.", p: [0.75, 0.4, 0.15] }, { teks: "Lambungnya tinggi, seperti kosong.", p: [0.25, 0.6, 0.85] }],
+  [{ teks: "Haluannya lurus dan tenang.", p: [0.75, 0.1, 0.25] }, { teks: "Haluannya pelan-pelan mengikuti kita.", p: [0.1, 0.05, 0.65] }, { teks: "Haluannya berputar tidak tentu.", p: [0.15, 0.85, 0.1] }],
+  [{ teks: "Benderanya sering kelihatan di pelabuhan.", p: [0.75, 0.3, 0.35] }, { teks: "Tidak memasang bendera.", p: [0.25, 0.7, 0.65] }],
+];
+const undi = (r: Acak, p: number[]) => { let x = r(); for (let i = 0; i < p.length; i++) { if (x < p[i]) return i; x -= p[i]; } return p.length - 1; };
+/** Dugaan dari ciri yang sudah kelihatan saja, jadi pemain yang teliti bisa menebak sebaik penasihatnya. */
+export function dugaan(c: Cakrawala): Record<IsiLayar, number> {
+  const p = ISI_LAYAR.map((i, n) => c.ciri.slice(0, c.lihat).reduce((a, [k, j]) => a * CIRI[k][j].p[n], BAGIAN[i])), t = p.reduce((a, b) => a + b, 0); return { dagang: p[0] / t, hanyut: p[1] / t, perompak: p[2] / t };
+}
+function soalCakrawala(c: Cakrawala): Soal {
+  return { jenis: "cakrawala", layar: c, judul: "Kapal di cakrawala", teks: c.ciri.slice(0, c.lihat).map(([k, j]) => CIRI[k][j].teks).join(" "),
+    pilihan: [{ id: "dekati", label: "Dekati", ket: "Tambah 1 hari. Bisa pedagang, kapal hanyut, atau perompak menyamar" }, ...(c.lihat < MAKS_LIHAT ? [{ id: "amati", label: "Amati lagi", ket: `Dapat satu ciri lagi, ${PERGI * 100}% keburu menjauh` }] : []), { id: "lewat", label: "Biarkan", ket: "Terus berlayar" }] };
+}
+function layarBaru(r: Acak, aman: boolean): Cakrawala {
+  let isi = ISI_LAYAR[undi(r, ISI_LAYAR.map((i) => BAGIAN[i]))]; if (aman && isi === "perompak") isi = "dagang";
+  const n = ISI_LAYAR.indexOf(isi), urut = CIRI.map((_, k) => ({ k, u: r() })).sort((a, b) => a.u - b.u); return { isi, lihat: 1, ciri: urut.map(({ k }) => [k, undi(r, CIRI[k].map((x) => x.p[n]))]) };
+}
+/** Kapal yang didekati membuka isinya. */
+function dekati(g: Permainan, v: Pelayaran, c: Cakrawala, r: Acak): string {
+  v.tunda++; const muat = KAPAL_DAGANG[g.kapal].muatan;
+  if (c.isi === "perompak") { v.rencana = v.rencana.filter((x) => !ANCAMAN.includes(x.jenis)); g.hitung.ancaman++; g.soal = { ...soalMusuh(g, "perompak", "perompak", true), judul: "Perompak menyamar!", teks: "Begitu dekat, kain penutupnya dibuka. Geladaknya penuh orang bersenjata." }; return "Mereka menyamar!"; }
+  if (c.isi === "dagang") {
+    const barang = pilihDari(r, BARANG.filter((b) => b !== "pala" && b !== "fuli")), ton = Math.round(Math.min(muat * (0.12 + r() * 0.12), Math.max(0, ruang(g))) * 10) / 10, harga = Math.round(ton * INFO_BARANG[barang].dasar * (0.55 + r() * 0.15));
+    if (ton < 0.3) return "Pedagang yang ramah, tapi palka lo penuh. Kalian cuma bertukar salam.";
+    g.soal = { jenis: "barter", barter: { barang, ton, harga }, judul: "Pedagang kelebihan muatan", teks: `Kapalnya bocor dan muatannya harus dikurangi. Dia melepas ${fmtTon(ton)} ${barang} seharga ${rp(harga)} perak.`, pilihan: [{ id: "beli", label: `Beli ${rp(harga)} perak`, ket: `Biasanya sekitar ${rp(ton * INFO_BARANG[barang].dasar)}`, mati: g.uang < harga }, { id: "lewat", label: "Tidak usah" }] }; return "Ternyata pedagang.";
+  }
+  if (r() < 0.2) { const l = 4 + Math.floor(r() * 6); rusak(g, l, 0); return `Kapal hanyut, isinya sudah habis. Ombak membenturkan lambung kita, turun ${l}.`; }
+  if (r() < 0.12 && dapatPeta(g, r)) return "Kapal hanyut. Di peti nakhodanya ada peta harta!";
+  const u = Math.round(10 + muat * (1 + r() * 1.5)); g.uang += u; g.hitung.laba += u; bukukan(g, "lain", u); return `Kapal hanyut tanpa awak. Barang yang masih bagus laku ${rp(u)} perak.`;
+}
+
+/* ---------- saingan bernama ---------- */
+const DEKAT = 10;
+/** Saingan yang punya nama dan muka. Ia pedagang komputer biasa, jadi untung dan ruginya sungguhan. */
+export const saingan = (g: Permainan) => { const s = g.saingan[0]; return { kaya: hartaPedagang(s), kapal: s.kapal, di: s.di, dari: s.dari, berlayar: s.tiba > g.dunia.hari && s.dari !== s.di }; };
+const lawanDekat = (g: Permainan) => { const s = g.saingan[0]; return (s.di === g.di && s.tiba - g.dunia.hari <= DEKAT) || (s.dari === g.di && g.dunia.hari - s.berangkat <= DEKAT); };
+/** Ia baru memborong di sini, jadi stoknya tinggal separuh. */
+function borong(g: Permainan) {
+  const s = g.saingan[0], m = [...s.muatan].sort((a, b) => b.ton - a.ton)[0]; if (s.berangkat !== g.dunia.hari || !m || m.dari !== s.dari) return;
+  g.lapak[s.dari][m.barang] *= 0.5; g.lawan.borong = { di: s.dari, barang: m.barang, hari: g.dunia.hari }; if (!g.laut && s.dari === g.di) g.berita.push(kabarBorong(g));
+}
+const kabarBorong = (g: Permainan) => { const b = g.lawan.borong!, h = g.dunia.hari - b.hari; g.lawan.borong = null; return `Saingan lo memborong ${b.barang} di sini ${h < 1 ? "hari ini" : `${h} hari lalu`}. Stoknya tinggal separuh.`; };
+function tantang(g: Permainan, r: Acak) {
+  const t = g.tawaran[g.di]; if (!t) return; delete t.balap; const ke = PELABUHAN.filter((p) => p !== g.di && !tutup(g, p) && lama(g, p) <= 14);
+  if (!g.lawan.balap && g.uang >= 60 && ke.length && lawanDekat(g)) t.balap = { ke: pilihDari(r, ke), taruhan: batas(Math.round(g.uang * 0.06 / 5) * 5, 20, 250) };
+  if (t.balap) g.berita.push(`Saingan lo ada di kedai dan menantang balapan ke ${t.balap.ke}.`);
+}
+/** Balapan dimulai saat diterima, jadi menginap dulu berarti tertinggal. Kapalnya kira-kira secepat kapal lo. */
+export function terimaBalap(g: Permainan): Jawab {
+  const t = g.tawaran[g.di], b = t?.balap; if (g.laut || !b) return tidak("Dia sudah pergi."); if (g.uang < b.taruhan) return tidak("Uang tidak cukup buat taruhannya.");
+  const r = acakDari(g), s = g.saingan[0], tiba = g.dunia.hari + Math.max(2, lama(g, b.ke) + Math.floor(r() * 3) - 1);
+  delete t.balap; g.uang -= b.taruhan; bukukan(g, "lain", -b.taruhan); g.lawan.balap = { ...b, mulai: g.dunia.hari, tiba }; Object.assign(s, { dari: g.di, di: b.ke, berangkat: g.dunia.hari, tiba }); return ya(`Balapan ke ${b.ke} dimulai!`);
+}
+/** Siapa yang di depan: positif berarti lo unggul, dalam bagian jalur. Null kalau tidak sedang balapan. */
+export function posisiBalap(g: Permainan): number | null { const b = g.lawan.balap, v = g.laut; return !b || !v || v.ke !== b.ke ? null : 1 - Math.max(0, v.sisa) / v.total - Math.min(1, (g.dunia.hari - b.mulai) / (b.tiba - b.mulai)); }
+function akhirBalap(g: Permainan) {
+  const b = g.lawan.balap; if (!b) return; g.lawan.balap = null;
+  if (b.ke !== g.di) { g.lawan.kalah++; g.berita.push(`Lo tidak berlayar ke ${b.ke}, jadi taruhan balapan hangus.`); return; }
+  if (g.dunia.hari <= b.tiba) { g.lawan.menang++; g.uang += b.taruhan * 2; bukukan(g, "lain", b.taruhan * 2); g.amanah = batas(g.amanah + 2, 0, 100); g.semangat = batas(g.semangat + 8, 0, 100); g.berita.push(`Menang balapan: Lo sampai duluan di ${b.ke}. Taruhan ${rp(b.taruhan * 2)} perak jadi milik lo.`); }
+  else { g.lawan.kalah++; const n = g.dunia.hari - b.tiba; g.berita.push(`Kalah balapan: Saingan lo sudah ${n} hari di ${b.ke}. Taruhan ${rp(b.taruhan)} perak hilang.`); }
+}
+
+const PELUANG_LAYAR = 0.35;
+export function berangkat(g: Permainan, ke: Pelabuhan, cara: Cara = "lurus"): Jawab {
   if (g.laut || ke === g.di) return tidak("Pilih pelabuhan tujuan.");
   if (tutup(g, ke)) return tidak(`${ke} sedang ditutup.`);
   if (g.tunggak >= BATAS_TUNGGAK && g.uang < 0) return tidak("Syahbandar menahan kapal. Isi kas dulu sebelum besok kapalnya disita.");
   if (ruang(g) < -1e-6) return tidak("Kapal kelebihan muatan.");
   if (g.kru < KAPAL_DAGANG[g.kapal].kru * 0.4) return tidak("Kru terlalu sedikit. Lengkapi dulu di menu Kapal.");
-  const r = acakDari(g), total = E.jarak(g.di, ke), rencana: Pelayaran["rencana"] = [];
-  if (r() < peluangAncaman(g, ke)) {
+  if (cara !== "lurus" && !pilihanCara(g, ke).includes(cara)) return tidak("Jalur ini tidak lewat sarang perompak.");
+  const r = acakDari(g), total = E.jarak(g.di, ke) + tambahan(g, ke, cara), rencana: Pelayaran["rencana"] = [], tengah = cara === "putar" ? null : lewatSarang(g, ke);
+  if (cara === "serbu") rencana.push({ pada: tengah!, jenis: "sarang" });
+  else if (r() < peluangAncaman(g, ke, cara)) {
     const gelap = isiPalka(g.gelap) > 0, voc = g.jalan !== "voc" && sikap(g, "voc") < 4 && E.tahun(g.dunia) >= 1615 && (g.di === "Banda" || ke === "Banda" || g.di === "Makassar" || ke === "Makassar");
-    const sarang = lewatSarang(g, ke);
-    rencana.push({ pada: sarang === null ? 0.3 + r() * 0.45 : batas(sarang + (r() - 0.5) * 0.06, 0.1, 0.9), jenis: gelap && r() < 0.8 ? "patroli" : voc && r() < 0.5 ? "pungutan" : "perompak" });
+    rencana.push({ pada: tengah === null ? 0.3 + r() * 0.45 : batas(tengah + (r() - 0.5) * 0.06, 0.1, 0.9), jenis: gelap && r() < 0.8 ? "patroli" : voc && r() < 0.5 ? "pungutan" : "perompak" });
   }
   const biasa: JenisSoal[] = ["badai", "badai", "karam", "papasan", "papasan", "tenang", "sakit", "karang", "ikan"];
   const aneh = (j: JenisSoal): JenisSoal => ["karam", "papasan", "ikan", "tenang"].includes(j) && r() < 0.75 ? "legenda" : j;      // bahaya laut tidak ikut digantikan, supaya game tidak jadi lebih mudah
   if (r() < SULIT.kejadian + total / 2600) rencana.push({ pada: 0.12 + r() * 0.75, jenis: aneh(pilihDari(r, biasa)) });
+  if (r() < PELUANG_LAYAR) { const pada = 0.1 + r() * 0.75; rencana.push({ pada, jenis: "cakrawala", aman: rencana.some((x) => x.jenis === "sarang" || (ANCAMAN.includes(x.jenis) && x.pada <= pada)) }); }
   rencana.sort((a, b) => a.pada - b.pada);
-  g.laut = { dari: g.di, ke, berangkat: g.dunia.hari, sisa: total, total, tunda: 0, rencana }; g.hitung.pelayaran++; babakGeladak(g);
+  g.laut = { dari: g.di, ke, berangkat: g.dunia.hari, sisa: total, total, tunda: 0, rencana, ...(cara === "putar" ? { putar: g.rawan.di } : {}) }; g.hitung.pelayaran++; babakGeladak(g);
   kabarSendiri(g.dunia, g.papan, g.di);
   return ya();
 }
@@ -578,8 +679,8 @@ function sitaKapal(g: Permainan) {
 }
 function hariDunia(g: Permainan) {
   const r = acakDari(g), th = E.tahun(g.dunia), bl = bulanKe(g.dunia.hari);
-  E.satuHari(g.dunia, r); pulihLapak(g); for (const s of g.saingan) giliran(g.dunia, s, g.papan, r);
-  if (g.dunia.hari >= g.rawan.sampai) { g.rawan = rawanBaru(r, g.dunia.hari, g.rawan.di); g.berita.push(`Kabar laut: perompak sekarang berkumpul di ${namaSarang(g)}.`); }
+  E.satuHari(g.dunia, r); pulihLapak(g); for (const s of g.saingan) { giliran(g.dunia, s, g.papan, r); if (s === g.saingan[0]) borong(g); }
+  if (g.dunia.hari >= g.rawan.sampai) { g.rawan = rawanBaru(r, g.dunia.hari, g.rawan.di); g.berita.push(`Kabar laut: perompak sekarang berkumpul di ${namaSarang(g)}.${g.buru ? " Sayembara yang lama batal." : ""}`); g.buru = null; }
   if (bulanKe(g.dunia.hari) !== bl) gajian(g, bl);
   const upah = upahHarian(g), bunga = g.utang * SULIT.bunga / 30; g.gaji += upah; g.utang += bunga; bukukan(g, "upah", -upah); bukukan(g, "bunga", -bunga);
   if (g.tunggak >= BATAS_TUNGGAK && !g.laut) { if (g.uang < 0) sitaKapal(g); else g.tunggak = 0; }
@@ -624,7 +725,9 @@ export function hariLaut(g: Permainan, kemudi = 1) {
   if (g.semangat < 18 && acakDari(g)() < 0.3) { g.soal = buatSoal(g, "berontak"); return; }
   const maju = 1 - Math.max(0, v.sisa) / v.total;
   if (v.rencana.length && maju >= v.rencana[0].pada) {
-    const jenis = v.rencana.shift()!.jenis;
+    const { jenis, aman } = v.rencana.shift()!;
+    if (jenis === "sarang") { if (g.buru) { g.soal = soalSarang(g, perahuSarang(g)); return; } g.berita.push("Sarangnya sudah kosong. Mereka keburu pindah."); }
+    else if (jenis === "cakrawala") { g.soal = soalCakrawala(layarBaru(acakDari(g), !!aman)); return; } else
     if (mudi.lolos && ANCAMAN.includes(jenis) && acakDari(g)() < mudi.lolos) g.berita.push(`${jenis === "perompak" ? "Perompak" : "Kapal VOC"} kelihatan duluan. Haluan diputar, kita lolos.`);
     else { g.soal = buatSoal(g, jenis); return; }
   }
@@ -639,15 +742,16 @@ function tiba(g: Permainan) {
     else if (k.ke === g.di && k.jenis !== "pesanan") { selesai(g, k); g.berita.push(k.jenis === "antar" ? `Titipan ${k.siapa} sampai: ${rp(k.bayar)} perak.` : `Penumpang ${k.siapa} turun: ${rp(k.bayar)} perak.`); }
   }
   babakGeladak(g); if (g.hitung.pelayaran % TOKEN_TIAP === 0) { g.token++; g.berita.push(`${g.hitung.pelayaran} pelayaran selesai. Dapat 1 token.`); }
-  isiTawaran(g); cekTujuan(g);
+  akhirBalap(g); isiTawaran(g); tantang(g, acakDari(g)); const b = g.lawan.borong; if (b && b.di === g.di) { if (g.dunia.hari - b.hari <= 15) g.berita.push(kabarBorong(g)); else g.lawan.borong = null; } cekTujuan(g);
 }
 /* ---------- waktu nyata ---------- */
 /** Satu hari di laut sama dengan sekian milidetik nyata, jadi pelayaran 6 hari sekitar 2 menit. Tetap jalan walau halamannya ditutup. */
 export const HARI_NYATA = 20000, TOKEN_AWAL = 3, TOKEN_TIAP = 5;
-/** Jalankan semua hari yang sudah lewat sampai waktu `kini`. Berhenti di kejadian supaya tidak ada keputusan yang diambil tanpa pemain. Mengembalikan jumlah harinya. */
-export function majukan(g: Permainan, kini: number, kemudi = 1): number {
+/** Jalankan semua hari yang sudah lewat sampai waktu `kini`. Berhenti di kejadian supaya tidak ada keputusan yang diambil tanpa pemain, kecuali ia menyerahkannya (`g.wakil`) dan `putuskan` dikirim. Mengembalikan jumlah harinya. */
+export function majukan(g: Permainan, kini: number, kemudi = 1, putuskan?: (g: Permainan) => void): number {
+  const boleh = g.wakil ? putuskan : undefined;
   let n = 0; if (!g.jam || g.jam > kini) g.jam = kini;      // simpanan lama, atau jam HP dimundurkan
-  while (g.laut && !g.soal && (g.laut.lewat || kini - g.jam >= HARI_NYATA)) { if (!g.laut.lewat) g.jam += HARI_NYATA; hariLaut(g, kemudi); n++; }
+  while (g.laut && (g.soal ? boleh : g.laut.lewat || kini - g.jam >= HARI_NYATA)) { if (g.soal) { boleh!(g); continue; } if (!g.laut.lewat) g.jam += HARI_NYATA; hariLaut(g, kemudi); n++; }
   if (!g.laut || g.soal) g.jam = kini; return n;
 }
 /** Perkiraan hari yang tersisa di laut, dengan angin yang akan datang. */
@@ -810,6 +914,11 @@ export function jawab(g: Permainan, id: string): Jawab {
       else { g.soal = soalMusuh(g, s.jenis as "perompak", s.musuh!, true); pesan = "Mereka lebih cepat."; }
       break;
     case "perompak:bayar": case "pungutan:bayar": g.uang -= s.tebusan!; bukukan(g, "tebusan", -s.tebusan!); if (s.jenis === "pungutan") ubahSikap(g, "voc", "Membayar surat jalan", 1, 3); pesan = `Bayar ${rp(s.tebusan!)} perak, jalur terbuka.`; break;
+    case "sarang:mundur": v.tunda++; pesan = "Kita mundur pelan-pelan. Mereka tidak mengejar."; break;
+    case "cakrawala:lewat": case "barter:lewat": pesan = "Terus berlayar."; break;
+    case "cakrawala:amati": if (r() < PERGI) pesan = "Kapalnya keburu hilang di balik cakrawala."; else { g.soal = soalCakrawala({ ...s.layar!, lihat: s.layar!.lihat + 1 }); pesan = "Kelihatan satu ciri lagi."; } break;
+    case "cakrawala:dekati": pesan = dekati(g, v, s.layar!, r); break;
+    case "barter:beli": { const b = s.barter!; g.uang -= b.harga; tambah(g.palka, b.barang, b.ton, b.harga); pesan = `${fmtTon(b.ton)} ${b.barang} masuk palka.`; break; }
     case "patroli:serah": { for (const b of BARANG) { const t = g.gelap[b]?.ton ?? 0; if (t) buang(g, b, t); } g.gelap = {}; ubahSikap(g, "voc", "Tertangkap menyelundup", -1, 3); pesan = "Pala dan fuli disita."; break; }
     case "badai:tunggu": case "tenang:tunggu": v.tunda += 2; pesan = "Menunggu dua hari."; break;
     case "badai:terjang": { const l = (4 + r() * 22) * SULIT.badai, y = (5 + r() * 28) * SULIT.badai; rusak(g, l, y); pesan = `Tembus badai. Lambung turun ${l.toFixed(0)}, layar turun ${y.toFixed(0)}.`; break; }
@@ -865,6 +974,7 @@ export function terapkanDuel(g: Permainan, h: HasilDuel): Jawab {
     if (s.musuh !== "perompak") { ubahSikap(g, "voc", "Menyerang kapal kami", -2.5, 6); ubahSikap(g, "gowa", "Melawan VOC", 1, 3); }
     g.hitung.menang++; g.semangat = batas(g.semangat + 15, 0, 100);
     const u = Math.round((RAMPASAN[s.musuh!] ?? 200) * (h.cara === "tenggelam" ? 0.15 : 0.75 + r() * 0.5)); g.uang += u; g.hitung.laba += u; bukukan(g, "rampasan", u);
+    if (s.jenis === "sarang") { if (s.sisa! > 1) g.soal = soalSarang(g, s.sisa! - 1); else tumpas(g); }
     pesan.unshift(h.cara === "tenggelam" ? `Musuh karam. Sempat mengangkat barang senilai ${rp(u)} perak.` : `Kapal musuh jadi rampasan, dijual ${rp(u)} perak.`);
   } else if (h.hasil === "kalah") {
     let t = 0; for (const b of BARANG) { const x = (g.palka[b]?.ton ?? 0) * 0.5; t += x; buang(g, b, x); ambil(g.gelap, b, x); }
@@ -872,7 +982,7 @@ export function terapkanDuel(g: Permainan, h: HasilDuel): Jawab {
     const c = Math.max(0, Math.round(g.uang * 0.15)); g.uang -= c; bukukan(g, "hilang", -c); g.semangat = batas(g.semangat - 20, 0, 100); v.tunda++;
     pesan.unshift(`Kalah. ${t > 0.1 ? `Separuh muatan (${fmtTon(t)})` : "Tidak ada muatan, tapi"}${t > 0.1 && c ? " dan" : ""}${c ? ` ${rp(c)} perak` : ""} dirampas. Kapal masih bisa berlayar.`);
   } else pesan.unshift(h.hasil === "lolos" ? "Lolos dari kejaran." : "Kedua kapal berpisah.");
-  if (v.sisa <= 0 && v.tunda <= 0) tiba(g);
+  if (!g.soal && v.sisa <= 0 && v.tunda <= 0) tiba(g);
   cekTujuan(g);
   return ya(pesan.join(" "));
 }
