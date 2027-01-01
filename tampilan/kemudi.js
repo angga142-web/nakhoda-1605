@@ -13,10 +13,10 @@ export async function siapkan() {
 export function buatKemudi(cv) {
   const mesin = new T.WebGLRenderer({ canvas: cv, antialias: true }), adegan = new T.Scene(), cam = new T.PerspectiveCamera(58, 1, 0.2, 2400);
   let rasio = Math.min(devicePixelRatio, 1.5), lambat = 0; mesin.setPixelRatio(rasio);
-  const kabut = new T.Color("#f3c594"), surya = new T.Vector3(0.5, 0.2, -0.8).normalize();
-  adegan.fog = new T.Fog(kabut, 350, 1150);
-  const laut = M.buatLaut("#f3c594"), langit = M.buatLangit("#2f86a0", "#f3c594", surya), pulau = M.buatPulau(), latar = new T.Group(); latar.add(langit, pulau); adegan.add(latar, laut);
-  const sinar = new T.DirectionalLight("#ffd9a3", 2.4); sinar.position.set(40, 70, -60); const rata = new T.HemisphereLight("#cfe9ee", "#3c6a66", 2.2); adegan.add(sinar, rata);
+  const kabut = new T.Color(M.LEPAS.bawah), surya = new T.Vector3(0.5, 0.2, -0.8).normalize();
+  adegan.fog = new T.Fog(kabut, 130, 950);
+  const laut = M.buatLaut(M.LEPAS.bawah), langit = M.buatLangit(M.LEPAS.atas, M.LEPAS.bawah, surya), pulau = M.buatPulau(), latar = new T.Group(); latar.add(langit, pulau); adegan.add(latar, laut);
+  const sinar = new T.DirectionalLight("#ffd9a0", 3.3); sinar.position.set(40, 70, -60); const rata = new T.HemisphereLight("#9fdcf0", "#1a2a86", 1.6); adegan.add(sinar, rata);
   const efek = M.buatEfek(adegan), mat = (c, x = {}) => new T.MeshLambertMaterial({ color: c, side: T.DoubleSide, ...x });
 
   /* geladak sendiri: dilihat dari buritan, haluan ke arah -z */
@@ -51,7 +51,7 @@ export function buatKemudi(cv) {
   let W = 0, H = 0, gelap = 0, putar = 0, waktu = 0, jalan = 0, muncul = 0, muncul0 = "";
   const ukur = () => { const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return; W = r.width; H = r.height; mesin.setSize(W, H, false); cam.aspect = W / H; cam.fov = W < H ? 66 : 54; cam.updateProjectionMatrix(); };
   new ResizeObserver(ukur).observe(cv); ukur();
-  const cerah = [new T.Color("#2f86a0"), new T.Color("#f3c594")], badai = [new T.Color("#26343c"), new T.Color("#7d8b8c")], c1 = new T.Color(), c2 = new T.Color(), v1 = new T.Vector3(), v2 = new T.Vector3(), acak = (a) => (Math.random() - 0.5) * 2 * a;
+  const cerah = [new T.Color(M.LEPAS.atas), new T.Color(M.LEPAS.bawah)], badai = [new T.Color("#16304f"), new T.Color("#6691b3")], c1 = new T.Color(), c2 = new T.Color(), v1 = new T.Vector3(), v2 = new T.Vector3(), acak = (a) => (Math.random() - 0.5) * 2 * a;
   return {
     /** s: { dt, belok (-1..1), angin (radian terhadap haluan), maju (0..1), laju, soal, berhenti } */
     gambar(s) {
@@ -60,7 +60,7 @@ export function buatKemudi(cv) {
       waktu += dt * (1 + gelap * 0.7); jalan += s.berhenti ? 0 : dt * 9 * s.laju;
       const badaiKah = s.soal?.jenis === "badai"; gelap += ((badaiKah ? 1 : 0) - gelap) * Math.min(1, dt * 3); putar += (s.belok - putar) * Math.min(1, dt * 2.5);
       c1.lerpColors(cerah[0], badai[0], gelap); c2.lerpColors(cerah[1], badai[1], gelap);
-      langit.material.uniforms.a.value.copy(c1); langit.material.uniforms.b.value.copy(c2); laut.material.uniforms.kabut.value.copy(c2); adegan.fog.color.copy(c2); sinar.intensity = 2.4 - gelap * 1.7; rata.intensity = 2.2 - gelap * 0.9;
+      langit.material.uniforms.a.value.copy(c1); langit.material.uniforms.b.value.copy(c2); laut.material.uniforms.kabut.value.copy(c2); adegan.fog.color.copy(c2); sinar.intensity = 3.3 - gelap * 2.5; rata.intensity = 1.6 - gelap * 0.9;
       const z = -jalan, om = 1 + gelap * 1.2, y1 = M.tinggiAir(0, z - 7, waktu), y0 = M.tinggiAir(0, z + 5, waktu), kn = M.tinggiAir(3, z, waktu), kr = M.tinggiAir(-3, z, waktu);
       kapal.position.set(0, 2.1 + (y0 + y1) * 0.3 * om, z); kapal.rotation.set(Math.atan2(y1 - y0, 14) * om, 0, Math.atan2(kn - kr, 9) * om - putar * 0.07 + Math.sin(waktu * 0.9) * 0.012);
       poros.rotation.y += (Math.max(-0.7, Math.min(0.7, -s.angin * 0.4)) - poros.rotation.y) * Math.min(1, dt * 2); kain.scale.z = 0.7 + 0.4 * Math.sin(waktu * 1.3) * 0.2 + s.laju * 0.3;

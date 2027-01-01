@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@800&family=Alegreya+Sans:wght@500;700;800&display=swap">
 <style>
-:root{--laut:#0b3b46;--tua:#2a1308;--terang:#fbeccb;--redup:#dcc39a;--api:#b93d22;--surya:#e3aa45;--garis:#e3aa45a0}
+:root{--laut:#0a1330;--tua:#0a1330;--terang:#eaf6f4;--redup:#dcc39a;--api:#b93d22;--surya:#f2a65a;--garis:#f2a65aa0}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--laut);color:var(--terang);color-scheme:dark;font:700 16px/1.35 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
@@ -24,38 +24,38 @@ button:disabled{opacity:.38;cursor:default}
 #hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:10px}
 #hud button{pointer-events:auto}
 .atas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;max-width:760px;width:100%;margin:0 auto}
-.papan{background:#2a1308cc;border-radius:10px;padding:7px 10px 9px}
+.papan{background:#0a1330cc;border-radius:10px;padding:7px 10px 9px}
 .papan b{display:block;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar{display:grid;grid-template-columns:58px 1fr 30px;gap:6px;align-items:center;font-size:13px;line-height:1.3;color:var(--redup)}
 .bar i{height:7px;border-radius:4px;background:#ffffff24;overflow:hidden}
 .bar i::after{content:"";display:block;height:100%;width:var(--n,100%);background:var(--w,var(--surya));border-radius:4px}
 .bar span:last-child{text-align:right;color:var(--terang)}
 .tengah{display:flex;justify-content:space-between;align-items:flex-start;max-width:760px;width:100%;margin:8px auto auto}
-#peta{width:104px;height:104px;border-radius:50%;background:#2a1308cc}
-#info{background:#2a1308cc;border-radius:10px;padding:5px 10px;font-size:14px;max-width:62%}
-#info{display:flex;gap:9px;align-items:center}#info b{display:block;font-size:16px;line-height:1.15;font-weight:800}#muka{flex:none;width:50px;height:50px;border-radius:50%;overflow:hidden;background:#6a2a30;border:2px solid var(--surya)}#muka svg{display:block;width:100%;height:100%}.kelopak{opacity:0}
+#peta{width:104px;height:104px;border-radius:50%;background:#0a1330cc}
+#info{background:#0a1330cc;border-radius:10px;padding:5px 10px;font-size:14px;max-width:62%}
+#info{display:flex;gap:9px;align-items:center}#info b{display:block;font-size:16px;line-height:1.15;font-weight:800}#muka{flex:none;width:50px;height:50px;border-radius:50%;overflow:hidden;background:#4d2a5e;border:2px solid var(--surya)}#muka svg{display:block;width:100%;height:100%}.kelopak{opacity:0}
 #info small{display:block;font-size:13px;color:var(--redup);font-weight:500}
 .kecil{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 .bawah{max-width:760px;width:100%;margin:0 auto;display:grid;gap:8px}
 .baris{display:flex;gap:8px;justify-content:space-between;align-items:flex-end}
-.pilih{display:flex;background:#2a1308cc;border-radius:10px;overflow:hidden}
+.pilih{display:flex;background:#0a1330cc;border-radius:10px;overflow:hidden}
 .pilih button{padding:4px clamp(6px,2vw,12px);font-size:clamp(13px,3.7vw,15px);line-height:1.1}
 .pilih button[aria-pressed=true]{background:var(--terang);color:var(--tua)}
-.aksi{background:#2a1308cc;border-radius:10px;padding:4px 12px;font-size:15px}
+.aksi{background:#0a1330cc;border-radius:10px;padding:4px 12px;font-size:15px}
 .aksi.on{background:var(--surya);color:var(--tua)}
 #serbu:not(:disabled){background:var(--api);animation:denyut 1s infinite alternate}
 .empat{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.empat button{background:#2a1308e6;border-radius:12px;min-height:74px;font-size:19px;font-weight:800;line-height:1.15;padding:6px}
+.empat button{background:#0a1330e6;border-radius:12px;min-height:74px;font-size:19px;font-weight:800;line-height:1.15;padding:6px}
 .empat small,#lawanSikap small{display:block;font-size:13px;font-weight:500;color:var(--redup)}
 .empat button[aria-pressed=true]{background:var(--terang);color:var(--tua)}.empat button[aria-pressed=true] small{color:#5a3c22}
 #lawanSikap{text-align:center}#lawanSikap b{font-size:20px;white-space:normal}#lawanSikap.goyah{background:var(--api)}#lawanSikap.goyah small{color:#fff}
 #lawanSikap i{display:block;height:7px;border-radius:4px;margin-top:6px;background:linear-gradient(90deg,var(--surya) var(--n,0%),#ffffff24 0)}
 @keyframes denyut{to{background:#ff8a4c}}
 .setir{display:flex;gap:8px}
-.setir button{width:76px;height:76px;border-radius:50%;background:#2a1308cc;border:2px solid var(--garis);font-size:30px;line-height:1}
+.setir button{width:76px;height:76px;border-radius:50%;background:#0a1330cc;border:2px solid var(--garis);font-size:30px;line-height:1}
 .setir button.on{background:var(--terang);color:var(--tua)}
-#tembak{width:108px;height:108px;border-radius:50%;background:conic-gradient(var(--warna,#6d7f80) var(--isi,100%),#2a1308 0);display:grid;place-items:center;flex:none}
-#tembak span{width:88px;height:88px;border-radius:50%;background:#2a1308;display:grid;place-content:center;text-align:center;font-weight:800;font-size:18px;line-height:1.05}
+#tembak{width:108px;height:108px;border-radius:50%;background:conic-gradient(var(--warna,#6d7f80) var(--isi,100%),#0a1330 0);display:grid;place-items:center;flex:none}
+#tembak span{width:88px;height:88px;border-radius:50%;background:#0a1330;display:grid;place-content:center;text-align:center;font-weight:800;font-size:18px;line-height:1.05}
 #tembak small{font-size:13px;font-weight:500;color:var(--redup)}
 #tembak.siap{--warna:var(--api)}#tembak.siap span{background:var(--api)}#tembak.siap small{color:#fff}
 @media(min-width:620px) and (min-height:560px){.setir button{width:88px;height:88px}}
@@ -98,7 +98,7 @@ button:disabled{opacity:.38;cursor:default}
 </div>
 
 <style>
-.lembar{position:fixed;left:0;right:0;bottom:0;background:#2a1308f2;padding:20px max(16px,calc(50vw - 360px)) 18px;max-height:78%;overflow-y:auto;touch-action:pan-y}
+.lembar{position:fixed;left:0;right:0;bottom:0;background:#0a1330f2;padding:20px max(16px,calc(50vw - 360px)) 18px;max-height:78%;overflow-y:auto;touch-action:pan-y}
 .lembar button{touch-action:manipulation}
 h1,h2{font:800 clamp(34px,9vw,50px)/1 Alegreya,Georgia,serif;margin:0}
 .lembar p{margin:6px 0 14px;font-weight:500;color:var(--redup);max-width:60ch}

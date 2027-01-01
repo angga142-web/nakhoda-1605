@@ -46,29 +46,29 @@ export function buatPeta(cv, saatKetuk) {
   }
   function gambarDasar() {
     const c = dasar.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const g = c.createLinearGradient(0, 0, W * 0.3, H); g.addColorStop(0, "#1c7f86"); g.addColorStop(1, "#0d5661"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    const g = c.createLinearGradient(0, 0, W * 0.3, H); g.addColorStop(0, "#1390a8"); g.addColorStop(1, "#0c3f78"); c.fillStyle = g; c.fillRect(0, 0, W, H);
     const bentuk = () => { c.beginPath(); for (const p of DARATAN) { for (let i = 0; i < p.length; i += 2) { const [a, b] = P(p[i], p[i + 1]); i ? c.lineTo(a, b) : c.moveTo(a, b); } c.closePath(); } };
     c.lineJoin = "round"; bentuk();
-    for (const [w, k] of [[0.95, "#2f959a66"], [0.55, "#4bb0ae80"], [0.24, "#8fd4c8a0"]]) { c.lineWidth = w * sk; c.strokeStyle = k; c.stroke(); }
-    c.save(); c.translate(0, Math.max(2, sk * 0.1)); bentuk(); c.fillStyle = "#8d6a35"; c.fill(); c.restore();
-    const d = c.createLinearGradient(0, 0, 0, H); d.addColorStop(0, "#9dbb74"); d.addColorStop(0.45, "#c6c47c"); d.addColorStop(1, "#ecc987"); bentuk(); c.fillStyle = d; c.fill(); c.lineWidth = 1; c.strokeStyle = "#5f5230"; c.stroke();
-    for (const [b, l, s] of GUNUNG) { const [a, e] = P(b, l), h = sk * 0.62 * s, w = h * 0.95; c.beginPath(); c.moveTo(a - w, e); c.quadraticCurveTo(a - w * 0.25, e - h * 0.35, a - w * 0.12, e - h); c.lineTo(a + w * 0.12, e - h); c.quadraticCurveTo(a + w * 0.25, e - h * 0.35, a + w, e); c.closePath(); c.fillStyle = "#6f9159"; c.fill(); c.beginPath(); c.moveTo(a, e); c.lineTo(a, e - h); c.lineTo(a + w * 0.12, e - h); c.quadraticCurveTo(a + w * 0.25, e - h * 0.35, a + w, e); c.fillStyle = "#4c6d47"; c.fill(); }
-    const u = P(0, 9.2)[1], v = P(0, 6.6)[1], f = c.createLinearGradient(0, u, 0, v); f.addColorStop(0, "#1a7980"); f.addColorStop(1, "#1a798000"); c.fillStyle = f; c.fillRect(0, u - 14, W, v - u + 14);   // tepi utara data memudar ke laut
+    for (const [w, k] of [[0.95, "#23a6ba66"], [0.55, "#4cc8cc80"], [0.24, "#a6f0e4a0"]]) { c.lineWidth = w * sk; c.strokeStyle = k; c.stroke(); }
+    c.save(); c.translate(0, Math.max(2, sk * 0.1)); bentuk(); c.fillStyle = "#14244f"; c.fill(); c.restore();
+    const d = c.createLinearGradient(0, 0, 0, H); d.addColorStop(0, "#3f9a5c"); d.addColorStop(0.45, "#7dbb62"); d.addColorStop(1, "#d3d977"); bentuk(); c.fillStyle = d; c.fill(); c.lineWidth = 1; c.strokeStyle = "#14244f"; c.stroke();
+    for (const [b, l, s] of GUNUNG) { const [a, e] = P(b, l), h = sk * 0.62 * s, w = h * 0.95; c.beginPath(); c.moveTo(a - w, e); c.quadraticCurveTo(a - w * 0.25, e - h * 0.35, a - w * 0.12, e - h); c.lineTo(a + w * 0.12, e - h); c.quadraticCurveTo(a + w * 0.25, e - h * 0.35, a + w, e); c.closePath(); c.fillStyle = "#2f8560"; c.fill(); c.beginPath(); c.moveTo(a, e); c.lineTo(a, e - h); c.lineTo(a + w * 0.12, e - h); c.quadraticCurveTo(a + w * 0.25, e - h * 0.35, a + w, e); c.fillStyle = "#1a4a5a"; c.fill(); }
+    const u = P(0, 9.2)[1], v = P(0, 6.6)[1], f = c.createLinearGradient(0, u, 0, v); f.addColorStop(0, "#138ca6"); f.addColorStop(1, "#138ca600"); c.fillStyle = f; c.fillRect(0, u - 14, W, v - u + 14);   // tepi utara data memudar ke laut
     c.fillStyle = "#e6f6ee80"; c.textAlign = "center"; c.font = `italic 500 ${Math.max(13, sk * 0.72)}px "Alegreya Sans",sans-serif`;
     for (const [t, b, l] of [["Laut Jawa", 110.3, -4.6], ["Laut Banda", 126.6, -6.4], ["Samudra Hindia", 99.5, -7.6]]) { const [a, e] = P(b, l); c.fillText(t, a, e); }
   }
   function perahu(a, b, s, badan, layar, balik, goyang) {
     x.save(); x.translate(a, b); x.scale(balik ? -s : s, s); x.rotate(goyang);
-    x.fillStyle = "#04212a55"; x.beginPath(); x.ellipse(0, 6, 11, 3, 0, 0, 7); x.fill();
+    x.fillStyle = "#0a133066"; x.beginPath(); x.ellipse(0, 6, 11, 3, 0, 0, 7); x.fill();
     x.fillStyle = badan; x.beginPath(); x.moveTo(-10, 0); x.quadraticCurveTo(-6, 6, 0, 6); x.quadraticCurveTo(8, 6, 12, -2); x.quadraticCurveTo(4, 2, -10, 0); x.fill();
-    x.fillStyle = "#4a2f1a"; x.fillRect(-0.7, -15, 1.4, 17); x.fillStyle = layar; x.beginPath(); x.moveTo(-7, -13); x.lineTo(8, -17); x.quadraticCurveTo(11, -9, 7, -3); x.lineTo(-7, -1); x.quadraticCurveTo(-3, -7, -7, -13); x.fill(); x.restore();
+    x.fillStyle = "#241f45"; x.fillRect(-0.7, -15, 1.4, 17); x.fillStyle = layar; x.beginPath(); x.moveTo(-7, -13); x.lineTo(8, -17); x.quadraticCurveTo(11, -9, 7, -3); x.lineTo(-7, -1); x.quadraticCurveTo(-3, -7, -7, -13); x.fill(); x.restore();
   }
   /** Mawar angin: huruf mata angin tetap, panah menunjuk ke arah angin bertiup dan makin panjang kalau kencang. */
   function mawar(m) {
     const R = 21, a = 36, e = H - 36, s = Math.atan2(m.x, m.y), l = 9 + 9 * m.kuat; x.save(); x.translate(a, e);
-    x.beginPath(); x.arc(0, 0, R + 8, 0, 7); x.fillStyle = "#07262ecc"; x.fill(); x.lineWidth = 1.5; x.strokeStyle = "#d9a441"; x.stroke();
-    x.font = '800 12px "Alegreya Sans",sans-serif'; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#fdf3dc"; for (const [t, i, k] of [["U", 0, -1], ["T", 1, 0], ["S", 0, 1], ["B", -1, 0]]) x.fillText(t, i * R, k * R + 0.5);
-    x.rotate(s); x.strokeStyle = x.fillStyle = "#f7c65a"; x.lineWidth = 3; x.lineCap = "round"; x.beginPath(); x.moveTo(0, l * 0.75); x.lineTo(0, -l * 0.3); x.stroke(); x.beginPath(); x.moveTo(0, -l * 0.85); x.lineTo(5.5, -l * 0.1); x.lineTo(-5.5, -l * 0.1); x.closePath(); x.fill(); x.restore();
+    x.beginPath(); x.arc(0, 0, R + 8, 0, 7); x.fillStyle = "#0a1330cc"; x.fill(); x.lineWidth = 1.5; x.strokeStyle = "#f2a65a"; x.stroke();
+    x.font = '800 12px "Alegreya Sans",sans-serif'; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#f2faf6"; for (const [t, i, k] of [["U", 0, -1], ["T", 1, 0], ["S", 0, 1], ["B", -1, 0]]) x.fillText(t, i * R, k * R + 0.5);
+    x.rotate(s); x.strokeStyle = x.fillStyle = "#ffb25e"; x.lineWidth = 3; x.lineCap = "round"; x.beginPath(); x.moveTo(0, l * 0.75); x.lineTo(0, -l * 0.3); x.stroke(); x.beginPath(); x.moveTo(0, -l * 0.85); x.lineTo(5.5, -l * 0.1); x.lineTo(-5.5, -l * 0.1); x.closePath(); x.fill(); x.restore();
   }
   let akhir = 0;
   function gambar(now, g, ke, maju, tenang) {
@@ -79,18 +79,18 @@ export function buatPeta(cv, saatKetuk) {
     if (!g) return;
     const garis = (j, w, l, d) => { x.beginPath(); j.forEach(([b, t], i) => { const [a, e] = P(b, t); i ? x.lineTo(a, e) : x.moveTo(a, e); }); x.setLineDash(d); x.lineWidth = l; x.strokeStyle = w; x.stroke(); x.setLineDash([]); };
     const dari = g.laut ? g.laut.dari : g.di, sampai = g.laut ? g.laut.ke : ke;
-    if (sampai && sampai !== dari) { const j = jalur(dari, sampai); garis(j, "#07262e90", 5, []); garis(j, "#f7c65a", 2.6, [7, 6]); }
+    if (sampai && sampai !== dari) { const j = jalur(dari, sampai); garis(j, "#0a133090", 5, []); garis(j, "#ffb25e", 2.6, [7, 6]); }
     for (const s of g.saingan) if (s.tiba > g.dunia.hari && s.dari !== s.di) { const [b, l, d] = titik(jalur(s.dari, s.di), (g.dunia.hari - s.berangkat) / (s.tiba - s.berangkat)), [a, e] = P(b, l); perahu(a, e, 0.62, "#5a3a20", "#e9ddc0", d < 0, 0); }
     const { hitungBesar } = { hitungBesar: Math.max(14, Math.min(17, sk * 0.9)) };
     for (const p in LETAK) {
       const [a, e] = P(...ttk(p)), pilih = p === sampai, sini = !g.laut && p === g.di;
-      if (pilih) { x.beginPath(); x.arc(a, e, 13 + (tenang ? 0 : Math.sin(now / 260) * 2.5), 0, 7); x.fillStyle = "#f7c65a55"; x.fill(); }
-      x.beginPath(); x.arc(a, e, 6.5, 0, 7); x.fillStyle = pilih ? "#f7c65a" : sini ? "#e5532d" : "#fdf3dc"; x.fill(); x.lineWidth = 2.5; x.strokeStyle = "#07262e"; x.stroke();
-      const [dx, dy, al] = LABEL[p]; x.font = `800 ${hitungBesar}px "Alegreya Sans",sans-serif`; x.textAlign = al; x.lineWidth = 4; x.lineJoin = "round"; x.strokeStyle = "#07262ecc"; x.strokeText(p, a + dx, e + dy); x.fillStyle = pilih ? "#f7c65a" : "#fdf3dc"; x.fillText(p, a + dx, e + dy);
+      if (pilih) { x.beginPath(); x.arc(a, e, 13 + (tenang ? 0 : Math.sin(now / 260) * 2.5), 0, 7); x.fillStyle = "#ffb25e55"; x.fill(); }
+      x.beginPath(); x.arc(a, e, 6.5, 0, 7); x.fillStyle = pilih ? "#ffb25e" : sini ? "#e5532d" : "#f2faf6"; x.fill(); x.lineWidth = 2.5; x.strokeStyle = "#0a1330"; x.stroke();
+      const [dx, dy, al] = LABEL[p]; x.font = `800 ${hitungBesar}px "Alegreya Sans",sans-serif`; x.textAlign = al; x.lineWidth = 4; x.lineJoin = "round"; x.strokeStyle = "#0a1330cc"; x.strokeText(p, a + dx, e + dy); x.fillStyle = pilih ? "#ffb25e" : "#f2faf6"; x.fillText(p, a + dx, e + dy);
     }
     mawar(m);
     const j = g.laut ? titik(jalur(g.laut.dari, g.laut.ke), maju) : [...ttk(g.di), 1], [a, e] = P(j[0], j[1]);
-    perahu(a + (g.laut ? 0 : 17), e + (g.laut ? 0 : 3), 1.25, "#7a2417", "#f7c65a", j[2] < 0, tenang ? 0 : Math.sin(now / 420) * 0.07);
+    perahu(a + (g.laut ? 0 : 17), e + (g.laut ? 0 : 3), 1.25, "#7a2417", "#ffb25e", j[2] < 0, tenang ? 0 : Math.sin(now / 420) * 0.07);
   }
   cv.onclick = (ev) => { const r = cv.getBoundingClientRect(), a = ev.clientX - r.left, e = ev.clientY - r.top; let t = null, d = 46; for (const p in LETAK) { const [b, l] = P(...ttk(p)), s = Math.hypot(a - b, e - l); if (s < d) { d = s; t = p; } } if (t) saatKetuk(t); };
   const mata = new ResizeObserver(ukur); mata.observe(cv); ukur(); document.fonts?.ready.then(ukur);

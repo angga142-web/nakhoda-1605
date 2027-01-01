@@ -1,6 +1,20 @@
 // Semua bentuk 3D dibuat dari kode. Tidak ada aset luar.
 const T = window.THREE;
 
+/* ---------- gaya lukis: cahaya bertingkat dan sapuan kuas untuk semua MeshLambertMaterial ---------- */
+{
+  const C = T.ShaderChunk;
+  C.common += "\nvarying vec3 vCat;";
+  C.begin_vertex += "\nvCat=position*vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));";
+  C.lights_lambert_pars_fragment = `float acakCat(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+    float kuas(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(acakCat(i),acakCat(i+vec3(1,0,0)),f.x),mix(acakCat(i+vec3(0,1,0)),acakCat(i+vec3(1,1,0)),f.x),f.y),mix(mix(acakCat(i+vec3(0,0,1)),acakCat(i+vec3(1,0,1)),f.x),mix(acakCat(i+vec3(0,1,1)),acakCat(i+vec3(1,1,1)),f.x),f.y),f.z);}
+    float tingkat(float d){return smoothstep(.02,.14,d)*.5+smoothstep(.42,.56,d)*.5;}
+  ` + C.lights_lambert_pars_fragment.replace(/saturate\(\s*dot\(\s*geometryNormal,\s*directLight\.direction\s*\)\s*\)/, "tingkat(dot(geometryNormal,directLight.direction))");
+  C.lights_lambert_fragment += "\n{float jr=smoothstep(45.,110.,length(vViewPosition));float k=mix(kuas(vCat*vec3(.9,2.6,.9))*.6+kuas(vCat*vec3(3.1,.8,3.1)+7.)*.4,kuas(vCat*vec3(.07,.16,.07)+3.),jr);k=mix(k,.5,smoothstep(220.,600.,length(vViewPosition)));material.diffuseColor*=.8+.4*smoothstep(.3,.7,k);\n#if NUM_HEMI_LIGHTS > 0\nvec3 u=hemisphereLights[0].skyColor;u/=max(max(u.r,u.g),max(u.b,.001));vec3 w=material.diffuseColor;float l=dot(w,vec3(.3,.55,.15)),j=smoothstep(.12,.45,w.r-max(w.g,w.b)*1.15);material.diffuseColor=mix(w,l*pow(u,vec3(2.4))*1.9,.5*(1.-j*.8));\n#endif\n}";
+}
+/** Warna laut lepas: langit atas, cakrawala, dan air. */
+export const LEPAS = { atas: "#0a4a8c", bawah: "#8fe3dc", air: "#0d7f97" };
+
 /* ---------- ombak: rumus yang sama dipakai shader dan goyangan kapal ---------- */
 const OMBAK = [[0.021, 0.013, 0.9, 0.75], [-0.017, 0.031, 1.2, 0.5], [0.047, -0.035, 1.7, 0.26], [0.09, 0.07, 2.4, 0.12]];
 export const tinggiAir = (x, z, t) => OMBAK.reduce((a, [p, q, w, h]) => a + Math.sin(x * p + z * q + t * w) * h, 0);
@@ -11,11 +25,11 @@ export function buatLaut(warnaKabut) {
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i) / 1300, z = p.getZ(i) / 1300; p.setX(i, x * Math.abs(x) * 1300 * 0.85 + x * 195); p.setZ(i, z * Math.abs(z) * 1300 * 0.85 + z * 195); }
   const m = new T.ShaderMaterial({
-    uniforms: { t: { value: 0 }, geser: { value: new T.Vector2() }, kabut: { value: new T.Color(warnaKabut) }, surya: { value: new T.Vector3(0.5, 0.2, -0.8).normalize() } },
+    uniforms: { t: { value: 0 }, geser: { value: new T.Vector2() }, kabut: { value: new T.Color(warnaKabut) }, air: { value: new T.Color(LEPAS.air) }, surya: { value: new T.Vector3(0.5, 0.2, -0.8).normalize() } },
     vertexShader: `uniform float t;uniform vec2 geser;varying vec3 w;varying float h;
       void main(){vec3 p=position;vec2 q=p.xz+geser;h=${OMBAK.map(([a, b, c, d]) => `sin(q.x*${a.toFixed(4)}+q.y*${b.toFixed(4)}+t*${c.toFixed(2)})*${d.toFixed(2)}`).join("+")};
       p.y=h*smoothstep(1100.,500.,length(p.xz));w=vec3(q.x,p.y,q.y);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
-    fragmentShader: `uniform float t;uniform vec3 kabut,surya;varying vec3 w;varying float h;
+    fragmentShader: `uniform float t;uniform vec3 kabut,surya,air;varying vec3 w;varying float h;
       float hs(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y*1.7);}
       float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
       const mat2 R=mat2(.8,.6,-.6,.8);
@@ -24,12 +38,12 @@ export function buatLaut(warnaKabut) {
       vec2 q=w.xz;float k=1./(1.+d*.005),e=.5,r0=r(q);
       vec3 n=normalize(vec3((r0-r(q+vec2(e,0)))*1.1*k,1.,(r0-r(q+vec2(0,e)))*1.1*k));
       float f=pow(1.-max(dot(n,v),0.),3.5);
-      vec3 dalam=mix(vec3(.02,.22,.27),vec3(.05,.42,.43),smoothstep(-1.2,1.5,h));
-      vec3 c=mix(dalam,mix(vec3(.95,.66,.42),kabut,.45),f*.75);
+      float g=h*.5+r0*.9;vec3 dalam=mix(air*.28+vec3(.0,.006,.03),air*.62,smoothstep(.1,.35,g));dalam=mix(dalam,air,smoothstep(1.,1.22,g)*.75);
+      vec3 c=mix(dalam,mix(air,kabut,.42),smoothstep(.08,.6,f)*.8);
       float s=max(dot(reflect(-surya,n),v),0.);
-      c+=vec3(1.,.78,.45)*(pow(s,220.)*1.6+pow(s,24.)*.22);
+      c+=vec3(1.,.82,.55)*(smoothstep(.55,.75,pow(s,90.))*.8+pow(s,18.)*.2);
       c=mix(c,vec3(.93,.97,.92),smoothstep(2.15,2.6,h*.75+r0)*.5*k);
-      gl_FragColor=vec4(mix(c,kabut,smoothstep(350.,1150.,d)),1.);
+      gl_FragColor=vec4(mix(c,kabut,smoothstep(120.,950.,d)),1.);
       #include <colorspace_fragment>
       }`,
   });
@@ -42,11 +56,18 @@ export function buatLangit(atas, bawah, surya) {
     uniforms: { a: { value: new T.Color(atas) }, b: { value: new T.Color(bawah) }, s: { value: surya } },
     vertexShader: "varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
     fragmentShader: `uniform vec3 a,b,s;varying vec3 d;
-      float n(vec2 p){return sin(p.x)*sin(p.y);}
+      float hs(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y*1.7);}
+      float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
+      float f2(vec2 p){return nn(p)*.55+nn(p*2.1+5.)*.28+nn(p*vec2(3.,6.))*.17;}
       void main(){vec3 e=normalize(d);float y=max(e.y,0.);vec3 c=mix(b,a,pow(y,.55));
-      float q=max(dot(e,s),0.);c+=vec3(1.,.62,.3)*pow(q,9.)*.45+vec3(1.,.93,.75)*smoothstep(.9985,.9991,q);
-      vec2 u=e.xz/(y+.12);float w=n(u*1.1+1.)+n(u.yx*2.3)*.5+n(u*4.9)*.25+n(u.yx*9.)*.12;
-      c=mix(c,vec3(1.,.86,.7),smoothstep(.45,1.2,w)*smoothstep(.03,.25,y)*.6);
+      float q=max(dot(e,s),0.);c+=vec3(1.,.72,.4)*pow(q,5.)*.5+vec3(1.,.95,.82)*smoothstep(.9975,.9985,q);
+      // awan bertumpuk seperti sapuan kuas: tepi atas tegas, bawahnya larut ke warna langit
+      vec2 u=vec2(atan(e.x,-e.z)*3.,y*9.);float w=f2(u*vec2(.7,.55)+3.),v=f2(u*vec2(1.6,1.2)+11.);
+      float pita=smoothstep(.03,.14,y)*smoothstep(.75,.3,y);
+      c=mix(c,mix(b,vec3(1.),.45),smoothstep(.5,.6,w)*pita*.55);c=mix(c,mix(a,b,.55),smoothstep(.56,.62,v)*pita*.4);
+      // berkas cahaya dari matahari
+      vec3 k=normalize(cross(s,vec3(0,1,0))),j=cross(k,s);float z=atan(dot(e,j),dot(e,k));
+      c+=mix(b,vec3(1.,.95,.8),.5)*smoothstep(.45,.8,nn(vec2(z*9.,2.)))*smoothstep(.2,.95,q)*(1.-smoothstep(.97,1.,q))*.16;
       gl_FragColor=vec4(c,1.);
       #include <colorspace_fragment>
       }`,
@@ -67,10 +88,10 @@ export function buatPulau() {
     const m = new T.Mesh(k, new T.MeshLambertMaterial({ color: warna, fog: false }));
     m.position.set(Math.sin(sudut) * jauh, h / 2 - 6, -Math.cos(sudut) * jauh); g.add(m);
   };
-  bukit(0.25, 1250, 420, 330, "#6f8f8c", true);
-  bukit(0.62, 1150, 260, 90, "#5f8a7c"); bukit(-0.15, 1180, 200, 70, "#66907f");
-  bukit(2.6, 1200, 380, 120, "#7a9a92"); bukit(2.95, 1240, 240, 170, "#86a29c");
-  bukit(4.4, 1200, 330, 100, "#7f9c90"); bukit(4.75, 1260, 200, 60, "#8aa59b");
+  bukit(0.25, 1250, 420, 330, "#4f9db4", true);
+  bukit(0.62, 1150, 260, 90, "#2f7f93"); bukit(-0.15, 1180, 200, 70, "#3a8a9c");
+  bukit(2.6, 1200, 380, 120, "#56a3b6"); bukit(2.95, 1240, 240, 170, "#68b0c0");
+  bukit(4.4, 1200, 330, 100, "#4f9db4"); bukit(4.75, 1260, 200, 60, "#68b0c0");
   return g;
 }
 
@@ -123,8 +144,8 @@ const mat = (w, x = {}) => new T.MeshLambertMaterial({ color: w, ...x });
 
 export function buatKapal(t) {
   const G = new T.Group(), L = t.panjang, B = t.lebar, voc = t.pihak === "voc", H = voc ? B * 0.72 + 1 : B * 0.5 + 0.9;
-  const o = voc ? { haluan: 0.5, buritan: 1.05, lancip: 2.4, bulat: false, dasar: "#4a3323", pita: "#c98f3c", bibir: "#2b1d14" }
-    : { haluan: 1.25, buritan: 0.95, lancip: 1.8, bulat: true, dasar: "#6b3f22", pita: t.meriam > 10 ? "#a5331f" : "#8a5a2e", bibir: "#f0d9a4" };
+  const o = voc ? { haluan: 0.5, buritan: 1.05, lancip: 2.4, bulat: false, dasar: "#33304a", pita: "#d98a3c", bibir: "#1a1a33" }
+    : { haluan: 1.25, buritan: 0.95, lancip: 1.8, bulat: true, dasar: "#5c3440", pita: t.meriam > 10 ? "#d8452e" : "#c26a3c", bibir: "#f0d9a4" };
   const b = lambung(L, B, H, o);
   G.add(new T.Mesh(b.g, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })), new T.Mesh(b.d, mat("#b98d58", { side: T.DoubleSide })));
   const kotak = (w, h, d, x, y, z, warna, ke = G) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat(warna)); m.position.set(x, y, z); ke.add(m); return m; };

@@ -7,10 +7,12 @@ export function buatDermaga(cv, M) {
   const T = window.THREE, mesin = new T.WebGLRenderer({ canvas: cv, antialias: true }), adegan = new T.Scene(), cam = new T.PerspectiveCamera(38, 1, 0.5, 2400);
   let rasio = Math.min(devicePixelRatio, 1.75), lambat = 0; mesin.setPixelRatio(rasio); mesin.shadowMap.enabled = true; mesin.shadowMap.type = T.PCFSoftShadowMap;
   const mat = (c, x = {}) => new T.MeshLambertMaterial({ color: c, side: T.DoubleSide, ...x });
-  adegan.fog = new T.Fog("#f3c594", 260, 1100);
-  const surya = new T.Vector3(-0.45, 0.3, -0.75).normalize(), laut = M.buatLaut("#f3c594"), langit = M.buatLangit("#2f86a0", "#f3c594", surya), pulau = M.buatPulau(), jauh = new T.Group(); jauh.add(langit, pulau); adegan.add(jauh, laut);
-  const sinar = new T.DirectionalLight("#ffe2b4", 2.6), rata = new T.HemisphereLight("#dcecf0", "#5d6a58", 2); sinar.castShadow = true; sinar.shadow.mapSize.set(1024, 1024); sinar.shadow.bias = -0.0006; sinar.shadow.normalBias = 0.08; adegan.add(sinar, sinar.target, rata);
+  adegan.fog = new T.Fog(M.LEPAS.bawah, 60, 520);
+  const surya = new T.Vector3(-0.45, 0.3, -0.75).normalize(), laut = M.buatLaut(M.LEPAS.bawah), langit = M.buatLangit(M.LEPAS.atas, M.LEPAS.bawah, surya), pulau = M.buatPulau(), jauh = new T.Group(); jauh.add(langit, pulau); adegan.add(jauh, laut);
+  const sinar = new T.DirectionalLight("#ffd9a0", 3.7), rata = new T.HemisphereLight("#a9dcec", "#1a2a86", 1.45); sinar.castShadow = true; sinar.shadow.mapSize.set(1024, 1024); sinar.shadow.bias = -0.0016; sinar.shadow.normalBias = 0.22; adegan.add(sinar, sinar.target, rata);
   const efek = M.buatEfek(adegan);
+  /** Satu warna menguasai satu tempat: langit, kabut, air, dan teduhnya ikut. */
+  const warnai = (atas, bawah, air, teduh) => { langit.material.uniforms.a.value.set(atas); langit.material.uniforms.b.value.set(bawah); laut.material.uniforms.kabut.value.set(bawah); laut.material.uniforms.air.value.set(air); adegan.fog.color.set(bawah); rata.color.set(teduh).lerp(new T.Color("#ffffff"), 0.18); };
   const taruh = (ke, geo, warna, x, y, z, x2) => { const m = new T.Mesh(geo, typeof warna === "string" ? mat(warna, x2) : warna); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; ke.add(m); return m; };
   const kotak = (ke, w, h, d, warna, x, y, z) => taruh(ke, new T.BoxGeometry(w, h, d), warna, x, y, z), tabung = (ke, a, b, h, warna, x, y, z, n = 10) => taruh(ke, new T.CylinderGeometry(a, b, h, n), warna, x, y, z);
   const orang = (ke, baju, ikat, x, y, z) => { const o = new T.Group(); tabung(o, 0.2, 0.27, 0.75, "#5b3b57", 0, 0.38, 0, 8); taruh(o, new T.CapsuleGeometry(0.22, 0.42, 3, 8), baju, 0, 1, 0); taruh(o, new T.SphereGeometry(0.17, 10, 8), "#8a5636", 0, 1.52, 0); tabung(o, 0.18, 0.19, 0.1, ikat, 0, 1.6, 0); o.position.set(x, y, z); ke.add(o); return o; };
@@ -40,13 +42,13 @@ export function buatDermaga(cv, M) {
     for (let i = 0; i < 9; i++) { const z = (i - 4) * 5.4 + a(i + 11) * 2, x = tepi + 2.6 + a(i + 12) * 1.6; i % 3 ? kotak(kota, 1, 0.9, 1, ["#a57743", "#8a5a2e"][i % 2], x, y + 0.45, z) : tabung(kota, 0.45, 0.45, 1, "#9a6b38", x, y + 0.5, z, 12); }
     for (let i = 0; i < 9; i++) pejalan.push({ o: orang(kota, r.kain[i % 4], r.kain[(i + 2) % 4], tepi + 3.6 + (i % 3) * 0.9, y, (i - 4) * 6), v: (i % 2 ? 1 : -1) * (0.7 + a(i) * 0.7), z: (i - 4) * 6 });
     const b = new T.ConeGeometry(1, 1, 26, 5), p = b.attributes.position; for (let i = 0; i < p.count; i++) { const s = 1 + 0.15 * Math.sin(Math.atan2(p.getZ(i), p.getX(i)) * 5); p.setX(i, p.getX(i) * s); p.setZ(i, p.getZ(i) * s); } b.computeVertexNormals();
-    [[95, -70, 75, 34, 0], [120, 30, 95, 46, 1], [88, 95, 60, 24, 0]].forEach(([x, z, w, h, k]) => { const m = taruh(kota, b, r.bukit[k], tepi + x, h / 2 - 2, z); m.scale.set(w, h, w); m.castShadow = false; });
+    [[105, -70, 75, 24, 1], [150, 30, 105, 38, 0], [98, 95, 60, 18, 1]].forEach(([x, z, w, h, k]) => { const m = taruh(kota, b, r.bukit[k], tepi + x, h / 2 - 2, z); m.scale.set(w, h, w); m.castShadow = false; });
   }
 
   /* ---------- kapal dan alat di geladaknya ---------- */
   let kapal = null, idKapal = "", alat = {}, kunciAlat = "", kait = {}, geladak = null, buih = 0, dayung = [];
   const L = () => kapal.L, t = () => P.KAPAL[idKapal];
-  function bangunKapal(id) { if (kapal) buang(kapal.G); idKapal = id; kapal = M.buatKapal(P.KAPAL[id]); kapal.k = { x: 0, y: 0, h: 0, v: 0, putar: 0, lambung: t().lambung, layar: 100, kru: t().kru, naik: 0 }; dayung = []; kapal.G.traverse((m) => { if (m.name === "d") dayung.push(m); if (m.isMesh) m.castShadow = m.receiveShadow = true; }); adegan.add(kapal.G); kunciAlat = ""; kota && (namaKota = ""); }
+  function bangunKapal(id) { if (kapal) buang(kapal.G); idKapal = id; kapal = M.buatKapal(P.KAPAL[id]); kapal.k = { x: 0, y: 0, h: 0, v: 0, putar: 0, lambung: t().lambung, layar: 100, kru: t().kru, naik: 0 }; dayung = []; kapal.G.traverse((m) => { if (m.name === "d") dayung.push(m); if (m.isMesh) { m.castShadow = true; m.receiveShadow = !m.material.map && !m.material.vertexColors; } }); adegan.add(kapal.G); kunciAlat = ""; kota && (namaKota = ""); }
   function bangunAlat(k) {
     if (geladak) { kapal.G.remove(geladak); geladak.traverse((m) => m.geometry?.dispose()); } geladak = new T.Group(); kapal.G.add(geladak);
     const B = t().lebar, s = Math.min(1.5, Math.max(0.72, B / 6)), y = kapal.H * 0.44, grup = (x, z) => { const o = new T.Group(); o.position.set(x, y, z); o.scale.setScalar(s); geladak.add(o); return o; };
@@ -106,16 +108,17 @@ export function buatDermaga(cv, M) {
       }
       lambat += ((dt > 0.03 && dt < 0.3 ? 1 : 0) - lambat) * 0.03; if (lambat > 0.6 && rasio > 0.7) { rasio *= 0.8; lambat = 0; mesin.setPixelRatio(rasio); ukur(); if (rasio < 1) mesin.shadowMap.autoUpdate = false; }
       if (s.kapal !== idKapal) bangunKapal(s.kapal); if (k !== kunciAlat) { kunciAlat = k; bangunAlat(s.tingkat); } const tepi = t().lebar / 2 + 2.2;
-      if (!s.laut && s.kota !== namaKota) { namaKota = s.kota; bangunKota(s.kota, tepi); const r = warnaKota(s.kota); langit.material.uniforms.a.value.set(r.langit[0]); langit.material.uniforms.b.value.set(r.langit[2]); laut.material.uniforms.kabut.value.set(r.langit[2]); adegan.fog.color.set(r.langit[2]); }
-      if (s.laut !== dilaut) { dilaut = s.laut; sudut = naik = 0; if (s.laut) { langit.material.uniforms.a.value.set("#2f86a0"); langit.material.uniforms.b.value.set("#f3c594"); laut.material.uniforms.kabut.value.set("#f3c594"); adegan.fog.color.set("#f3c594"); namaKota = ""; } }
+      if (!s.laut && s.kota !== namaKota) { namaKota = s.kota; bangunKota(s.kota, tepi); const r = warnaKota(s.kota); warnai(r.langit[0], r.langit[2], r.air, r.langit[1]); }
+      if (s.laut !== dilaut) { dilaut = s.laut; sudut = naik = 0; if (s.laut) { warnai(M.LEPAS.atas, M.LEPAS.bawah, M.LEPAS.air, "#8fd6e6"); namaKota = ""; } }
       if (kota) kota.visible = !s.laut; waktu += dt * (s.laut ? 1 : 0.55); if (s.laut) jalan += dt * 7 * s.laju; else jalan = 0;
       const z = -jalan, K = kapal.k, G = kapal.G, l = L(); dayung.forEach((m) => { m.visible = s.laut; }); K.y = -z; K.v = s.laut ? 7 : 0; K.naik = s.laut || suasana === "kapal" ? 2 : 0; K.kru = Math.max(1, Math.min(t().kru, s.kru)); K.lambung = (t().lambung * s.lambung) / 100; K.layar = s.layar; kapal.perbarui(K, s.laut ? s.angin : 0.6, waktu, dt, 0);
       jauh.position.set(0, 0, z); laut.position.set(0, 0, z); laut.material.uniforms.geser.value.set(0, z); laut.material.uniforms.t.value = waktu;
       for (const p of pejalan) { p.z += p.v * dt; if (Math.abs(p.z) > 34) p.v = -p.v; p.o.position.z = p.z; p.o.rotation.y = p.v > 0 ? 0 : Math.PI; p.o.position.y = 2.2 + Math.abs(Math.sin(waktu * 9 + p.v * 9)) * 0.07; }
       if (alat.tukang) alat.tukang.rotation.x = Math.sin(waktu * 7) * 0.16;
       // kamera dari sisi laut, sedikit dari haluan, mundur sampai seluruh kapal masuk
-      if (!pegang) { putar *= 1 - Math.min(1, dt * 4); sudut += putar; } const az = (s.laut ? -0.95 : -0.98) + sudut + (suasana === "kapal" ? -0.2 + Math.sin(waktu * 0.35) * 0.55 : Math.sin(waktu * 0.12) * 0.04), pamer = suasana === "kapal", el = (pamer ? 0.2 : 0.42) + naik, lebar = 2 * Math.atan(Math.tan((cam.fov * Math.PI) / 360) * cam.aspect), d = Math.max((l * 0.56) / Math.tan(Math.min(lebar, 0.9) / 2), l * (pamer ? (l < 18 ? 1.62 : 1.32) : cam.aspect > 1.3 ? 1.5 : 1.2)) + (pamer ? 1 : 4);
-      cam.position.set(Math.sin(az) * Math.cos(el) * d, Math.sin(el) * d + 1, z - Math.cos(az) * Math.cos(el) * d); if (suasana === "kota") { const jauh = Math.max(46, 30 / cam.aspect), q = -1.2 + sudut * 0.5 + Math.sin(waktu * 0.1) * 0.05; cam.position.set(tepi + 8 + Math.sin(q) * jauh, 20 + naik * 30 + jauh * 0.2, -Math.cos(q) * jauh); cam.lookAt(tepi + 8, 3, 0); } else cam.lookAt(0, l * (pamer ? (l < 18 ? 0.42 : 0.33) : H > 300 && H < 520 ? 0.07 : 0.17), z);      // layar pendek: kapal naik sedikit supaya lautnya kelihatan
+      if (!pegang) { putar *= 1 - Math.min(1, dt * 4); sudut += putar; } const az = (s.laut ? -0.95 : -0.98) + sudut + (suasana === "kapal" ? -0.2 + Math.sin(waktu * 0.35) * 0.55 : Math.sin(waktu * 0.12) * 0.04), pamer = suasana === "kapal", el = (pamer ? 0.11 : 0.215) + naik, lebar = 2 * Math.atan(Math.tan((cam.fov * Math.PI) / 360) * cam.aspect), d = Math.max((l * 0.56) / Math.tan(Math.min(lebar, 0.9) / 2), l * (pamer ? (l < 18 ? 1.62 : 1.32) : cam.aspect > 1.3 ? 1.5 : 1.2)) + (pamer ? 1 : 4);
+      cam.position.set(Math.sin(az) * Math.cos(el) * d, Math.sin(el) * d + 1, z - Math.cos(az) * Math.cos(el) * d); if (suasana === "kota") { const jauh = Math.max(46, 30 / cam.aspect), q = -1.2 + sudut * 0.5 + Math.sin(waktu * 0.1) * 0.05; cam.position.set(tepi + 8 + Math.sin(q) * jauh, 9 + naik * 30 + jauh * 0.12, -Math.cos(q) * jauh); cam.lookAt(tepi + 8, 7, 0); } else cam.lookAt(0, l * (pamer ? (l < 18 ? 0.42 : 0.33) : H > 300 && H < 520 ? 0.07 : 0.17), z);      // layar pendek: kapal naik sedikit supaya lautnya kelihatan
+      const dk = suasana === "kota" ? 60 : d; adegan.fog.near = dk * 1.05; adegan.fog.far = dk + 230;      // benda jauh melebur ke warna langit
       sinar.position.set(-40, 62, z - 26); sinar.target.position.set(4, 0, z); const c = sinar.shadow.camera, j = l * 0.9 + 14; if (c.right !== j) { c.left = c.bottom = -j; c.right = c.top = j; c.far = 190; c.updateProjectionMatrix(); }
       G.updateMatrixWorld(); if (Math.random() < dt * 5) { v1.copy(kait.dapur); v1.y -= 1.6; G.localToWorld(v1); efek.lepas(v1, v2.set(acak(0.3), 1.5, s.laut ? 2.5 : 0.3), "#efe8dc", 1.9, 0.35, 1.7, 0.4, -0.25); }
       if (s.laut && Math.random() < dt * 16) { buih = -buih || 1; efek.lepas(v1.set(buih * t().lebar * 0.42, 0.6, z - l * 0.36 + acak(1)), v2.set(buih * 1.7, 1.1, 4), "#f4fbf7", 1.1, 0.4, 2.1, 0.55, 2.4); }

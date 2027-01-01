@@ -30,7 +30,7 @@ const teksUji = () => `Nakhoda 1605, catatan main\n${Object.entries(muatUji()).m
 
 /* ---------- kabar singkat ---------- */
 function kabar(t, buruk) {
-  if (!t) return; const d = document.createElement("div"); d.textContent = t; if (buruk) d.style.background = "#ffd2c2"; $("kabar").append(d);
+  if (!t) return; const d = document.createElement("div"); d.textContent = t; if (buruk) d.style.background = "#7a2a3a"; $("kabar").append(d);
   while ($("kabar").children.length > 3) $("kabar").firstChild.remove(); setTimeout(() => d.remove(), 2600 + t.length * 28);
 }
 function kabarkan() {
@@ -54,7 +54,7 @@ function gambarRute() {
   const r = $("rute");
   if (g.laut) {
     const v = g.laut, h = g.dunia.hari - v.berangkat;
-    r.innerHTML = `<div><b>${v.ke}, sampai <span id="sisa">${jamSisa()}</span></b><br><small>Hari ke-${h}, ${G.anginKe(g, v.ke, v.dari)}${v.tunda ? ", tertahan" : ""}</small><div class="jejak" style="--n:${maju() * 100}%"></div></div><button data-a="mudi">Kemudi<small style="display:block;line-height:1;color:#6b4a26">${namaMudi()}</small></button><button data-a="lewati">Lewati<small style="display:block;line-height:1;color:#6b4a26">1 token, punya ${g.token}</small></button>`; return;
+    r.innerHTML = `<div><b>${v.ke}, sampai <span id="sisa">${jamSisa()}</span></b><br><small>Hari ke-${h}, ${G.anginKe(g, v.ke, v.dari)}${v.tunda ? ", tertahan" : ""}</small><div class="jejak" style="--n:${maju() * 100}%"></div></div><button data-a="mudi">Kemudi<small style="display:block;line-height:1;color:var(--redup)">${namaMudi()}</small></button><button data-a="lewati">Lewati<small style="display:block;line-height:1;color:var(--redup)">1 token, punya ${g.token}</small></button>`; return;
   }
   const dipeta = u.atas === "peta", kurang = butuhBekal(), tutup = u.ke && G.tutup(g, u.ke), tahan = u.ke ? G.hariTertahan(g, u.ke) : 0;
   const ket = u.ke ? `<div><b>${u.ke}</b>, ${tutup ? "ditutup" : `${G.lama(g, u.ke)} hari${kurang > 0 ? `, bekal ${rp(Math.max(1, kurang * G.HARGA_BEKAL))}` : ""}`}<br><small>${tahan ? `<span class="tahan">+${tahan} hari ${G.anginKe(g, u.ke)}</span>` : G.anginKe(g, u.ke)}, bahaya ${G.bahaya(g, u.ke)}</small></div>` : `<div><b>Mau ke mana?</b><br><small>${dipeta ? "Ketuk pelabuhan di peta" : `Lo di ${g.di}`}</small></div>`;
@@ -122,7 +122,7 @@ function pasar() {
 /* ---------- palka: semua barang pemain, di kapal dan di gudang ---------- */
 function palka() {
   const cap = G.KAPAL_DAGANG[g.kapal].muatan, darat = !g.laut, isi = G.BARANG.filter((b) => g.palka[b]), titip = g.kontrak.filter((k) => k.jenis !== "pesanan"), gudang = G.PELABUHAN.filter((p) => g.gudang[p]);
-  const bagian = [["Dagangan", G.muatDagang(g), "#c9882b"], ["Titipan", G.muatKontrak(g), "#1b6a72"], ["Meriam", g.meriam * G.BERAT_MERIAM, "#4a4f55"], ["Bekal", g.bekal * G.BERAT_BEKAL, "#6f8f3c"]].filter((x) => x[1] >= 0.05);
+  const bagian = [["Dagangan", G.muatDagang(g), "#f2a65a"], ["Titipan", G.muatKontrak(g), "#2fb6c4"], ["Meriam", g.meriam * G.BERAT_MERIAM, "#8d9ab8"], ["Bekal", g.bekal * G.BERAT_BEKAL, "#6f8f3c"]].filter((x) => x[1] >= 0.05);
   const barang = (b, x, ket, tombol) => `<div class="kartu sisi"><span class="nama">${ikonBarang(b)}<span><b>${besar(b)}, ${ton(x.ton)}</b><br><small>${ket}</small></span></span>${tombol}</div>`;
   return `<div class="kartu"><div class="sisi"><b>${kapalku().nama} muat ${cap} ton</b><small>${ton(Math.max(0, G.ruang(g)))} kosong</small></div><div class="muatan">${bagian.map(([, n, w]) => `<i style="width:${Math.min(100, (n / cap) * 100)}%;background:${w}"></i>`).join("")}</div><div class="legenda">${bagian.map(([n, x, w]) => `<span><i style="background:${w}"></i>${n} ${ton(x)}</span>`).join("")}</div></div>
   <h3>Dagangan di kapal</h3>${isi.length ? isi.map((b) => { const x = g.palka[b], modal = `Modal ${rp(x.biaya)} perak`; if (!darat || G.tutup(g, g.di)) return barang(b, x, modal, ""); const h = G.kutipJual(g, b, x.ton), l = h - x.biaya; return barang(b, x, `${modal}. Laku ${rp(h)} di sini, <b class="${l >= 0 ? "plus" : "minus"}">${l >= 0 ? "untung" : "rugi"} ${rp(Math.abs(l))}</b>${g.gelap[b] ? `<br><span class="minus">Selundupan</span>` : ""}`, `<button data-a="pasarkan:jual:${b}">Jual</button>`); }).join("") : `<p class="redup">Belum ada. Barang yang lo beli di pasar masuk ke sini.</p>${darat ? `<button data-a="tab:pasar" style="width:100%">Ke pasar</button>` : ""}`}
@@ -216,7 +216,7 @@ function laut() {
   }
   return `<div class="dasbor"><div>${dial("Bekal", Math.min(100, G.hariBekal(g) * 5), `${Math.floor(G.hariBekal(g))} hr`)}${dial("Semangat", g.semangat, Math.round(g.semangat))}</div><div></div><div>${dial("Lambung", g.lambung, Math.round(g.lambung))}${dial("Layar", g.layar, Math.round(g.layar))}</div></div>`;
 }
-const dial = (n, v, t) => `<div class="dial"><svg viewBox="0 0 94 66" aria-hidden="true"><path d="M5 60a42 42 0 0 1 84 0v3H5z" fill="#c98a2c"/><path d="M9 59a38 38 0 0 1 76 0v1H9z" fill="#f6e7bf"/><g fill="none" stroke-width="7"><path d="M15 59a32 32 0 0 1 9.4-22.6" stroke="#b8402a"/><path d="M24.4 36.4A32 32 0 0 1 47 27" stroke="#dba33e"/><path d="M47 27a32 32 0 0 1 32 32" stroke="#4f9d55"/></g><path d="M45 59L47 27l2 32z" fill="#2d170a" transform="rotate(${-88 + Math.max(0, Math.min(100, v)) * 1.76} 47 59)"/><circle cx="47" cy="59" r="4.5" fill="#8a5a2c"/></svg>${n} <b>${t}</b></div>`;
+const dial = (n, v, t) => `<div class="dial"><svg viewBox="0 0 94 66" aria-hidden="true"><path d="M5 60a42 42 0 0 1 84 0v3H5z" fill="#f2a65a"/><path d="M9 59a38 38 0 0 1 76 0v1H9z" fill="#122146"/><g fill="none" stroke-width="7"><path d="M15 59a32 32 0 0 1 9.4-22.6" stroke="#b8402a"/><path d="M24.4 36.4A32 32 0 0 1 47 27" stroke="#dba33e"/><path d="M47 27a32 32 0 0 1 32 32" stroke="#4f9d55"/></g><path d="M45 59L47 27l2 32z" fill="#eaf6f4" transform="rotate(${-88 + Math.max(0, Math.min(100, v)) * 1.76} 47 59)"/><circle cx="47" cy="59" r="4.5" fill="#8a5a2c"/></svg>${n} <b>${t}</b></div>`;
 const maju = () => (g?.laut ? 1 - Math.max(0, g.laut.sisa) / g.laut.total : 0);
 
 /* ---------- latar ---------- */

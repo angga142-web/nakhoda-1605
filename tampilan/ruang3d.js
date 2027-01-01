@@ -24,9 +24,12 @@ export function buatRuang(T, { taruh, kotak, tabung, orang, keranjang, atap }) {
     for (let i = 0; i < 4; i++) kotak(adegan, w, 0.18, 0.2, r.tiang, 0, h - 0.1, z + 0.5 + i * 1.6);
     for (const s of [-1, 1]) { kotak(adegan, 0.12, jh + 0.2, 0.3, r.kayu, x0 + s * jw / 2, y0, z); kotak(adegan, jw + 0.3, 0.12, 0.3, r.kayu, x0, y0 + s * jh / 2, z); } for (let i = 1; i < 3; i++) kotak(adegan, 0.06, jh, 0.12, r.kayu, x0 - jw / 2 + (i * jw) / 3, y0, z);
     langit(r, z - 14, 60, 30);
+    // berkas cahaya dari jendela ke lantai
+    const g = new T.BufferGeometry(), a = jw / 2, b = jw * 0.8; g.setAttribute("position", new T.Float32BufferAttribute([x0 - a, y0 + jh / 2, z + 0.15, x0 + a, y0 + jh / 2, z + 0.15, x0 - b - 0.8, 0.05, z + 4.6, x0 + b - 0.8, 0.05, z + 4.6], 3)); g.setAttribute("color", new T.Float32BufferAttribute([1, 1, 1, 0.3, 1, 1, 1, 0.3, 1, 1, 1, 0, 1, 1, 1, 0], 4)); g.setIndex([0, 2, 1, 1, 2, 3]);
+    adegan.add(new T.Mesh(g, new T.MeshBasicMaterial({ color: r.langit[2], vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending })));
   }
   function langit(r, z, w, h) {
-    const c = document.createElement("canvas"); c.width = 4; c.height = 256; const x = c.getContext("2d"), g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, r.langit[0]); g.addColorStop(0.32, r.langit[1]); g.addColorStop(0.5, r.langit[2]); g.addColorStop(0.505, "#2f8a92"); g.addColorStop(1, "#14545c"); x.fillStyle = g; x.fillRect(0, 0, 4, 256);
+    const c = document.createElement("canvas"); c.width = 4; c.height = 256; const x = c.getContext("2d"), g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, r.langit[0]); g.addColorStop(0.32, r.langit[1]); g.addColorStop(0.5, r.langit[2]); g.addColorStop(0.505, r.air); g.addColorStop(1, "#0b2148"); x.fillStyle = g; x.fillRect(0, 0, 4, 256);
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, fog: false })); m.position.set(0, 2.1, z); adegan.add(m);
     for (const [bx, s, k] of [[-9, 5, 0], [-3, 3.4, 1], [8, 6, 0], [13, 4, 1]]) { const b = new T.Mesh(new T.ConeGeometry(s, s * 0.62, 20), new T.MeshBasicMaterial({ color: r.bukit[k], fog: false })); b.position.set(bx, 2.1 + s * 0.25, z + 0.6 + k * 0.3); adegan.add(b); }
   }
@@ -86,8 +89,8 @@ export function buatRuang(T, { taruh, kotak, tabung, orang, keranjang, atap }) {
     /** Mengembalikan adegan untuk menu ini. Dibangun ulang hanya kalau kota, penguasa, atau isi palkanya berubah. */
     siapkan(nama, kota, voc, isi) {
       const k = [nama, nama === "kabin" ? "" : kota, voc, nama === "palka" ? JSON.stringify(isi) : ""].join("|"); if (k === kunci) return adegan; kunci = k;
-      buang(); gerak = []; titik = TITIK[nama] ?? {}; adegan = new T.Scene(); const r = warnaKota(kota), luar = nama === "pasar"; adegan.background = new T.Color(luar ? r.langit[2] : "#2a1609");
-      adegan.add(new T.HemisphereLight(luar ? "#dcecf0" : "#ffe9c8", luar ? "#8a7a58" : "#6b4a2c", luar ? 2 : 1.5)); const s = new T.DirectionalLight("#ffe2b4", luar ? 2.4 : 1.5); s.position.set(-5, 9, 7); s.castShadow = true; s.shadow.mapSize.set(1024, 1024); s.shadow.bias = -0.0008; s.shadow.normalBias = 0.03; Object.assign(s.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, far: 30 }); adegan.add(s);
+      buang(); gerak = []; titik = TITIK[nama] ?? {}; adegan = new T.Scene(); const r = warnaKota(kota), luar = nama === "pasar"; adegan.background = new T.Color(luar ? r.langit[2] : "#0a1230");
+      adegan.add(new T.HemisphereLight(luar ? new T.Color(r.langit[1]).lerp(new T.Color("#ffffff"), 0.2) : "#5aa6e8", luar ? "#1a2a86" : "#141c66", luar ? 1.6 : 1.5)); const s = new T.DirectionalLight(luar ? "#ffd9a0" : "#9fd4f6", luar ? 3.4 : 1.3); s.position.set(-5, 9, 7); s.castShadow = true; s.shadow.mapSize.set(1024, 1024); s.shadow.bias = -0.0008; s.shadow.normalBias = 0.03; Object.assign(s.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, far: 30 }); adegan.add(s);
       ISI[nama](r, voc, isi); return adegan;
     },
     jalan(waktu) { for (const f of gerak) f(waktu); },

@@ -2,7 +2,7 @@ import * as P from "./aturan/perang.js";
 import { PELUANG } from "./aturan/peluang.js";
 import { aba } from "./aturan/panglima.js";
 import { angga } from "./angga.js";
-import { buatLaut, buatLangit, buatPulau, buatKapal, buatEfek, tinggiAir } from "./model.js";
+import { buatLaut, buatLangit, buatPulau, buatKapal, buatEfek, tinggiAir, LEPAS } from "./model.js";
 
 const T = window.THREE, $ = (i) => document.getElementById(i);
 const KITA = ["mayang", "padewakang", "lancaran", "pencalang", "ghurab", "jong"], VOC = ["perompak", "jacht", "fluyt", "retour"];
@@ -12,11 +12,11 @@ let pilA = "ghurab", pilB = "jacht", tugas = null;            // tugas = duel ti
 /* ---------- panggung ---------- */
 const mesin = new T.WebGLRenderer({ canvas: $("layar"), antialias: true, powerPreference: "high-performance" });
 mesin.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-const adegan = new T.Scene(), kabut = "#f3c594", surya = new T.Vector3(0.5, 0.2, -0.8).normalize();
-adegan.fog = new T.Fog(kabut, 350, 1150);
+const adegan = new T.Scene(), kabut = LEPAS.bawah, surya = new T.Vector3(0.5, 0.2, -0.8).normalize();
+adegan.fog = new T.Fog(kabut, 160, 1000);
 const cam = new T.PerspectiveCamera(55, 1, 0.5, 2400), latar = new T.Group(), laut = buatLaut(kabut);
-latar.add(buatLangit("#2f86a0", kabut, surya), buatPulau()); adegan.add(latar, laut);
-const matahari = new T.DirectionalLight("#ffd9a3", 2.6); matahari.position.copy(surya).multiplyScalar(100).setY(70); adegan.add(matahari, new T.HemisphereLight("#cfe9ee", "#3c6a66", 2.0));
+latar.add(buatLangit(LEPAS.atas, kabut, surya), buatPulau()); adegan.add(latar, laut);
+const matahari = new T.DirectionalLight("#ffd9a0", 3.5); matahari.position.copy(surya).multiplyScalar(100).setY(70); adegan.add(matahari, new T.HemisphereLight("#9fdcf0", "#1a2a86", 1.6));
 const efek = buatEfek(adegan);
 const bola = new T.InstancedMesh(new T.SphereGeometry(0.55, 8, 6), new T.MeshLambertMaterial({ color: "#16181a" }), 120); bola.frustumCulled = false; adegan.add(bola);
 
