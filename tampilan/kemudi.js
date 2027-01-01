@@ -1,11 +1,13 @@
 // Laut dilihat dari belakang roda kemudi. Hiasan saja: semua hitungan tetap di aturan/permainan.js.
 import * as P from "./aturan/perang.js";
 let T, M;
-/** Three.js baru diunduh saat pertama kali berlayar. */
+/** Three.js baru diunduh saat pertama kali dipakai. Dicoba tiga kali, karena satu unduhan yang gagal di sinyal jelek jangan sampai mematikan layar 3D. */
 export async function siapkan() {
-  if (M) return M;
-  if (!window.THREE) await new Promise((ya, gagal) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"; s.onload = ya; s.onerror = gagal; document.head.append(s); });
-  T = window.THREE; return (M = await import("./model.js"));
+  for (let n = 1; !M; n++) try {
+    if (!window.THREE) await new Promise((ya, gagal) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"; s.onload = ya; s.onerror = gagal; document.head.append(s); });
+    T = window.THREE; M = await import(n > 1 ? `./model.js?ulang=${n}` : "./model.js");      // alamat baru, karena browser bisa mengingat impor yang gagal
+  } catch (e) { if (n > 2) throw e; await new Promise((ya) => setTimeout(ya, 1500 * n)); }
+  return M;
 }
 
 export function buatKemudi(cv) {
