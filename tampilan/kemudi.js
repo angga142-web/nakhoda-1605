@@ -3,9 +3,9 @@ import * as P from "./aturan/perang.js";
 let T, M;
 /** Three.js baru diunduh saat pertama kali berlayar. */
 export async function siapkan() {
-  if (M) return;
+  if (M) return M;
   if (!window.THREE) await new Promise((ya, gagal) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"; s.onload = ya; s.onerror = gagal; document.head.append(s); });
-  T = window.THREE; M = await import("./model.js");
+  T = window.THREE; return (M = await import("./model.js"));
 }
 
 export function buatKemudi(cv) {

@@ -3,6 +3,10 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import * as G from "../aturan/permainan.js";
 import { acakDari } from "../aturan/acak.js";
 
+/** Ambil semua hasil geladak babak ini, seperti pemain yang rajin mengetuk. Yang pintar juga menaikkan tingkatnya kalau kasnya longgar. */
+function petik(g: G.Permainan, naik: boolean) {
+  for (const a of G.DAFTAR_ALAT) { if (!process.env.TANPA_GELADAK && G.hasilAlat(g, a, 1e12).siap) G.ambilAlat(g, a, 1e12); if (naik && !process.env.TANPA_GELADAK && g.geladak.tingkat[a] < G.TINGKAT_MAKS && g.uang > 6 * G.HARGA_ALAT[g.geladak.tingkat[a]]) G.naikkanAlat(g, a); }
+}
 type Gaya = "pintar" | "pemula";
 /** pemula: tujuan acak, isi satu barang, jarang memperbaiki kapal. pintar: mengejar untung per hari dari buku catatan dan mengisi palka dengan beberapa barang. */
 export function main(benih: number, gaya: Gaya, hari: number, tahun: number | G.LamaMain = 1605, jalan: G.Jalan | null = null) {
@@ -18,6 +22,7 @@ export function main(benih: number, gaya: Gaya, hari: number, tahun: number | G.
       } else G.jawab(g, s.pilihan.filter((p) => !p.mati)[gaya === "pintar" ? 0 : Math.floor(r() * s.pilihan.filter((p) => !p.mati).length)].id);
       continue;
     }
+    petik(g, gaya === "pintar" && !g.laut);
     if (g.laut) { G.hariLaut(g); while (bulan.length < Math.floor((g.dunia.hari - awal) / 30)) bulan.push(G.kekayaan(g)); continue; }
     g.berita.length = 0;
     if (jalan && g.jalan !== jalan && G.bolehJalan(g, jalan)) G.pilihJalan(g, jalan);

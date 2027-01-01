@@ -23,7 +23,7 @@ async def gagal_dan_mendatar(b, url):
     await pg.click('#nav [data-a="tab:pasar"]')
     assert (await pg.locator("#isi").bounding_box())["height"] > 90, "panel hilang di posisi mendatar"
     await pg.screenshot(path=str(GAMBAR / "12-mendatar.png"))
-    await pg.evaluate("() => { const { g, G, gambar } = nakhoda; G.berangkat(g, 'Makassar'); g.laut.rencana = [{ pada: 0, jenis: 'perompak' }]; gambar(); }")
+    await pg.evaluate("() => { const { g, G, gambar } = nakhoda; G.berangkat(g, 'Makassar'); g.laut.rencana = [{ pada: 0, jenis: 'perompak' }]; g.jam -= G.HARI_NYATA; gambar(); }")
     await pg.wait_for_function("!!nakhoda.g.soal", timeout=60000); await pg.click('[data-a="soal:duel"]')
     await pg.wait_for_function("!document.getElementById('duel')", timeout=20000)
     assert await pg.evaluate("!!nakhoda.g.soal"), "pilihan hilang setelah duel gagal dimuat"
@@ -50,10 +50,12 @@ async def main():
 
         async def kejadian(jenis):
             await pg.evaluate("j => { nakhoda.g.laut.rencana = [{ pada: 0, jenis: j }]; }", jenis)
-            await pg.wait_for_function("!!nakhoda.g.soal", timeout=60000)
+            await pg.evaluate("() => { nakhoda.g.jam -= nakhoda.G.HARI_NYATA; }"); await pg.wait_for_function("!!nakhoda.g.soal", timeout=60000)
 
         await pg.goto(f"http://127.0.0.1:{srv.server_port}/index.html", wait_until="domcontentloaded"); await pg.wait_for_timeout(700); await foto("01-awal")
-        await pg.click("[data-a=baru]"); await pg.wait_for_timeout(300); await foto("02-asih"); await pg.click("[data-a=tutup]"); await pg.wait_for_timeout(600); await foto("02-pelabuhan")
+        await pg.click("[data-a=baru]"); await pg.wait_for_timeout(300); await foto("02-asih"); await pg.click("[data-a=tutup]"); await pg.wait_for_function("document.querySelectorAll('#geladak .siap').length === 4", timeout=30000); await pg.wait_for_timeout(1500); await foto("02-dermaga")
+        await pg.click('[data-a="alat:lapak"]'); assert await pg.evaluate("nakhoda.g.uang") == 603, "hasil lapak tidak masuk kas"; await pg.click('[data-a="alat:lapak"]'); await pg.wait_for_timeout(300); await foto("02-geladak"); await pg.click('[data-a="naikAlat:jala"]'); assert await pg.evaluate("nakhoda.g.geladak.tingkat.jala") == 2, "jala tidak naik tingkat"; await pg.click("#tirai [data-a=tutup]")
+        await pg.click("#ganti"); await pg.wait_for_timeout(600); await foto("02-pelabuhan")
         assert await pg.locator("#papan button").count() == 4, "papan nama bangunan kurang"
         await pg.click("#jaga"); await pg.wait_for_timeout(300); await foto("02-angga"); assert await pg.locator("#tirai .sosok.jaga").count() == 1, "laporan Angga tidak terbuka"; await pg.click("#tirai [data-a=tutup]")
         await pg.click('#nav [data-a="atas:kabin"]'); await pg.wait_for_timeout(500); await foto("02-kabin"); await pg.click('#nav [data-a="atas:kota"]')
@@ -79,7 +81,8 @@ async def main():
         assert not await pg.evaluate("!!nakhoda.g.laut"), "ketukan ganda di Buka peta memberangkatkan kapal"
         await pg.click('#nav [data-a="atas:kota"]'); await pg.click('#rute [data-a="atas:peta"]'); await pg.wait_for_timeout(200); await foto("07-nasihat"); assert await pg.locator("#rute .nasihat .bisik").count() == 2, "saran Asih dan Angga tidak ada di peta"
         await pg.click("[data-a=berangkat]"); await pg.evaluate("() => { nakhoda.g.laut.rencana = []; nakhoda.g.laut.tunda = 30; }")
-        await pg.wait_for_timeout(5000); await foto("08-kemudi")
+        await pg.wait_for_timeout(1500); await foto("08-berlayar"); await pg.click("#ganti"); await pg.wait_for_timeout(4000); await foto("08-kemudi")
+        await pg.click("#ganti"); await pg.click("#ganti"); assert await pg.evaluate("document.getElementById('app').classList.contains('dek')"), "tombol ganti tidak kembali ke kapal"
         await kejadian("legenda"); await pg.wait_for_timeout(1200); await foto("09-legenda"); assert await pg.locator("#adegan svg").count() == 1, "gambar legenda tidak muncul"
         await pg.click(".pilihan button:not([disabled])"); await pg.wait_for_timeout(300); assert await pg.evaluate("Object.keys(nakhoda.g.legenda).length") == 1 and not await pg.locator("#adegan").is_visible(), "legenda tidak tercatat"; await pg.evaluate("() => { nakhoda.g.laut.tunda = 30; }")
         await kejadian("perompak"); await pg.wait_for_timeout(3000); await foto("09-perompak")
@@ -91,12 +94,16 @@ async def main():
         await pg.wait_for_timeout(3000); await foto("10-duel"); assert await f.evaluate("document.getElementById('saran').textContent.length > 5"), "aba-aba Angga kosong"
         await f.click("#jeda"); await f.click("#menyerah"); await f.click("#menyerah"); await pg.wait_for_timeout(500)
         assert await pg.evaluate("!document.getElementById('duel') && !nakhoda.g.soal"), "duel tidak kembali ke pelayaran"
-        await pg.evaluate("() => { const v = nakhoda.g.laut; v.rencana = []; v.tunda = 0; v.sisa = 1; }")
-        await pg.wait_for_function("!nakhoda.g.laut", timeout=60000); await pg.wait_for_timeout(300); await foto("11-tiba")
+        await pg.evaluate("() => { const v = nakhoda.g.laut; v.rencana = []; v.tunda = 0; v.sisa = 900; }")
+        await pg.click("[data-a=lewati]"); assert await pg.evaluate("!!nakhoda.g.laut && !nakhoda.g.laut.lewat"), "token terpakai tanpa konfirmasi"; token = await pg.evaluate("nakhoda.g.token"); await pg.click('[data-a="lewati:ya"]')
+        await pg.wait_for_function("!nakhoda.g.laut", timeout=60000); await pg.wait_for_timeout(300); await foto("11-tiba"); assert await pg.evaluate("nakhoda.g.token") >= token - 1, "token terpakai lebih dari satu"
         assert await pg.evaluate("nakhoda.g.di") == "Makassar"
         await pg.reload(wait_until="domcontentloaded"); await pg.wait_for_timeout(500); await pg.click("[data-a=lanjutkan]")
         assert await pg.evaluate("nakhoda.g.di") == "Makassar", "simpanan tidak terbaca"
         assert await pg.evaluate("document.documentElement.scrollWidth") <= 390, "halaman melebar ke samping"
+        await pg.evaluate("() => { const { g, G, gambar } = nakhoda; G.beliBekal(g, 200); G.berangkat(g, 'Gresik'); g.laut.rencana = []; gambar(); }"); await pg.wait_for_timeout(300)
+        await pg.evaluate("() => { const k = 'nakhoda-1605-simpanan', g = JSON.parse(JSON.stringify(nakhoda.g)); g.jam -= 3600e3; addEventListener('pagehide', () => localStorage.setItem(k, JSON.stringify(g))); }"); await pg.reload(wait_until="domcontentloaded"); await pg.click("[data-a=lanjutkan]")
+        await pg.wait_for_function("nakhoda.g && !nakhoda.g.laut", timeout=10000); assert await pg.evaluate("nakhoda.g.di") == "Gresik", "kapal tidak jalan selama halaman ditutup"
         await pg.click("#menu"); assert await pg.locator("[data-a=kirimUji]").count() == 1, "tombol catatan main hilang"
         await gagal_dan_mendatar(b, f"http://127.0.0.1:{srv.server_port}/index.html")
         await b.close()

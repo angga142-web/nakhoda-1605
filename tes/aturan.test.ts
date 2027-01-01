@@ -131,7 +131,7 @@ test("pencapaian: hadiahnya masuk kas sekali saja dan tanggalnya tercatat", () =
 });
 test("simpanan versi 3 dapat neraca dan pencapaian tanpa hadiah ganda", () => {
   const g = JSON.parse(JSON.stringify(G.permainanBaru(8, "Banten"))); g.versi = 3; g.tujuan = 2; for (const k of ["gaji", "buku", "capai", "kota", "rekor"]) delete g[k];
-  const b = G.naikkanVersi(g)!, kas = b.uang; assert.equal(b.versi, 7); assert.ok(b.lapak.Gresik.beras > 0); assert.deepEqual([b.legenda, b.relik, b.harta], [{}, {}, null]); assert.equal(b.tunggak, 0); assert.deepEqual(b.capai, { t0: null, t1: null }); G.cekTujuan(b); assert.equal(b.uang, kas); G.tungguDiPelabuhan(b, 40); assert.ok(b.buku.length >= 2);
+  const b = G.naikkanVersi(g)!, kas = b.uang; assert.equal(b.versi, 8); assert.equal(b.token, 3); assert.equal(b.geladak.tingkat.jala, 1); assert.ok(b.lapak.Gresik.beras > 0); assert.deepEqual([b.legenda, b.relik, b.harta], [{}, {}, null]); assert.equal(b.tunggak, 0); assert.deepEqual(b.capai, { t0: null, t1: null }); G.cekTujuan(b); assert.equal(b.uang, kas); G.tungguDiPelabuhan(b, 40); assert.ok(b.buku.length >= 2);
 });
 import { saranRute } from "../aturan/asisten.js";
 import { amanRute } from "../aturan/panglima.js";
@@ -202,4 +202,20 @@ test("stok pasar: bisa habis, pulih pelan, dan mengikuti musim panen", () => {
   assert.equal(G.bulanPanen("beras"), "April");
   const x = G.permainanBaru(4, "Gresik"); assert.equal(G.halanganBeli(x, "beras"), null); x.uang = 0; assert.equal(G.halanganBeli(x, "beras"), "uang"); x.uang = 1e6;
   x.lapak.Gresik.beras = 1e4; const s = G.stokDijual(x, "beras"); assert.ok(s <= x.dunia.stok.Gresik.beras * 0.5); x.lapak.Gresik.beras = 0; assert.equal(G.halanganBeli(x, "beras"), "stok"); x.lapak.Gresik.beras = 9; x.bekal = 1e5; assert.equal(G.halanganBeli(x, "beras"), "palka");
+});
+test("waktu nyata: pelayaran tetap jalan saat ditutup, berhenti di kejadian, dan token melewati sisanya", () => {
+  const mulai = (rencana: G.Pelayaran["rencana"] = []) => { const g = G.permainanBaru(5, "Gresik"); g.uang = 5000; G.majukan(g, 1e6); G.beliBekal(g, 200); assert.ok(G.berangkat(g, "Makassar").ok); g.laut!.rencana = rencana; return g; };
+  const a = mulai(), n = G.hariSisa(a); assert.equal(G.majukan(a, 1e6 + G.HARI_NYATA - 1), 0); assert.ok(Math.abs(G.sisaNyata(a, 1e6) - n * G.HARI_NYATA) < 1); assert.ok(n * G.HARI_NYATA > 60000 && n * G.HARI_NYATA < 600000);
+  assert.ok(Math.abs(G.majukan(a, 1e6 + 1e8) - n) <= 1); assert.equal(a.di, "Makassar"); assert.equal(a.jam, 1e6 + 1e8); assert.equal(G.hasilAlat(a, "lapak", a.jam).siap, G.JATAH);
+  const b = mulai([{ pada: 0.3, jenis: "badai" }]); G.majukan(b, 1e6 + 1e8); assert.ok(b.soal && b.laut); G.jawab(b, "tunggu"); assert.equal(G.majukan(b, 1e6 + 1e8 + 10), 0);
+  const t = b.token; assert.ok(G.lewati(b).ok); assert.ok(!G.lewati(b).ok); assert.equal(b.token, t - 1); G.majukan(b, 1e6 + 1e8 + 20); assert.equal(b.di, "Makassar");
+  const c = mulai(); c.token = 0; assert.ok(!G.lewati(c).ok); G.majukan(c, 5); assert.equal(c.jam, 5); assert.ok(c.laut);      // jam HP dimundurkan tidak merusak apa-apa
+});
+test("geladak: hasil dibatasi jatah, tercatat di neraca, dan tidak bertambah kalau cuma menunggu di pelabuhan", () => {
+  const g = G.permainanBaru(6, "Gresik"); g.uang = 2000; G.majukan(g, 1e6); const buku = () => g.buku.reduce((x, b) => x + (b.pos.geladak ?? 0), 0), kas = g.uang;
+  g.lambung = g.layar = g.semangat = 50; const bekal = g.bekal; for (let t = 1; t < 40; t++) for (const a of G.DAFTAR_ALAT) G.ambilAlat(g, a, 1e6 + t * G.ISI_ALAT);
+  assert.equal(g.uang, kas + G.JATAH); assert.equal(g.semangat, 50 + G.JATAH); assert.ok(g.lambung > 50 && g.layar > 50 && g.bekal > bekal); for (const a of G.DAFTAR_ALAT) assert.equal(G.hasilAlat(g, a, 1e9).sisa, 0);
+  for (const a of G.DAFTAR_ALAT) { const x = g.geladak.tingkat[a]; assert.ok(G.naikkanAlat(g, a).ok); assert.equal(g.geladak.tingkat[a], x + 1); } assert.ok(Math.abs(g.uang - kas - buku()) < 1e-6);
+  assert.ok(!G.adaPeti(g, 1e9)); G.beliBekal(g, 100); assert.ok(G.berangkat(g, "Banten").ok); assert.equal(G.hasilAlat(g, "lapak", g.jam).sisa, G.JATAH); assert.ok(G.ambilPeti(g, g.jam + G.PETI_MUNCUL).ok); assert.ok(!G.ambilPeti(g, 1e9).ok);
+  g.uang = 0; assert.ok(!G.naikkanAlat(g, "jala").ok);
 });

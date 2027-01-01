@@ -344,3 +344,15 @@ Dicek lewat hasil pencarian, belum membaca buku atau arsip aslinya. Banyak yang 
 Belum dicari sumbernya: naga laut, kapal tanpa awak, hujan abu, peti hanyut, penumpang gelap.
 
 Musim, semuanya memakai data masa kini karena catatan abad ke-17 tidak ketemu: pala dan fuli April, dengan panen kecil Juni dan Desember ([Mongabay](https://mongabay.co.id/2025/12/24/pala-banda-dan-iklim-yang-tidak-bersahabat/), sumber lain menyebut Agustus sampai Desember). Cengkih Agustus sampai September ([detik](https://finance.detik.com/foto-bisnis/d-7533422/melihat-proses-panen-cengkeh-di-tidore)). Lada Juni sampai Agustus ([Antara](https://babel.antaranews.com/berita/199366/petani-lada-di-belitung-mulai-masuki-musim-panen)). Kain datang dengan angin dari India akhir Mei sampai Agustus, perkiraan dari pola muson. Beras April, garam kemarau, dan cendana belum ada sumber langsungnya.
+
+## Yang diambil dari Penguin Isle (1 Jan 2027)
+
+Dari ulasan dan panduan, gamenya sendiri belum dimainkan.
+
+| Di Penguin Isle | Di Nakhoda |
+| --- | --- |
+| [Hati muncul di atas habitat, diketuk atau terkumpul sendiri](https://www.touchtapplay.com/penguins-isle-guide-tips-and-cheats-to-build-the-perfect-island/) | Gelembung di atas empat alat geladak |
+| [Hasil dipakai menaikkan habitat](https://gamingonphone.com/reviews/penguin-isle-review) | Alat naik sampai tingkat 5, bentuk 3D-nya bertambah |
+| [Hasil tetap masuk saat aplikasi ditutup](https://m-s-y.com/en/app/review/penguin-isle/) | Kapal tetap berlayar saat halaman ditutup |
+| [Tiket lewati iklan dan permata dijual](https://apps.apple.com/gb/app/penguin-isle/id1474314811) | Token melewati pelayaran. Tanpa iklan, belum dijual |
+| [Habitat akhir bisa menunggu satu sampai dua minggu](https://m-s-y.com/en/app/review/penguin-isle/) | Sengaja tidak ditiru, pelayaran hanya beberapa menit |

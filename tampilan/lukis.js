@@ -105,6 +105,7 @@ const RUPA = {
   Palembang: { langit: ["#4a6f9e", "#e6b070", "#fbe6ae"], bukit: ["#6f9a6c", "#4a7a52"], bentuk: "limas", atap: "#7a2f22", bahan: "papan", dinding: "#8e2a24", nat: "#4a100e88", tiang: "#3f1d10", lis: "#f2c14e", kisi: true, panggung: true, kayu: "#6e1f1a", tanah: "#7f5a34", lantai: "papan", tenda: ["#a8231c", "#f2c14e"], kain: ["#a8231c", "#f2c14e", "#5b2350", "#e8dcc0"], balai: "adat", rakit: 2 },
   Aceh: { langit: ["#35789a", "#9fd0c8", "#fdf0cc"], bukit: ["#6d93a0", "#4d7f5c"], bentuk: "pelana", susun: 1, ukir: true, gebel: "#23614f", rumbia: true, atap: "#8d7446", bahan: "kapur", dinding: "#f0e8d6", nat: "#0000", tiang: "#3f3024", lis: "#e8b84a", lengkung: true, panggung: true, kayu: "#1f5a4a", tanah: "#c2b49a", lantai: "batu", tenda: ["#1f6a55", "#f6efdc"], kain: ["#1f6a55", "#a8231c", "#e8b84a", "#f6efdc"], balai: "aceh", barisan: true },
 };
+export const warnaKota = (kota) => RUPA[kota];
 /** Ruang yang sama dengan warna kayu dan kain khas kotanya. */
 export const ruangan = (nama, kota) => (W) => { const r = RUPA[kota], t = r.tenda ?? [r.kain[0], r.kain[2]], ganti = { "#9c2a1c": t[0], "#8e2a1e": t[0], "#b8432c": t[0], "#24707a": r.kain[1], "#7a4420": r.kayu, "#5c5a50": r.dinding, "#6e3a18": r.kayu }; return (RUANG[nama](W) + `<rect x="${-W * 0.1}" y="-40" width="${W * 1.2}" height="320" fill="url(#vinyet)"/>${kotak(0, 0, W, 60, "url(#turun)", 'opacity=".7"')}`).replace(/#(9c2a1c|8e2a1e|b8432c|24707a|7a4420|5c5a50|6e3a18)\b/g, (w) => ganti[w]); };
 /** Letak label bangunan dalam pecahan lebar dan tinggi. */

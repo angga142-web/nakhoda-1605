@@ -8,6 +8,7 @@ import { angga } from "./angga.js";
 import { saran, saranRute } from "./aturan/asisten.js";
 import { amanRute, laporan, mendesak, caraTerbaik } from "./aturan/panglima.js";
 import { siapkan, buatKemudi } from "./kemudi.js";
+import { buatDermaga } from "./dermaga.js";
 
 const $ = (i) => document.getElementById(i), rp = G.rp, ton = G.fmtTon, KUNCI = "nakhoda-1605-simpanan";
 const tenang = matchMedia("(prefers-reduced-motion:reduce)").matches, besar = (s) => s[0].toUpperCase() + s.slice(1);
@@ -15,7 +16,7 @@ const ikon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/
 const NAV = [["kota", "Kota", "M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"], ["pasar", "Pasar", "M12 3v17M7 20h10M4 7h16M4 7l-2.5 6h5zM20 7l-2.5 6h5z"], ["palka", "Palka", "M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9"], ["kapal", "Kapal", "M2 15h20l-3 5H6zM12 15V3M12 4c5 2 6 6 5 9h-5M9 13H5c0-3 2-5 4-6"], ["kontrak", "Bandar", "M6 3h11v14a3 3 0 0 0 3 3H8a3 3 0 0 1-3-3V6M9 8h5M9 12h5"], ["kedai", "Kedai", "M5 8h11v12H5zM16 11h3v6h-3M5 8c0-4 4-4 5-3 3-2 6 0 6 3M9 12v5M12 12v5"], ["kabin", "Kabin", "M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"]];
 /** Tiap ruang: judul, gambar latar, dan tombol menu yang menyala. */
 const RUANGAN = { pasar: ["Pasar", "pasar"], kapal: ["Galangan", "kapal"], kontrak: ["Syahbandar", "kontrak"], kedai: ["Kedai", "kedai"], palka: ["Palka", "palka"], catatan: ["Buku harga", "kabin"], neraca: ["Neraca", "kabin"], capai: ["Pencapaian", "kabin"], legenda: ["Legenda", "kabin"], gelar: ["Gelar dan tujuan", "kabin"], surat: ["Surat dan sikap", "kabin"] };
-let g = null, u = { tab: "pasar", ke: null, barang: null, mode: "beli", ton: 0, cepat: 1, asal: "Gresik", lama: "sedang", bisu: false, atas: "kota", dilaut: "laut", mundur: 0 }, taksiran = null, catatan = [], frame = null;
+let g = null, u = { tab: "pasar", ke: null, barang: null, mode: "beli", ton: 0, lukisan: false, asal: "Gresik", lama: "sedang", bisu: false, atas: "kota", dilaut: "dek", mundur: 0 }, taksiran = null, catatan = [], frame = null;
 
 /* ---------- simpanan ---------- */
 const simpan = () => { try { localStorage.setItem(KUNCI, JSON.stringify(g)); } catch {} };
@@ -47,11 +48,13 @@ function gambarAtas() {
   $("waktu").innerHTML = `${tgl()}<small>${G.GELAR[g.gelar].nama}</small>`;
   const t = G.TUJUAN[g.tujuan]; $("tuju").textContent = `${g.laut || u.atas === "peta" ? G.musim(g.dunia.hari) : `${g.di}, ${G.musim(g.dunia.hari).toLowerCase()}`}${t && (g.laut || u.atas !== "peta") ? `. Tujuan: ${t.teks[0].toLowerCase()}${t.teks.slice(1)}` : ""}`;
 }
+/** Waktu nyata sampai tujuan, kalau tidak ada kejadian yang menahan. */
+const jamSisa = () => { const d = Math.ceil(G.sisaNyata(g, Date.now()) / 1000); return `${Math.floor(d / 60)}:${String(d % 60).padStart(2, "0")}`; };
 function gambarRute() {
   const r = $("rute");
   if (g.laut) {
     const v = g.laut, h = g.dunia.hari - v.berangkat;
-    r.innerHTML = `<div><b>${v.dari} ke ${v.ke}</b><br><small>Hari ke-${h}, ${G.anginKe(g, v.ke, v.dari)}${v.tunda ? ", tertahan" : ""}</small><div class="jejak" style="--n:${maju() * 100}%"></div></div><button data-a="cepat">${u.cepat === 1 ? "Percepat" : "Normal"}</button>`; return;
+    r.innerHTML = `<div><b>${v.ke}, sampai <span id="sisa">${jamSisa()}</span></b><br><small>Hari ke-${h}, ${G.anginKe(g, v.ke, v.dari)}${v.tunda ? ", tertahan" : ""}</small><div class="jejak" style="--n:${maju() * 100}%"></div></div><button data-a="lewati">Lewati<small style="display:block;line-height:1;color:#6b4a26">1 token, punya ${g.token}</small></button>`; return;
   }
   const dipeta = u.atas === "peta", kurang = butuhBekal(), tutup = u.ke && G.tutup(g, u.ke), tahan = u.ke ? G.hariTertahan(g, u.ke) : 0;
   const ket = u.ke ? `<div><b>${u.ke}</b>, ${tutup ? "ditutup" : `${G.lama(g, u.ke)} hari${kurang > 0 ? `, bekal ${rp(Math.max(1, kurang * G.HARGA_BEKAL))}` : ""}`}<br><small>${tahan ? `<span class="tahan">+${tahan} hari ${G.anginKe(g, u.ke)}</span>` : G.anginKe(g, u.ke)}, bahaya ${G.bahaya(g, u.ke)}</small></div>` : `<div><b>Mau ke mana?</b><br><small>${dipeta ? "Ketuk pelabuhan di peta" : `Lo di ${g.di}`}</small></div>`;
@@ -167,7 +170,7 @@ function catat() {
   <p class="redup" style="margin-top:10px">Hijau paling murah, merah paling mahal. Angka hari menunjukkan umur kabar. Harga bisa sudah berubah.</p>
   <p class="redup">${sapa("asih")} memakai angka yang sama dengan buku ini.</p>`;
 }
-const POS = { jual: "Penjualan barang", kontrak: "Bayaran kontrak", rampasan: "Rampasan perang", hadiah: "Hadiah", modal: "Modal barang terjual", upah: "Upah kru", perawatan: "Perawatan kapal", bekal: "Bekal", rawat: "Perbaikan kapal", kru: "Kru baru dan jamuan", gudang: "Sewa gudang", tebusan: "Tebusan dan denda", hilang: "Barang dan kas hilang", bunga: "Bunga utang", harta: "Harta karun dan legenda", lain: "Lain-lain" };
+const POS = { jual: "Penjualan barang", kontrak: "Bayaran kontrak", rampasan: "Rampasan perang", hadiah: "Hadiah", modal: "Modal barang terjual", upah: "Upah kru", perawatan: "Perawatan kapal", bekal: "Bekal", rawat: "Perbaikan kapal", kru: "Kru baru dan jamuan", gudang: "Sewa gudang", tebusan: "Tebusan dan denda", hilang: "Barang dan kas hilang", bunga: "Bunga utang", harta: "Harta karun dan legenda", geladak: "Geladak", lain: "Lain-lain" };
 const uang = (n) => (Math.round(n) === 0 ? "0" : `${n > 0 ? "+" : "−"}${rp(Math.abs(n))}`), warna = (n) => (Math.round(n) > 0 ? "plus" : Math.round(n) < 0 ? "minus" : "");
 function neraca() {
   const n = g.buku.length, b = g.buku[n - 1 - (u.mundur = Math.max(0, Math.min(u.mundur, n - 1)))], p = G.posisi(g), nm = (x) => G.namaBulan(x.bulan, g.dunia.kalender);
@@ -226,13 +229,13 @@ new ResizeObserver(() => { if (g) { if (!g.laut) gambarLatar(u.atas, g.di); } el
 
 function gambar() {
   if (!g) return; susunSaran(); gambarAtas(); gambarRute();
-  const atas = g.laut ? (u.dilaut === "laut" && !gagal3d ? "laut" : "peta") : u.atas, ruang = atas === "ruang", nyala = ruang ? (RUANGAN[u.tab][1]) : atas;
+  const atas = g.laut ? (gagal3d ? "peta" : g.soal && u.dilaut === "dek" ? "laut" : u.dilaut) : u.atas, dek = atas === "dek" || (atas === "kota" && !u.lukisan && !gagal3d), ruang = atas === "ruang", nyala = ruang ? (RUANGAN[u.tab][1]) : atas;
   $("nav").hidden = !!g.laut; $("nav").innerHTML = NAV.map(([i, n, d]) => `<button role="tab" data-a="${i === "kota" || i === "kabin" ? "atas" : "tab"}:${i}" aria-selected="${nyala === i}">${ikon(d)}${n}</button>`).join("");
-  $("app").className = `${atas}${g.laut ? " berlayar" : ""}${g.soal ? " tanya" : ""}`;
-  $("rute").hidden = !!g.soal || (ruang && u.tab !== "pasar"); $("tuju").hidden = ruang || !!g.soal; $("papan").hidden = atas !== "kota" && atas !== "kabin";
-  $("ganti").hidden = !g.laut || gagal3d; $("ganti").textContent = atas === "peta" ? "Kemudi" : "Peta";
+  $("app").className = `${atas}${dek && atas === "kota" ? " dek" : ""}${g.laut ? " berlayar" : ""}${g.soal ? " tanya" : ""}`;
+  $("rute").hidden = !!g.soal || (ruang && u.tab !== "pasar"); $("tuju").hidden = ruang || !!g.soal; $("papan").hidden = dek || (atas !== "kota" && atas !== "kabin");
+  $("ganti").hidden = gagal3d || (!g.laut && atas !== "kota"); $("ganti").textContent = g.laut ? { dek: "Kemudi", laut: "Peta", peta: "Kapal" }[atas] : dek ? "Kota" : "Kapal";
   $("ruangan").hidden = !ruang; if (ruang) $("ruangan").innerHTML = `<h2>${RUANGAN[u.tab][0]}</h2>${u.tab === "kontrak" ? `<p>${G.KOTA[g.di].penguasa}</p>` : u.tab === "kedai" ? `<p>${G.KOTA[g.di].ciri}</p>` : ""}`;
-  gambarAsih(atas); gambarJaga(atas); if (atas === "laut") nyalakan3d(); if (!g.laut) gambarLatar(atas, g.di);
+  gambarAsih(atas); gambarJaga(atas); if (atas === "laut") nyalakan3d(); if (dek) nyalakanDek(); if (!g.laut) gambarLatar(atas, g.di);
   const lg = g.soal?.legenda ?? "", ad = $("adegan"); ad.hidden = !lg; if (ad.dataset.id !== lg) { ad.dataset.id = lg; ad.innerHTML = lg ? adegan(lg) : ""; }
   $("isi").classList.toggle("kayu", !!g.laut && !g.soal);
   $("isi").innerHTML = g.laut ? laut() : ruang ? `<div class="dalam">${bisik()}${G.tutup(g, g.di) ? `<p class="minus">Pelabuhan ditutup. Tidak ada jual beli.</p>` : ""}${{ pasar, palka, kapal, kontrak, kedai, catatan: catat, neraca, capai, legenda, gelar, surat }[u.tab]()}</div>` : "";
@@ -241,10 +244,12 @@ const hasil = (j) => { kabar(j.pesan, !j.ok); if ($("tirai").hidden) kabarkan();
 
 /* ---------- pelayaran berjalan ---------- */
 let jam = 0, dulu = 0, kini = 0;
-function lajukan(dt) {
-  if (!g?.laut || g.soal || frame || !$("tirai").hidden || document.hidden) return;
-  jam += dt * (u.cepat === 1 ? 1.35 : 4.5);
-  if (jam >= 1) { jam = 0; dulu = maju(); const dari = g.laut.ke; G.hariLaut(g, 1 + 0.2 * tepat); if (g.laut) kini = maju(); else { kini = dulu = 0; tiba(dari); } simpan(); gambar(); kabarkan(); }
+function lajukan() {
+  if (!g) return; const now = Date.now(); if (!g.laut || g.soal) { G.majukan(g, now); return; }      // di pelabuhan atau saat ditanya, jam perjalanan berhenti
+  if (frame || !$("tirai").hidden || document.hidden) return;
+  const ke = g.laut.ke, lama = maju(), lewat = g.laut.lewat, n = G.majukan(g, now, 1 + 0.2 * tepat); jam = g.laut ? Math.min(1, (now - g.jam) / G.HARI_NYATA) : 0;
+  if (n) { kini = maju(); dulu = n > 1 ? kini : lama; if (!g.laut) { kini = dulu = 0; tiba(ke); } if (n > 2 && !lewat) kabar(`Kapal berlayar ${n} hari selama lo pergi.`); simpan(); gambar(); kabarkan(); }
+  else if ($("sisa")) { const t = jamSisa(); if ($("sisa").textContent !== t) $("sisa").textContent = t; }
 }
 function tiba(p) { catatan = []; u.ke = null; u.barang = null; u.ton = 0; u.atas = "kota"; u.mode = G.muatDagang(g) > 0 ? "jual" : "beli"; $("isi").scrollTop = 0; kabar(`Sampai di ${p}.`); }
 const catatLaut = (t) => { if (t) catatan = [t]; };
@@ -277,7 +282,15 @@ const AKSI = {
     ${l.saran.map((s) => `<div class="kartu"><b>${s.teks}</b><p style="margin:3px 0 ${s.aksi ? 8 : 0}px">${s.alasan}</p>${s.aksi && !g.laut ? `<button style="width:100%" data-a="tab:${s.aksi.tab}">${labelAksi(s.aksi)}</button>` : ""}</div>`).join("")}<button class="lain" data-a="tutup">Tutup</button>`); },
   turuti: (i) => { const a = daftarSaran[+i]?.aksi; if (!a) return; $("tirai").hidden = true;
     if (a.jenis === "soal") return AKSI.soal(a.id); if (a.jenis === "tab") return AKSI.tab(a.tab); if (a.jenis === "tujuan") { u.ke = a.ke; return AKSI.atas("peta"); }
-    if (a.ke) u.ke = a.ke; u.barang = a.barang; u.mode = a.jenis; u.ton = a.ton; AKSI.tab("pasar"); document.querySelector(".brg.buka")?.scrollIntoView({ block: "center" }); }, tutup: () => tutupTirai(), cepat: () => { u.cepat = u.cepat === 1 ? 3 : 1; gambar(); },
+    if (a.ke) u.ke = a.ke; u.barang = a.barang; u.mode = a.jenis; u.ton = a.ton; AKSI.tab("pasar"); document.querySelector(".brg.buka")?.scrollIntoView({ block: "center" }); }, tutup: () => tutupTirai(), alat: (a) => { const j = G.ambilAlat(g, a, Date.now()); if (!j.ok) return G.hasilAlat(g, a, Date.now()).siap ? kabar(j.pesan, true) : AKSI.geladak(); dapat(a, j.pesan); },
+  peti: () => { const j = G.ambilPeti(g, Date.now()); if (j.ok) { dapat("peti", j.pesan); } },
+  geladak: () => bukaTirai(`<h2>Geladak</h2><p style="margin:8px 0 12px">Tiap alat menghasilkan sesuatu selama lo menunggu, paling banyak ${G.JATAH} kali tiap singgah atau pelayaran. Ketuk gelembungnya untuk mengambil.</p>${G.DAFTAR_ALAT.map((a) => { const t = g.geladak.tingkat[a], h = G.HARGA_ALAT[t]; return `<div class="kartu"><div class="sisi"><div><b>${G.ALAT[a].nama}, tingkat ${t}</b><br><small>${G.ALAT[a].guna}. Sekali ambil ${G.ketAlat(g, a)}${t < G.TINGKAT_MAKS ? `, nanti ${G.ketAlat(g, a, t + 1)}` : ""}.</small></div>${t < G.TINGKAT_MAKS ? `<button data-a="naikAlat:${a}" ${g.uang >= h ? "" : "disabled"}>${rp(h)} perak</button>` : "<span>Penuh</span>"}</div></div>`; }).join("")}<button class="utama" data-a="tutup">Tutup</button>`),
+  naikAlat: (a) => { const j = G.naikkanAlat(g, a); hasil(j); if (j.ok) AKSI.geladak(); },
+  lewati: (ya) => {
+    if (ya) { $("tirai").hidden = true; const j = G.lewati(g); if (!j.ok) return hasil(j); simpan(); return; }
+    bukaTirai(g.token ? `<h2>Lewati perjalanan?</h2><p style="font-size:17px;margin:10px 0 14px">Langsung sampai ke ${g.laut.ke}, hemat ${jamSisa()}. Kejadian di jalan tetap harus lo hadapi. Token lo ${g.token}, nanti sisa ${g.token - 1}.</p><button class="utama" data-a="lewati:ya">Pakai 1 token</button><button class="lain" data-a="tutup">Tunggu saja</button>`
+      : `<h2>Token habis</h2><p style="font-size:17px;margin:10px 0">Dapat 1 token dari tiap tujuan dan pencapaian, dan tiap ${G.TOKEN_TIAP} pelayaran. Kadang ada juga di peti hanyut.</p><p class="redup">Kapal tetap jalan walau halaman ini lo tutup. Membeli token belum tersedia.</p><button class="utama" data-a="tutup">Oke</button>`);
+  },
   barang: (b) => { u.barang = u.barang === b ? null : b; u.mode = g.palka[b]?.ton && u.mode !== "ambil" ? "jual" : "beli"; u.ton = 0; gambar(); document.querySelector(".brg.buka")?.scrollIntoView({ block: "nearest" }); },
   mode: (m) => { u.mode = m; u.ton = 0; gambar(); }, bagi: (f) => { u.ton = Math.floor(batasTon(u.barang) * f * 10) / 10 || batasTon(u.barang) * f; gambar(); },
   laksana: () => { const b = u.barang, t = u.ton, j = u.mode === "beli" ? G.beli(g, b, t) : u.mode === "jual" ? G.jual(g, b, t) : G.pindahGudang(g, b, u.mode === "simpan" ? t : -t); u.ton = 0; if (j.ok) u.barang = null; hasil(j); },
@@ -285,10 +298,10 @@ const AKSI = {
   bayar: () => hasil(G.bayarUtang(g)), pinjam: () => hasil(G.pinjam(g)), lepas: (n) => hasil(G.lepasAwak(g, n)), beliKapal: (k) => hasil(G.beliKapal(g, k)), terima: (i) => hasil(G.terima(g, +i)), serah: (i) => hasil(G.serahkanPesanan(g, +i)), traktir: () => hasil(G.traktir(g)), sewa: (n) => hasil(G.sewaAwak(g, n)), tunggu: () => hasil(G.tungguDiPelabuhan(g)),
   pasarkan: (x) => { const [m, b] = x.split(":"); u.barang = b; u.mode = m; u.ton = 0; AKSI.tab("pasar"); document.querySelector(".brg.buka")?.scrollIntoView({ block: "center" }); }, bulan: (n) => { u.mundur += +n; gambar(); },
   berangkat: (nekat) => { if (!u.ke) return; const x = G.belumSiap(g, u.ke); if (x.length && !nekat) return bukaTirai(`<h2>Belum siap berlayar</h2><ul style="font-size:17px;padding-left:20px;margin:12px 0">${x.map((t) => `<li>${t}</li>`).join("")}</ul><button class="utama" data-a="tutup">Kembali</button><button class="lain" data-a="berangkat:ya">Tetap berlayar ke ${u.ke}</button>`);
-    $("tirai").hidden = true; const n = butuhBekal(); if (n > 0) G.beliBekal(g, n); const j = G.berangkat(g, u.ke); if (!j.ok) return hasil(j); catatan = []; dulu = kini = jam = 0; u.cepat = 1; $("isi").scrollTop = 0; simpan(); gambar(); },
+    $("tirai").hidden = true; const n = butuhBekal(); if (n > 0) G.beliBekal(g, n); const j = G.berangkat(g, u.ke); if (!j.ok) return hasil(j); catatan = []; dulu = kini = jam = 0; $("isi").scrollTop = 0; simpan(); gambar(); },
   soal: (id) => { if (id === "duel") return bukaDuel(G.siapkanDuel(g)); if (id === "oto") { const usul = caraTerbaik(g, g.soal).p.taktik, d = G.siapkanDuel(g); $("isi").innerHTML = `<div class="dalam"><h2>Menimbang peluang…</h2></div>`; setTimeout(() => { taksiran = { d, usul, hasil: G.taksir(d) }; gambar(); }, 40); return; } sesudahSoal(G.jawab(g, id)); },
   taktik: (t) => { const d = taksiran.d; sesudahSoal(G.terapkanDuel(g, G.bacaHasil(G.adu(d, t), d.muatan))); }, batalOto: () => { taksiran = null; gambar(); },
-  asal: (k) => { u.asal = k; awal(); }, lama: (t) => { u.lama = t; awal(); }, ganti: () => { u.dilaut = u.dilaut === "laut" ? "peta" : "laut"; gambar(); },
+  asal: (k) => { u.asal = k; awal(); }, lama: (t) => { u.lama = t; awal(); }, ganti: () => { if (g.laut) u.dilaut = { dek: "laut", laut: "peta", peta: "dek" }[u.dilaut]; else u.lukisan = !u.lukisan; gambar(); },
   jalan: (j) => { if (j) { tutupTirai(); return hasil(G.pilihJalan(g, j)); } bukaTirai(`<h2>Jalan hidup</h2><p style="margin-top:8px">${g.jalan ? "Berganti haluan menurunkan amanah 15." : "Pilihan ini mengubah sikap semua penguasa ke lo."}</p>${Object.entries(G.JALAN).map(([k, x]) => `<div class="kartu"><b>${x.nama}</b><p style="margin:4px 0"><span class="plus">${x.untung}</span></p><p style="margin:0 0 8px"><span class="minus">${x.rugi}</span></p><button data-a="jalan:${k}" ${G.bolehJalan(g, k) ? "" : "disabled"} style="width:100%">${g.jalan === k ? "Jalan sekarang" : G.bolehJalan(g, k) ? "Pilih" : "VOC belum datang"}</button></div>`).join("")}<button class="lain" data-a="tutup">Nanti saja</button>`); },
   terus: () => { g.terus = true; tutupTirai(); simpan(); gambar(); }, latihan: () => { tutupTirai(); bukaDuel(null); },
   baru: () => { g = G.permainanBaru((Math.random() * 2 ** 32) >>> 0, u.asal, u.lama); mulai(); bukaTirai(`${sosok("senang", `<small>Penasihat lo (AI)</small>`)}<p style="font-size:18px">Selamat datang di ${g.di}! Kita punya kapal kecil, ${rp(g.uang)} perak, dan utang ${rp(g.utang)}.</p><p>Gue bantu hitung dagangan, tujuan, dan pilihan di laut. Lo yang memutuskan. Ketuk muka gue kapan saja kalau butuh saran.</p><div class="kartu kenalan"><span>${angga("biasa")}</span><span><b>${nama("angga")}</b><br><small>Penasihat perang. Dia yang jaga keamanan kapal dan memberi aba-aba saat duel.</small></span></div><button class="utama" data-a="tutup">Ayo mulai</button>`); }, lanjutkan: () => { g = muat(); mulai(); },
@@ -307,7 +320,7 @@ const AKSI = {
   kirimUji: async () => { const t = teksUji(), b = $("tirai").querySelector("[data-a=kirimUji]"); try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); b.textContent = "Tersalin, tinggal tempel di chat"; } } catch (e) { if (e.name !== "AbortError") b.textContent = "Gagal menyalin"; } },
 };
 function mulai() { u.ke = null; u.atas = "kota"; u.barang = null; u.tab = "pasar"; u.mode = "beli"; taksiran = null; dulu = kini = maju(); tutupTirai(); simpan(); gambar(); }
-function menu() { bukaTirai(`<h2>Menu</h2><p style="margin-top:10px">Ketuk bangunan di kota untuk masuk. Ketuk pelabuhan di peta untuk memilih tujuan dan membandingkan harga. Kapal hanya berangkat kalau lo tekan Berlayar di peta. Barang lo ada di menu Palka, laba rugi, pencapaian, dan peta harta di Kabin. Upah kru dan perawatan kapal dibayar tiap tanggal 1. Kalau kas minus tiga kali gajian berturut-turut, kapal dan isinya disita. Bingung? Tanya ${sapa("asih")} soal dagang, ${sapa("angga")} soal keamanan. Saat berlayar, roda kemudi boleh dibiarkan. Kalau lo putar dan jarumnya tetap di hijau, kapal lebih cepat sampai 20%. Nama angin adalah arah asalnya. Desember sampai Februari angin barat laut mendorong kapal ke timur dan selatan, Juni sampai Agustus angin tenggara mendorong ke barat dan utara, di antaranya lemah dan berputar. Melawan angin menambah hari, dan tambahannya tertulis di peta. Meriam dan bekal ikut makan ruang palka.</p><p class="redup">Permainan tersimpan otomatis di browser ini saja.</p><button class="utama" data-a="tutup">Kembali bermain</button>${g?.laut ? `<button class="lain" data-a="palkaLaut">Lihat isi palka</button>` : ""}<button class="lain" data-a="nama">Ganti nama penasihat</button><button class="lain" data-a="suara">Suara duel: ${u.bisu ? "mati" : "nyala"}</button><button class="lain" data-a="kirimUji">Kirim catatan main</button><button class="lain" data-a="keAwal">Ke halaman awal</button>`); }
+function menu() { bukaTirai(`<h2>Menu</h2><p style="margin-top:10px">Ketuk bangunan di kota untuk masuk. Ketuk pelabuhan di peta untuk memilih tujuan dan membandingkan harga. Kapal hanya berangkat kalau lo tekan Berlayar di peta. Barang lo ada di menu Palka, laba rugi, pencapaian, dan peta harta di Kabin. Upah kru dan perawatan kapal dibayar tiap tanggal 1. Kalau kas minus tiga kali gajian berturut-turut, kapal dan isinya disita. Bingung? Tanya ${sapa("asih")} soal dagang, ${sapa("angga")} soal keamanan. Pelayaran memakan beberapa menit sungguhan dan tetap jalan walau halamannya ditutup. Kalau tidak mau menunggu, pakai token. Ketuk gelembung di kapal untuk mengambil hasil geladak. Saat berlayar, roda kemudi boleh dibiarkan. Kalau lo putar dan jarumnya tetap di hijau, kapal lebih cepat sampai 20%. Nama angin adalah arah asalnya. Desember sampai Februari angin barat laut mendorong kapal ke timur dan selatan, Juni sampai Agustus angin tenggara mendorong ke barat dan utara, di antaranya lemah dan berputar. Melawan angin menambah hari, dan tambahannya tertulis di peta. Meriam dan bekal ikut makan ruang palka.</p><p class="redup">Permainan tersimpan otomatis di browser ini saja.</p><button class="utama" data-a="tutup">Kembali bermain</button>${g?.laut ? `<button class="lain" data-a="palkaLaut">Lihat isi palka</button>` : ""}<button class="lain" data-a="geladak">Geladak kapal, token lo ${g?.token ?? 0}</button><button class="lain" data-a="nama">Ganti nama penasihat</button><button class="lain" data-a="suara">Suara duel: ${u.bisu ? "mati" : "nyala"}</button><button class="lain" data-a="kirimUji">Kirim catatan main</button><button class="lain" data-a="keAwal">Ke halaman awal</button>`); }
 $("menu").onclick = menu;
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-a]"); if (!b || b.disabled) return; const [a, ...x] = b.dataset.a.split(":"); AKSI[a]?.(x.join(":")); });
 document.addEventListener("input", (e) => { if (e.target.id !== "geser") return; u.ton = +e.target.value; const [a, k] = teksAtur(u.barang); $("laksana").textContent = a; $("laksana").disabled = !(u.ton > 0); $("kira").innerHTML = k; });
@@ -318,6 +331,21 @@ const peta = buatPeta($("peta"), (p) => { if (!g || g.laut || !$("tirai").hidden
 /* ---------- kemudi: opsional, jarum di tengah memberi laju sampai 20% ---------- */
 let k3 = null, gagal3d = false, memuat3d = false, tepat = 0, arus = 0, jarum = 0, roda = 0, pegang = null, diam = 9;
 async function nyalakan3d() { if (k3 || memuat3d || gagal3d) return; memuat3d = true; try { await siapkan(); k3 = buatKemudi($("laut3d")); } catch { gagal3d = true; if (g) gambar(); } memuat3d = false; }
+/* ---------- layar kapal 3D: gelembung di atas tiap alat ---------- */
+let d3 = null, memuatDek = false, percik = null;
+async function nyalakanDek() { if (d3 || memuatDek || gagal3d) return; memuatDek = true; try { d3 = buatDermaga($("dek3d"), await siapkan()); } catch { gagal3d = true; if (g) gambar(); } memuatDek = false; }
+const IKON_ALAT = { jala: "M4 5c0 10 4 15 8 15s8-5 8-15M4 5h16M8 5c0 7 2 12 4 15M16 5c0 7-2 12-4 15M5 11h14", dapur: "M4 11h16l-2 9H6zM2 11h20M9 7c-2-2 1-3 0-5M14 7c-2-2 1-3 0-5", tukang: "M4 20L14 10M11 5l8 8 2-3-7-7z", lapak: "M3 10l2-6h14l2 6M3 10c1 3 4 3 5 0 1 3 3 3 4 0 1 3 3 3 4 0 1 3 4 3 5 0M5 13v7h14v-7", peti: "M3 9h18v11H3zM3 9c0-5 3-5 5-5h8c2 0 5 0 5 5M10 9v4h4V9" };
+$("geladak").innerHTML = [...G.DAFTAR_ALAT, "peti"].map((a) => `<button data-a="${a === "peti" ? a : `alat:${a}`}" aria-label="${G.ALAT[a]?.nama ?? "Peti hanyut"}">${`<i>${ikon(IKON_ALAT[a])}</i><b hidden></b>`}</button>`).join("");
+const gelembung = Object.fromEntries([...G.DAFTAR_ALAT, "peti"].map((a, i) => [a, $("geladak").children[i]]));
+function dapat(a, teks) { percik = a; const s = document.createElement("span"), [x, y] = gelembung[a].letak ?? [0, 0]; s.textContent = a === "peti" ? teks.replace("Peti hanyut: ", "+") : `+${teks}`; s.style.cssText = `left:clamp(70px,${x + 27}px,calc(100% - 70px));top:${y}px;transform:translate(-50%,0)`; $("geladak").append(s); setTimeout(() => s.remove(), 1400); simpan(); gambar(); }
+/** Gelembung mengikuti kapal dan saling mendorong supaya tidak bertumpuk dan selalu bisa diketuk. */
+function gambarGeladak(now) {
+  const r = $("wadah"), w = r.clientWidth, h = r.clientHeight, atas = 50, bawah = h < 300 ? 34 : g.laut ? 84 : 128, t = Object.entries(d3.titik());
+  for (let n = 0; n < 8; n++) for (let i = 0; i < t.length; i++) { for (let j = 0; j < i; j++) { const a = t[i][1], b = t[j][1], dx = a[0] - b[0], dy = a[1] - b[1], d = Math.hypot(dx, dy) || 1, k = (68 - d) / 2; if (k > 0) { a[0] += (dx / d) * k; a[1] += (dy / d) * k; b[0] -= (dx / d) * k; b[1] -= (dy / d) * k; } } const p = t[i][1]; p[0] = Math.max(34, Math.min(w - (p[1] < 140 ? 112 : 34), p[0])); p[1] = Math.max(atas + 27, Math.min(h - bawah, p[1])); }
+  const ada = Object.fromEntries(t);
+  for (const a in gelembung) { const e = gelembung[a], p = ada[a]; if (e.hidden !== !p) e.hidden = !p; if (!p) continue; e.letak = [p[0] - 27, p[1] - 27]; e.style.transform = `translate(${e.letak[0].toFixed(1)}px,${e.letak[1].toFixed(1)}px)`;
+    const x = a === "peti" ? { siap: 1, maju: 1, sisa: 1 } : G.hasilAlat(g, a, now), k = `${x.siap}|${Math.round(x.maju * 50)}|${x.sisa}`; if (e.dataset.k === k) continue; e.dataset.k = k; e.className = x.siap ? "siap" : x.sisa ? "" : "kosong"; e.firstElementChild.style.setProperty("--n", `${x.sisa ? x.maju * 100 : 0}%`); e.lastElementChild.hidden = x.siap < 2; e.lastElementChild.textContent = x.siap; }
+}
 $("roda").innerHTML = `<svg viewBox="-115 -115 230 230"><g fill="none" stroke-linecap="round">${[0, 45, 90, 135].map((a) => `<path d="M0-108V108" stroke="#5a3417" stroke-width="13" transform="rotate(${a})"/><path d="M-2-106V106" stroke="#a86a35" stroke-width="5" transform="rotate(${a})"/>`).join("")}<circle r="70" stroke="#4a2a12" stroke-width="21"/><circle r="70" stroke="#94592b" stroke-width="15"/><circle r="74" stroke="#c98a4c" stroke-width="3"/></g>${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<circle cy="-70" r="3.4" fill="#f7c65a" transform="rotate(${a})"/>`).join("")}<circle r="22" fill="#4a2a12"/><circle r="17" fill="#c98f3c"/><circle r="8" fill="#f7c65a"/><path d="M-6-116h12v18H-6z" fill="#b23a22"/></svg>`;
 const sudutRoda = (e) => { const r = $("roda").getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2); };
 $("roda").onpointerdown = (e) => { e.preventDefault(); pegang = sudutRoda(e); $("roda").setPointerCapture(e.pointerId); };
@@ -332,8 +360,10 @@ function kemudikan(dt) {
 }
 let waktuK = 0;
 let t0 = performance.now();
-function bingkai(now) { requestAnimationFrame(bingkai); const dt = Math.min(0.1, Math.max(0, now - t0) / 1000); t0 = now; hitungMain(dt); lajukan(dt); if (frame) return; if (g?.laut) kemudikan(dt);
-  const m = dulu + (kini - dulu) * jam, c = $("app").classList; if (c.contains("laut") && g?.laut) k3?.gambar({ dt, belok: jarum, angin: G.sudutAngin(g), maju: m, laju: g.soal ? 0.25 : 0.8 + tepat * 0.4, soal: g.soal, berhenti: !$("tirai").hidden }); else if (g && c.contains("peta")) peta.gambar(now, g, u.ke, m, tenang); }
+function bingkai(now) { requestAnimationFrame(bingkai); const dt = Math.min(0.1, Math.max(0, now - t0) / 1000); t0 = now; hitungMain(dt); lajukan(); if (frame) return; if (g?.laut) kemudikan(dt);
+  const m = dulu + (kini - dulu) * jam, c = $("app").classList, now2 = Date.now();
+  if (g && d3 && c.contains("dek")) { d3.gambar({ dt, kapal: g.kapal, kota: g.di, laut: !!g.laut, tingkat: g.geladak.tingkat, kru: g.kru, lambung: g.lambung, layar: g.layar, angin: g.laut ? G.sudutAngin(g) : 0, laju: g.soal ? 0.25 : 1, peti: G.adaPeti(g, now2), percik }); percik = null; gambarGeladak(now2); }
+  else if (c.contains("laut") && g?.laut) k3?.gambar({ dt, belok: jarum, angin: G.sudutAngin(g), maju: m, laju: g.soal ? 0.25 : 0.8 + tepat * 0.4, soal: g.soal, berhenti: !$("tirai").hidden }); else if (g && c.contains("peta")) peta.gambar(now, g, u.ke, m, tenang); }
 siapkanTekstur();
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ g, u }));
 const nyala = (d) => { const s = G.naikkanVersi(d?.g); if (s) { g = s; Object.assign(u, d.u); dulu = kini = maju(); gambar(); } else awal(); requestAnimationFrame(bingkai); };

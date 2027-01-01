@@ -9,7 +9,7 @@ Rencana lengkap, riset, dan sumber sejarah ada di `RENCANA.md` (salinan 29 Des 2
 ## Perintah
 
     npm ci
-    npm run tes        # 30 tes aturan, sekitar 15 detik
+    npm run tes        # 32 tes aturan, sekitar 15 detik
     npm run cek        # tipe TypeScript, hanya aturan/ simulasi/ tes/
     npm run bangun     # aturan/*.ts -> tampilan/aturan/*.js
     npm run layar      # main satu putaran penuh di browser, gambar ke hasil/layar/ (butuh Playwright Python)
@@ -23,7 +23,7 @@ Main dari HP: https://angga142-web.github.io/nakhoda-1605/ . Tiap push ke `main`
 ## Susunan
 
 - `aturan/` semua aturan, TypeScript murni tanpa DOM. `permainan.ts` (mode solo), `perang.ts` (duel), `ekonomi.ts`, `pedagang.ts` (saingan komputer), `data.ts` (angka), `acak.ts` (pengacak ber-seed), `legenda.ts` (isi legenda dan relik, hanya data), `asisten.ts` (saran Asih Isyana, dagang), `panglima.ts` (saran Angga Wirayuda, keamanan dan aba-aba duel).
-- `tampilan/` JavaScript biasa tanpa framework dan bundler. `utama.js` (panel, putaran waktu, simpanan), `peta.js`, `lukis.js` (semua latar: SVG dirender sekali ke kanvas), `legenda.js` (gambar legenda dan relik), `asih.js` dan `angga.js` (potret penasihat), `kemudi.js` (laut dari belakang roda), `duel.html` + `laga.js` (duel), `model.js` (kapal, laut, efek). Three.js 0.160.1 dari CDN sebagai `window.THREE`.
+- `tampilan/` JavaScript biasa tanpa framework dan bundler. `utama.js` (panel, putaran waktu, simpanan), `peta.js`, `lukis.js` (semua latar: SVG dirender sekali ke kanvas), `legenda.js` (gambar legenda dan relik), `asih.js` dan `angga.js` (potret penasihat), `dermaga.js` (layar utama: kapal 3D di dermaga atau di laut, dengan alat di geladak), `kemudi.js` (laut dari belakang roda), `duel.html` + `laga.js` (duel), `model.js` (kapal, laut, efek). Three.js 0.160.1 dari CDN sebagai `window.THREE`.
 - `simulasi/` bot untuk mengecek keseimbangan. `tes/` tes aturan dan `layar.py`.
 
 ## Aturan kerja
@@ -65,7 +65,11 @@ Main dari HP: https://angga142-web.github.io/nakhoda-1605/ . Tiap push ke `main`
 - `g.lapak` adalah ton yang benar-benar dijual di tiap pasar, terpisah dari `dunia.stok` yang menentukan harga. Jumlah wajarnya (`wajarLapak`) mengikuti daerah, musim panen (`E.panen`), kejadian, dan besar kapal, lalu pulih 1/60 per hari. Pala dan fuli dikali 0,3, karena tanpa itu bolak-balik Makassar ke Banda mengalahkan semua rute. Saingan komputer tidak memakai `lapak`.
 - Hasil ukur 2 tahun, mayang, 10 dunia: bolak-balik Makassar ke Banda 26.900 perak sebelum ada `lapak` dan 14.200 sesudahnya, rute keliling Banda, Makassar, Gresik, Banjarmasin 22.300 dan 17.700. Kalau mengubah stok, pastikan rute keliling tetap menang.
 - Bulan panen di `INFO_BARANG` dan fakta di `legenda.ts` punya sumber di `RENCANA.md`, bagian "Sumber legenda, relik, dan musim panen".
-- `Permainan` versi 7 menambah `lapak`. Versi 6 menambah `legenda`, `relik`, dan `harta`. Versi 5 menambah `tunggak` dan `sita`. Versi 4 menambah upah bulanan, buku, dan pencapaian. Versi 3 menambah Palembang dan Aceh. Jalur peta untuk tiap pasang pelabuhan ada di `JALUR` (`peta.js`).
+- **Pelayaran berwaktu nyata** (1 Jan 2027, meniru Penguin Isle): satu hari di laut = `HARI_NYATA` 20 detik, jadi 6 hari sekitar 2 menit, dan tetap jalan saat halaman ditutup. Tampilan mengirim `Date.now()` ke `G.majukan(g, kini)`; `aturan/` sendiri tetap tidak membaca jam. Kapal berhenti di kejadian sampai pemain menjawab. Di pelabuhan waktu dunia tidak berjalan. Jam HP yang dimajukan bisa mencurangi ini, di server harus memakai jam server.
+- `g.token`: mulai 3, tambah 1 dari tiap tujuan dan pencapaian, tiap 5 pelayaran, kadang dari peti hanyut. `G.lewati` memakai satu token untuk sisa pelayaran, selalu lewat konfirmasi. Pembelian dengan uang sungguhan belum ada, perlu server dan penyedia pembayaran.
+- `g.geladak`: empat alat (jala, dapur, tukang, lapak), satu hasil tiap `ISI_ALAT` 30 detik, paling banyak `JATAH` 3 kali tiap singgah atau pelayaran (`babakGeladak`), lima tingkat. Tanpa jatah, diam di pelabuhan jadi uang tanpa batas. Bot `simulasi/pemain.ts` ikut memetik; `TANPA_GELADAK=1` mematikannya untuk pembanding. Kekayaan bot pintar di kampanye sedang dengan dan tanpa geladak (60 permainan): bebas 28.800 dan 31.300, VOC 43.200 dan 43.000, penyelundup 37.500 dan 33.000, jadi pengaruhnya di dalam ayunan acak.
+- Layar `kota` menampilkan `dermaga.js` (kelas `dek`), gambar kota lama ada di tombol Kota (`u.lukisan`) dan dipakai kalau WebGL gagal. Di laut `u.dilaut` bernilai `dek`, `laut` (kemudi), atau `peta`; waktu ada kejadian `dek` diganti `laut` supaya musuhnya kelihatan. Gelembung adalah tombol HTML yang mengikuti titik 3D (`gambarGeladak`).
+- `Permainan` versi 8 menambah `jam`, `token`, dan `geladak`. Versi 7 menambah `lapak`. Versi 6 menambah `legenda`, `relik`, dan `harta`. Versi 5 menambah `tunggak` dan `sita`. Versi 4 menambah upah bulanan, buku, dan pencapaian. Versi 3 menambah Palembang dan Aceh. Jalur peta untuk tiap pasang pelabuhan ada di `JALUR` (`peta.js`).
 - `u.atas` menentukan layar: `kota`, `kabin`, `peta`, atau `ruang` (isi ruang dari `u.tab`). Di laut memakai `u.dilaut`.
 - `window.nakhoda.g` membuka keadaan permainan di konsol. Berguna untuk tes.
 
@@ -76,7 +80,7 @@ Main dari HP: https://angga142-web.github.io/nakhoda-1605/ . Tiap push ke `main`
 - Kapal tidak boleh berangkat dari pasar atau kota, karena pemain pernah salah tekan.
 - Dagang adalah inti. Duel harus singkat dan selalu bisa dilewati (hindari, bayar, otomatis).
 - Kalah duel tidak pernah menghapus kapal. Satu-satunya cara kehilangan kapal adalah disita karena kas minus, supaya pemain hati-hati berdagang. Kalah duel paling banyak separuh muatan dan 15% uang hilang.
-- Tidak menjual uang game atau kapal. Pemasukan nanti hanya dari hiasan.
+- Tidak menjual uang game atau kapal. Pemasukan nanti dari hiasan, dan dari token untuk melewati waktu pelayaran (diputuskan Angga 1 Jan 2027). Di mode online, melewati waktu berarti lebih banyak dagang per hari, jadi perlu dibatasi sebelum fase 3.
 - Orang tidak pernah jadi barang dagangan. Tragedi Banda 1621 ditulis serius.
 - Nama, gambar, teks, dan musik High Seas Trader tidak dipakai. Semua aset dibuat sendiri. "Nakhoda 1605" nama kerja, ketersediaannya belum dicek.
 - Roda kemudi tidak akurat untuk 1605, sengaja dipakai sebagai ciri khas.

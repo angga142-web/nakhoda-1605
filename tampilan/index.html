@@ -36,12 +36,18 @@ small,.redup{color:var(--redup);font-size:14px}
 #waktu{flex:1;line-height:1.15;font-size:14px;color:#fbeccb;font-weight:700}#waktu small{display:block;font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #menu{flex:none}
 #wadah{grid-area:peta;position:relative;overflow:hidden;background:#13606a}
-#latar,#peta,#laut3d{position:absolute;inset:0;width:100%;height:100%;display:block}#peta{cursor:pointer}
+#latar,#peta,#laut3d,#dek3d{position:absolute;inset:0;width:100%;height:100%;display:block}#peta{cursor:pointer}
 #tuju{position:absolute;left:8px;top:8px;max-width:calc(100% - 100px);pointer-events:none;font-size:14px;line-height:1.25;font-weight:700;color:#fff6e2;background:#2a1308c7;border-radius:8px;padding:5px 10px}
 #ganti{position:absolute;right:8px;top:8px}
-#app:not(.peta) #peta,#app:not(.laut) #laut3d,#app.peta #latar,#app.laut #latar{visibility:hidden;pointer-events:none}
+#app:not(.peta) #peta,#app:not(.laut) #laut3d,#app.peta #latar,#app.laut #latar,#app.dek #latar,#app:not(.dek) #dek3d{visibility:hidden;pointer-events:none}
 #papan button{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:800 17px Alegreya,Georgia,serif;color:#fbeccb;background:var(--jati) var(--kayu) 0 0/200px;border:2px solid var(--emas);border-radius:7px;padding:4px 13px;box-shadow:0 4px 9px #0007}
 #papan button:hover{color:#ffd98a}
+#app:not(.dek) #geladak,.tanya #geladak{display:none}#geladak button{position:absolute;left:0;top:0;width:54px;height:54px;padding:0;border:0;background:none}
+#geladak i{position:absolute;inset:3px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--emas) var(--n),#2a1308b0 0);transition:transform .2s}#geladak i::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#f6e7bf}#geladak svg{position:relative;width:26px;height:26px;fill:none;stroke:#5a3417;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#geladak .siap i{background:#4f9d55;box-shadow:0 0 0 4px #fff6e266,0 5px 12px #0007;animation:ayun 1.1s ease-in-out infinite}@keyframes ayun{50%{transform:translateY(-7px) scale(1.06)}}#geladak .kosong{opacity:.62}
+#geladak b{position:absolute;right:-3px;top:-4px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--api);color:#fff6e2;font:800 14px/22px "Alegreya Sans",sans-serif;text-align:center}
+#geladak span{position:absolute;font:800 19px "Alegreya Sans",sans-serif;color:#fff6e2;text-shadow:0 2px 0 #2a1308,0 0 6px #2a1308;white-space:nowrap;animation:terbang 1.3s ease-out forwards;pointer-events:none}@keyframes terbang{to{transform:translate(-50%,-64px);opacity:0}}
+#sisa{font-variant-numeric:tabular-nums}.berlayar.dek .dasbor,.berlayar.peta .dasbor{display:flex;justify-content:space-around;height:auto;padding:6px 4px max(6px,env(safe-area-inset-bottom))}.berlayar.dek .dasbor>div,.berlayar.peta .dasbor>div{display:contents}.berlayar.dek .dial,.berlayar.peta .dial{width:80px}
 #adegan{position:absolute;inset:0;z-index:1;animation:muncul .7s ease-out}#adegan svg{display:block;width:100%;height:100%}#adegan[hidden]{display:none}@keyframes muncul{from{opacity:0;transform:scale(1.06)}}
 .galeri{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.galeri button{padding:0;overflow:hidden;text-align:center;font-size:13.5px;line-height:1.15;display:flex;flex-direction:column}.galeri svg{display:block;width:100%;aspect-ratio:5/3}.galeri span{display:grid;place-items:center;flex:1;padding:5px 4px;min-height:40px}.galeri .rahasia svg{filter:brightness(.16) saturate(.3)}.galeri button:disabled{opacity:1;color:var(--redup,#7a5a34)}
 .kisah svg{display:block;width:calc(100% + 36px);margin:-20px -18px 14px;aspect-ratio:5/3}.relik{display:grid;grid-template-columns:52px 1fr;gap:4px 12px;align-items:center}.relik .ikon{width:52px;height:52px}.relik .aksi{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
@@ -50,9 +56,10 @@ small,.redup{color:var(--redup);font-size:14px}
 #asih .muka{flex:none;width:112px;height:112px;margin-right:-6px;padding:0;border:0;background:none;pointer-events:auto;filter:drop-shadow(0 3px 5px #0007)}
 #asih .balon{flex:1;max-width:470px;pointer-events:auto;margin-bottom:10px;padding:9px 12px 10px;border:2px solid var(--garis);border-radius:12px 12px 12px 3px;background:var(--papir) var(--kertas) 0 0/320px;box-shadow:0 5px 14px #0006;line-height:1.25}
 .balon b{font-size:17px;font-weight:800;display:block}.balon small{display:block;margin-top:2px}.balon .tombol{margin-top:7px}.balon .tombol button{flex:1;padding:4px 10px}
-.laut #asih,.peta #asih{left:auto;right:8px;bottom:8px}.kabin #asih{left:8px;bottom:8px}#app:not(.kota) #asih .muka{width:66px;height:66px;margin:0;border:2.5px solid var(--emas);border-radius:50%;background:#1b6a72;overflow:hidden}
+.laut #asih,.peta #asih,.berlayar.dek #asih{left:auto;right:8px;bottom:8px}.kabin #asih{left:8px;bottom:8px}#app:not(.kota) #asih .muka{width:66px;height:66px;margin:0;border:2.5px solid var(--emas);border-radius:50%;background:#1b6a72;overflow:hidden}
 #jaga{position:absolute;right:8px;top:8px;width:66px;height:66px;padding:0;border:2.5px solid var(--emas);border-radius:50%;background:#6a2a30;overflow:hidden}#jaga.awas{border-color:#ff5a3c;box-shadow:0 0 0 3px #ff5a3c80}
-.laut #jaga,.berlayar.peta #jaga{top:auto;right:82px;bottom:8px}
+.laut #jaga,.berlayar.peta #jaga,.berlayar.dek #jaga{top:auto;right:82px;bottom:8px}
+.kota #ganti{top:84px}.kota.dek #asih .muka{width:84px;height:84px}.kota.dek .balon{padding:7px 11px 8px}.kota.dek .balon small{display:none}.kota.dek .balon b{font-size:16px;line-height:1.2}
 .bisik.jaga{background:#5e2029}.bisik.jaga small{color:#f3dcc6}.bisik.jaga>span:first-child{background:#8a3f45}.sosok.jaga{background:linear-gradient(120deg,#5e2029,#94474c)}.sosok.jaga small{color:#f8e4d0}
 .kenalan.asih>span:first-child{background:#1d7a80!important}.kenalan>span:last-child{flex:1;min-width:0}.kenalan input{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;border:1.5px solid #a5854c;border-radius:10px;background:#fffaf0;color:inherit;font:700 18px "Alegreya Sans",sans-serif}
 .kenalan{display:flex;gap:12px;align-items:center;line-height:1.25}.kenalan>span:first-child{flex:none;width:64px;height:64px;border-radius:50%;overflow:hidden;background:#6a2a30}
@@ -77,9 +84,9 @@ small,.redup{color:var(--redup);font-size:14px}
 #nav button[aria-selected=true]{background:var(--papir);color:var(--api)}
 #app.kota #isi,#app.kabin #isi,#app.peta:not(.berlayar) #isi{display:none}
 #app.ruang{grid-template:"atas" auto "peta" clamp(104px,19%,170px) "rute" auto "isi" minmax(0,1fr) "nav" auto/minmax(0,1fr)}
-#app.berlayar{grid-template:"atas" auto "peta" minmax(0,1fr) "rute" auto "isi" 208px/minmax(0,1fr)}
+#app.berlayar{grid-template:"atas" auto "peta" minmax(0,1fr) "rute" auto "isi" 208px/minmax(0,1fr)}@media(min-height:501px){#app.berlayar.dek:not(.tanya),#app.berlayar.peta:not(.tanya){grid-template-rows:auto minmax(0,1fr) auto auto}}
 #app.berlayar.tanya{grid-template:"atas" auto "peta" 34% "isi" minmax(0,1fr)/minmax(0,1fr)}
-@media(max-height:500px){#jaga{width:54px;height:54px}.kota #papan,.kabin #papan{right:70px}}
+.kota.dek #asih{pointer-events:none}@media(max-height:500px){.kota.dek #asih .balon{display:none}#jaga{width:54px;height:54px}.kota #papan,.kabin #papan{right:70px}}
 .awal>:not(#wadah),.awal #wadah>:not(#latar){display:none!important}#app.awal{grid-template:"peta" 1fr/1fr}
 @media(min-width:820px){#app.ruang,#app.berlayar.tanya{grid-template:"atas atas" auto "peta rute" auto "peta isi" minmax(0,1fr) "nav nav" auto/minmax(0,1fr) 460px}}
 @media(max-width:819px) and (orientation:landscape) and (max-height:500px){
@@ -143,8 +150,8 @@ td:first-child,th:first-child{text-align:left}td.murah{color:var(--untung);font-
 </style>
 <div id="app" class="kota awal">
   <header id="atas" class="kayu"><b id="uang"></b><span id="waktu"></span><button id="menu">Menu</button></header>
-  <div id="wadah"><canvas id="latar" aria-hidden="true"></canvas><canvas id="peta" aria-label="Peta laut Nusantara. Ketuk pelabuhan untuk memilih tujuan."></canvas><canvas id="laut3d" aria-label="Laut dari belakang roda kemudi"></canvas>
-    <div id="adegan" hidden></div><div id="papan"></div><div id="ruangan"></div><div id="kompas"><i></i></div><div id="angka"></div><div id="tuju"></div><button id="ganti" data-a="ganti"></button><div id="asih"></div><button id="jaga" data-a="angga"></button></div>
+  <div id="wadah"><canvas id="latar" aria-hidden="true"></canvas><canvas id="peta" aria-label="Peta laut Nusantara. Ketuk pelabuhan untuk memilih tujuan."></canvas><canvas id="dek3d" aria-label="Kapal lo. Geser untuk memutar."></canvas><canvas id="laut3d" aria-label="Laut dari belakang roda kemudi"></canvas>
+    <div id="adegan" hidden></div><div id="papan"></div><div id="geladak"></div><div id="ruangan"></div><div id="kompas"><i></i></div><div id="angka"></div><div id="tuju"></div><button id="ganti" data-a="ganti"></button><div id="asih"></div><button id="jaga" data-a="angga"></button></div>
   <div id="kemudi"><div id="roda" role="slider" tabindex="0" aria-label="Roda kemudi. Geser kiri atau kanan supaya jarum tetap di tengah." aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"></div></div>
   <section id="rute" class="kayu"></section>
   <main id="isi"></main>
