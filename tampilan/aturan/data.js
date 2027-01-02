@@ -62,14 +62,82 @@ const BIOTA_KOTA = {
   Aceh: ["tongkol", "layang", "cakalang"]
 };
 const BIOTA_LAUT = { Palembang: ["udang", "rajungan", "udang"], Banjarmasin: ["udang", "rajungan", "udang"] };
+const IKAN = {
+  tongkol: { nama: "Tongkol", kg: [1, 6], kuat: 1, isi: 0.25 },
+  kakap: { nama: "Kakap merah", kg: [1, 9], kuat: 1, isi: 0.25 },
+  cakalang: { nama: "Cakalang", kg: [2, 9], kuat: 1.1, isi: 0.25 },
+  barakuda: { nama: "Barakuda", kg: [2, 14], kuat: 1.2, isi: 0.3 },
+  kerapu: { nama: "Kerapu", kg: [2, 18], kuat: 1.2, isi: 0.35 },
+  tenggiri: { nama: "Tenggiri", kg: [2, 16], kuat: 1.3, isi: 0.35 },
+  lemadang: { nama: "Lemadang", kg: [3, 16], kuat: 1.3, isi: 0.35 },
+  madidihang: { nama: "Madidihang", kg: [10, 70], kuat: 1.5, isi: 0.6 },
+  layaran: { nama: "Ikan layaran", kg: [15, 55], kuat: 1.7, isi: 0.7 },
+  setuhuk: { nama: "Setuhuk", kg: [50, 220], kuat: 1.9, isi: 1 }
+};
+const DAFTAR_IKAN = Object.keys(IKAN);
+const JAWA = ["tongkol", "kakap", "tenggiri", "kerapu", "barakuda"], TIMUR = ["cakalang", "tongkol", "kerapu", "lemadang", "madidihang", "layaran"];
+const IKAN_LAUT = { Gresik: JAWA, Banten: JAWA, Banjarmasin: JAWA, Palembang: JAWA, Makassar: TIMUR, Banda: ["cakalang", "lemadang", "kerapu", "madidihang", "layaran", "setuhuk"], Aceh: ["tongkol", "cakalang", "tenggiri", "lemadang", "layaran", "setuhuk"] };
+const RASI = {
+  kappala: {
+    nama: "Binto\xE9ng Kappala\xE9",
+    kini: "Biduk",
+    arah: "utara",
+    bulan: [2, 3, 4, 5],
+    kisah: "Tujuh bintang di langit utara. Pelaut Bugis memakainya sebagai penanda arah utara.",
+    bintang: [[11.2, -5.8], [11.5, -0.4], [4.2, 2.3], [1.2, -1], [-4.2, 0], [-8.4, 1.1], [-11.7, 6.7]],
+    garis: [[0, 1], [1, 2], [2, 3], [3, 0], [3, 4], [4, 5], [5, 6]]
+  },
+  balla: {
+    nama: "Balla Keppang",
+    kini: "Salib Selatan",
+    arah: "selatan",
+    bulan: [3, 4, 5, 6],
+    kisah: "Empat bintang berbentuk salib. Pelaut Makassar memakainya sebagai penanda arah selatan.",
+    bintang: [[0.5, 3.1], [-2.3, -0.3], [-0.2, -2.9], [1.9, -1.3]],
+    garis: [[0, 2], [1, 3]]
+  },
+  hiu: {
+    nama: "Bale Mangngiweng",
+    kini: "Kalajengking (Scorpio)",
+    arah: "pelabuhan",
+    bulan: [5, 6, 7, 8],
+    kisah: "Bintang hiu, di gugus yang sekarang disebut Scorpio. Pelaut Bugis memakainya untuk mencari pelabuhan.",
+    bintang: [[9, -10.2], [10.2, -7.4], [10.4, -3.9], [3.9, -3.6], [-0.5, 4.3], [-1.3, 12.4], [-5.1, 13.2], [-10.4, 13], [-9.7, 7.1]],
+    garis: [[0, 1], [1, 2], [1, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8]]
+  },
+  manuk: {
+    nama: "Manuk",
+    kini: "Segitiga Musim Panas",
+    arah: "utara",
+    bulan: [7, 8, 9, 10],
+    kisah: "Tiga bintang terang, yaitu Vega, Deneb, dan Altair. Penanda langit utara.",
+    bintang: [[13.8, -8.8], [-12.6, -15.3], [-1.9, 21]],
+    garis: [[0, 1], [1, 2], [2, 0]]
+  },
+  rakkala: {
+    nama: "Binto\xE9ng Rakkala\xE9",
+    kini: "Orion",
+    arah: "barat",
+    bulan: [11, 0, 1, 2],
+    kisah: "Cirinya tiga bintang berjajar di tengah. Pelaut Bugis memakainya sebagai penanda arah barat. Orang Jawa menyebut gugus ini Waluku, si bajak.",
+    bintang: [[-4.8, -7.4], [2.7, -6.4], [-1.2, 1.9], [0, 1.2], [1.1, 0.3], [-3, 9.7], [5.4, 8.2]],
+    garis: [[0, 1], [0, 2], [1, 4], [2, 3], [3, 4], [2, 5], [4, 6], [5, 6]]
+  }
+};
+const DAFTAR_RASI = Object.keys(RASI);
 export {
   ALAMI,
   BARANG,
   BIOTA,
   BIOTA_KOTA,
   BIOTA_LAUT,
+  DAFTAR_IKAN,
+  DAFTAR_RASI,
+  IKAN,
+  IKAN_LAUT,
   INFO_BARANG,
   KAPAL_DAGANG,
   LETAK,
-  PELABUHAN
+  PELABUHAN,
+  RASI
 };

@@ -371,3 +371,18 @@ Dari hasil pencarian, belum membaca makalahnya utuh. Hampir semuanya data perika
 | Banda | Cakalang, madidihang, layang | [KKP, tuna Laut Banda](https://ejournal-balitbang.kkp.go.id/index.php/jkpi/article/download/36/33), [Mongabay, Pulau Rhun](https://mongabay.co.id/2020/12/08/bukan-covid-19-infrastruktur-perikanan-yang-jadi-kendala-nelayan-pulau-rhun-maluku-kenapa/) |
 | Aceh | Cakalang, tongkol, layang | [KKP, PPS Kutaraja](https://ejournal-balitbang.kkp.go.id/index.php/psnp/article/view/13987) |
 | Laut lepas Palembang dan Banjarmasin | Udang, rajungan | Udang dari studi tuguk di muara Musi dan Barito. Rajungan di sini dugaan, belum ada sumbernya |
+
+## Sumber rasi pelaut dan ikan pancingan (dicek 2 Jan 2027)
+
+Dicek dari satu artikel populer dan ringkasan pencarian. Makalah UIN Alauddin dan buku Ammarell, Bugis Navigation (1999), belum terbaca. Semuanya catatan masa kini, bukan dari tahun 1605, dan itu ditulis di layar.
+
+| Di game | Yang dipakai | Sumber |
+|---|---|---|
+| Bintoéng Kappalaé | Biduk, penanda utara | [Good News From Indonesia](https://www.goodnewsfromindonesia.id/kkn-inspiratif/maritim/pelaut-bugis-naskah-lontaraq-pananrang) |
+| Bintoéng Rakkalaé | Orion, penanda barat, tiga bintang berjajar di tengah | sama |
+| Bale Mangngiweng | Bintang hiu di gugus Scorpio, dipakai mencari pelabuhan | sama |
+| Manuk | Vega, Altair, Deneb, langit utara | sama |
+| Balla Keppang | Salib Selatan, penanda selatan (Makassar) | [UIN Alauddin](https://journal3.uin-alauddin.ac.id/index.php/hisabuna/article/download/17166/pdf), hanya lewat ringkasan pencarian |
+| Waluku | Nama Jawa untuk Orion, berarti bajak | [detikJogja](https://www.detik.com/jogja/budaya/d-7337799/mengenal-lintang-waluku-rasi-bintang-fenomenal-yang-menjadi-pranata-mangsa), lewat ringkasan pencarian |
+
+Letak bintang dan bulan terlihatnya dihitung kira-kira dari koordinat langit masa kini. Sebaran dan berat ikan pancingan (`IKAN`, `IKAN_LAUT`) memakai pengetahuan umum, belum dicari sumbernya.

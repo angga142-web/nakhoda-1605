@@ -89,6 +89,10 @@ async def main():
         await pg.click("[data-a=berangkat]"); await pg.wait_for_timeout(300); await foto("08-mudi"); assert await pg.locator('[data-a="mudi:nakhoda"]').is_disabled(), "nakhoda bisa dipilih tanpa disewa"; await pg.click('[data-a="mudi:asih"]'); assert await pg.evaluate("nakhoda.g.mudi") == "asih", "pilihan kemudi tidak tersimpan"; await pg.evaluate("() => { nakhoda.g.laut.rencana = []; nakhoda.g.laut.tunda = 30; }")
         await pg.wait_for_timeout(1500); await foto("08-berlayar"); await pg.click("#ganti"); await pg.wait_for_timeout(4000); await foto("08-kemudi")
         await pg.click("#ganti"); await pg.click("#ganti"); assert await pg.evaluate("document.getElementById('app').classList.contains('dek')"), "tombol ganti tidak kembali ke kapal"
+        for j in ("mancing", "bintang", "onet"):
+            await pg.click("#santai"); await pg.click(f'[data-a="hibur:{j}"]'); await pg.wait_for_timeout(400); await foto(f"08-{j}"); assert await pg.locator("#senggang .arena").count() == 1, f"{j} tidak terbuka"
+            if j == "onet": assert await pg.locator(".papan button").count() == 40, "kartu Onet kurang"
+            await pg.click("[data-a=tutupSenggang]")
         await kejadian("legenda"); await pg.wait_for_timeout(1200); await foto("09-legenda"); assert await pg.locator("#adegan svg").count() == 1, "gambar legenda tidak muncul"
         await pg.click(".pilihan button:not([disabled])"); await pg.wait_for_timeout(300); assert await pg.evaluate("Object.keys(nakhoda.g.legenda).length") == 1 and not await pg.locator("#adegan").is_visible(), "legenda tidak tercatat"; await pg.evaluate("() => { nakhoda.g.laut.tunda = 30; }")
         await kejadian("perompak"); await pg.wait_for_timeout(3000); await foto("09-perompak")

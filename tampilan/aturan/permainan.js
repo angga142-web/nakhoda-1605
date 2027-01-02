@@ -1,5 +1,5 @@
 import { acakDari } from "./acak.js";
-import { ALAMI, BARANG, BIOTA, BIOTA_KOTA, BIOTA_LAUT, INFO_BARANG, KAPAL_DAGANG, LETAK, PELABUHAN } from "./data.js";
+import { ALAMI, BARANG, BIOTA, BIOTA_KOTA, BIOTA_LAUT, DAFTAR_IKAN, DAFTAR_RASI, INFO_BARANG, KAPAL_DAGANG, LETAK, PELABUHAN } from "./data.js";
 import * as E from "./ekonomi.js";
 import { DAFTAR_LEGENDA, DAFTAR_RELIK, LEGENDA, RELIK } from "./legenda.js";
 import { kekayaan as hartaPedagang, bawaKabar, buatPapan, giliran, kabarSendiri, pedagangBaru, UPAH } from "./pedagang.js";
@@ -33,13 +33,14 @@ const LAMA = {
 };
 const sikapBaru = () => ({ banten: {}, jawa: {}, banjar: {}, gowa: {}, banda: {}, palembang: {}, aceh: {}, voc: {} });
 const catatanBaru = (asal, hari) => ({ gaji: 0, buku: [], capai: {}, kota: [asal], rekor: { jual: null, bulan: null, kaya: { n: 0, hari } } });
+const senggangBaru = () => ({ senggang: { kail: 0, bintang: false, onet: false }, ikan: {}, rasi: {}, onet: { menang: 0, cepat: 0 } });
 const geladakBaru = () => ({ jam: 0, token: TOKEN_AWAL, geladak: { tingkat: { jala: 1, dapur: 1, tukang: 1, lapak: 1 }, ambil: nolAlat(0), sejak: nolAlat(0), mulai: 0, peti: false, biota: [] } });
 const legendaBaru = () => ({ legenda: {}, relik: {}, harta: null });
 const rawanBaru = (r, hari, lama2) => ({ di: pilihDari(r, DAFTAR_RAWAN.filter((x) => x !== lama2)), sampai: hari + 45 + Math.floor(r() * 31), bubar: false });
 const lawanBaru = () => ({ wakil: false, buru: null, lawan: { menang: 0, kalah: 0, borong: null, balap: null } });
 function naikkanVersi(x) {
   const g = x;
-  if (!g?.dunia || g.versi > 12) return null;
+  if (!g?.dunia || g.versi > 13) return null;
   if (g.versi === 1) {
     Object.assign(g, { versi: 2, lama: "bebas", sikap: sikapBaru(), jalan: null, tamat: null, terus: true });
     g.hitung.selundup = 0;
@@ -76,7 +77,8 @@ function naikkanVersi(x) {
     g.rawan.bubar = false;
     g.hitung.sarang = 0;
   }
-  return g.versi === 12 ? g : null;
+  if (g.versi === 12) Object.assign(g, { versi: 13, ...senggangBaru() });
+  return g.versi === 13 ? g : null;
 }
 function permainanBaru(benih, asal = "Gresik", lama2 = "sedang") {
   const inti = { rng: benih >>> 0 }, r = acakDari(inti), dunia = E.buatDunia(SKALA);
@@ -88,7 +90,8 @@ function permainanBaru(benih, asal = "Gresik", lama2 = "sedang") {
     for (const s of saingan2) giliran(dunia, s, papan, r);
   }
   const g = {
-    versi: 12,
+    versi: 13,
+    ...senggangBaru(),
     mudi: null,
     ...lawanBaru(),
     rawan: rawanBaru(r, dunia.hari),
@@ -653,7 +656,9 @@ const CAPAIAN = [
   { id: "balap3", teks: "Menang balapan tiga kali", hadiah: 30, target: 3, kini: (g) => g.lawan.menang },
   { id: "relik1", teks: "Menemukan relik pertama", hadiah: 10, target: 1, kini: (g) => Object.keys(g.relik).length },
   { id: "relikSemua", teks: "Menemukan semua relik", hadiah: 50, target: DAFTAR_RELIK.length, kini: (g) => Object.keys(g.relik).length },
-  { id: "legenda10", teks: "Mencatat sepuluh legenda dan keanehan", hadiah: 20, target: 10, kini: (g) => Object.keys(g.legenda).length }
+  { id: "legenda10", teks: "Mencatat sepuluh legenda dan keanehan", hadiah: 20, target: 10, kini: (g) => Object.keys(g.legenda).length },
+  { id: "ikanSemua", teks: "Memancing semua jenis ikan", hadiah: 30, target: DAFTAR_IKAN.length, kini: (g) => Object.keys(g.ikan).length },
+  { id: "rasiSemua", teks: "Membaca semua rasi pelaut", hadiah: 20, target: DAFTAR_RASI.length, kini: (g) => Object.keys(g.rasi).length }
 ];
 const daftarCapaian = (g) => [...TUJUAN.map((t, i) => ({ teks: t.teks, hadiah: t.hadiah, hari: g.capai[`t${i}`] })), ...CAPAIAN.map((c) => ({ teks: c.teks, hadiah: c.hadiah, hari: g.capai[c.id], kini: Math.min(c.target, Math.floor(c.kini(g))), target: c.target }))];
 function hadiahi(g, id, teks, hadiah) {
@@ -1110,6 +1115,7 @@ const ALAT = {
 const ISI_ALAT = 3e4, JATAH = 3, TINGKAT_MAKS = 5, HARGA_ALAT = [0, 60, 200, 600, 1500], PETI_MUNCUL = 25e3;
 function babakGeladak(g) {
   Object.assign(g.geladak, { ambil: nolAlat(0), sejak: nolAlat(g.jam), mulai: g.jam, peti: false, biota: [] });
+  g.senggang = { kail: 0, bintang: false, onet: false };
 }
 function hasilAlat(g, a, kini) {
   const k = g.geladak, sisa = JATAH - k.ambil[a], t = Math.max(0, kini - k.sejak[a]) / ISI_ALAT, siap = Math.min(sisa, Math.floor(t));
@@ -1753,6 +1759,7 @@ export {
   sewaGudang,
   siapkanDuel,
   sikap,
+  simpanIkan,
   sisaNyata,
   sisaTahun,
   sisaTunggu,
