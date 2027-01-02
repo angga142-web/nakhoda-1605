@@ -306,10 +306,19 @@ test("wakil: kapal tidak berhenti di kejadian, semua jenis bisa diputuskan, dan 
   const jenis: G.JenisSoal[] = ["perompak", "badai", "karam", "papasan", "tenang", "sakit", "karang", "ikan", "cakrawala", "legenda", "patroli", "pungutan"];
   for (let i = 1; i <= 36; i++) for (const wakil of [true, false]) {
     const g = G.permainanBaru(i, "Gresik"); g.uang = 3000; G.beliBekal(g, 250); G.beli(g, "beras", 3); G.majukan(g, 1e6); const awal = isiNeraca(g) - jumlahBuku(g); assert.ok(G.berangkat(g, "Makassar").ok); g.wakil = wakil; g.laut!.rencana = [{ pada: 0.1, jenis: jenis[i % jenis.length] }, { pada: 0.6, jenis: jenis[(i + 5) % jenis.length] }];
-    let n = 0; const catat = (x: G.Permainan) => { const p = putuskan(x); assert.ok(p.judul && p.pilih && p.hasil && !/undefined|NaN/.test(p.pilih + p.hasil), JSON.stringify(p)); n++; }; G.majukan(g, 1e6 + 1e9, 1, catat);
+    let n = 0; const catat = (x: G.Permainan) => { const p = putuskan(x); assert.ok(p.judul && p.pilih && p.hasil && !/undefined|NaN/.test(p.pilih + p.hasil), JSON.stringify(p)); n++; }; if (wakil) G.majukan(g, 1e6 + 1e9, 1, catat); else G.majukan(g, 1e6 + 1e9);
     if (wakil) { assert.equal(g.laut, null); assert.equal(g.di, "Makassar"); assert.ok(n >= 1); assert.ok(Math.abs(isiNeraca(g) - jumlahBuku(g) - awal) < 1e-6); } else { assert.ok(g.soal); assert.equal(n, 0); }
   }
   const g = G.permainanBaru(4, "Gresik"); g.kapal = "lancaran"; g.kru = 60; g.uang = 5000; G.beliBekal(g, 900); g.rawan = { di: "makassar", sampai: g.dunia.hari + 50, bubar: false }; G.terimaSayembara(g); G.majukan(g, 1e6); g.wakil = true; assert.ok(G.berangkat(g, "Makassar", "serbu").ok); g.laut!.rencana = [{ pada: 0.5, jenis: "sarang" }]; G.majukan(g, 1e9, 1, putuskan); assert.equal(g.hitung.sarang, 1); assert.equal(g.di, "Makassar");
+});
+
+test("hitung mundur: penasihat baru memutuskan sesudah waktunya habis, bisa ditahan, dan waktu menunggu tidak dihitung berlayar", () => {
+  const siap = () => { const g = G.permainanBaru(5, "Gresik"); g.uang = 3000; G.beliBekal(g, 250); G.majukan(g, 1e6); assert.ok(G.berangkat(g, "Makassar").ok); g.laut!.rencana = [{ pada: 0.1, jenis: "papasan" }]; let t = 1e6; while (!g.soal) G.majukan(g, t += G.HARI_NYATA, 1, putuskan); return { g, t }; };
+  const a = siap(), hari = a.g.dunia.hari; assert.equal(G.sisaTunggu(a.g, a.t), G.TUNGGU_SOAL); G.majukan(a.g, a.t + G.TUNGGU_SOAL - 1, 1, putuskan); assert.ok(a.g.soal); assert.equal(G.sisaTunggu(a.g, a.t + G.TUNGGU_SOAL - 1), 1);
+  G.majukan(a.g, a.t + G.TUNGGU_SOAL, 1, putuskan); assert.equal(a.g.soal, null); assert.equal(a.g.dunia.hari, hari); G.majukan(a.g, a.t + G.TUNGGU_SOAL + G.HARI_NYATA, 1, putuskan); assert.equal(a.g.dunia.hari, hari + 1);
+  const b = siap(); b.g.soal!.tahan = true; G.majukan(b.g, b.t + 1e9, 1, putuskan); assert.ok(b.g.soal); assert.equal(b.g.jam, b.t + 1e9);
+  const c = siap(); G.majukan(c.g, c.t + 1e9, 1, putuskan); assert.equal(c.g.di, "Makassar");
+  const d = siap(); d.g.laut!.lewat = true; d.g.laut!.rencana = [{ pada: 0.5, jenis: "badai" }]; G.jawab(d.g, d.g.soal!.pilihan[0].id); while (d.g.soal) G.jawab(d.g, (d.g.soal as G.Soal).pilihan[0].id); G.majukan(d.g, d.t + 15000, 1, putuskan); if (d.g.soal) assert.equal(G.sisaTunggu(d.g, d.t + 15000), G.TUNGGU_SOAL);
 });
 
 import { pindahKe, saranRute as soalRute } from "../aturan/asisten.js";

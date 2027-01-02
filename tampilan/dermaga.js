@@ -84,11 +84,13 @@ export function buatDermaga(cv, M) {
         riak.position.set(x, air + 0.1, y); const k = (waktu * 0.7 + i * 0.37) % 1; riak.scale.setScalar(s * (0.7 + k * 1.1)); riak.material.opacity = 0.5 * (1 - k); }); });
   }
 
-  /* ---------- kamera: geser untuk memutar ---------- */
-  let W = 0, H = 0, suasana = "", bingkai = "", genap = false, waktu = 0, jalan = 0, sudut = 0, naik = 0, putar = 0, pegang = null, dilaut = null, simpanan = 0;
+  /* ---------- kamera: geser untuk memutar, cubit atau roda tetikus untuk mendekat (di laut saja) ---------- */
+  let W = 0, H = 0, suasana = "", bingkai = "", genap = false, waktu = 0, jalan = 0, sudut = 0, naik = 0, putar = 0, pegang = null, dilaut = null, simpanan = 0, jarak = 1, jarakTuju = 1;
   cv.style.touchAction = "none"; cv.style.cursor = "grab";
-  cv.onpointerdown = (e) => { pegang = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); }; cv.onpointerup = cv.onpointercancel = () => { pegang = null; };
-  cv.onpointermove = (e) => { if (!pegang) return; putar = -(e.clientX - pegang[0]) * 0.006; sudut += putar; naik = Math.max(-0.22, Math.min(0.5, naik + (e.clientY - pegang[1]) * 0.004)); pegang = [e.clientX, e.clientY]; };
+  const jari = new Map(), zum = (k) => { jarakTuju = Math.max(0.55, Math.min(2.2, jarakTuju * k)); }, renggang = () => { const [a, b] = [...jari.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; };
+  cv.onpointerdown = (e) => { pegang = [e.clientX, e.clientY]; jari.set(e.pointerId, pegang); cv.setPointerCapture(e.pointerId); }; cv.onpointerup = cv.onpointercancel = (e) => { jari.delete(e.pointerId); pegang = [...jari.values()][0] ?? null; };
+  cv.onwheel = (e) => { if (!dilaut) return; e.preventDefault(); zum(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * 0.003)); };
+  cv.onpointermove = (e) => { if (!pegang || !jari.has(e.pointerId)) return; if (jari.size > 1) { const a = renggang(); jari.set(e.pointerId, [e.clientX, e.clientY]); if (dilaut) zum(a / renggang()); return; } jari.set(e.pointerId, [e.clientX, e.clientY]); putar = -(e.clientX - pegang[0]) * 0.006; sudut += putar; naik = Math.max(-0.22, Math.min(0.5, naik + (e.clientY - pegang[1]) * 0.004)); pegang = [e.clientX, e.clientY]; };
   const ukur = () => { const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return; W = r.width; H = r.height; mesin.setSize(W, H, false); bingkai = ""; };
   /** Gambar memenuhi seluruh kanvas, tapi bidikannya dipaskan ke jendela [x, y, lebar, tinggi] yang tidak tertutup panel. */
   const bidik = (fov, j) => { const k = [fov, ...j, W, H].join("|"); if (k === bingkai) return false; bingkai = k; cam.fov = fov; cam.setViewOffset(j[2], j[3], -j[0], -j[1], W, H); return true; };
@@ -116,7 +118,7 @@ export function buatDermaga(cv, M) {
       for (const p of pejalan) { p.z += p.v * dt; if (Math.abs(p.z) > 34) p.v = -p.v; p.o.position.z = p.z; p.o.rotation.y = p.v > 0 ? 0 : Math.PI; p.o.position.y = 2.2 + Math.abs(Math.sin(waktu * 9 + p.v * 9)) * 0.07; }
       if (alat.tukang) alat.tukang.rotation.x = Math.sin(waktu * 7) * 0.16;
       // kamera dari sisi laut, sedikit dari haluan, mundur sampai seluruh kapal masuk
-      if (!pegang) { putar *= 1 - Math.min(1, dt * 4); sudut += putar; } const az = (s.laut ? -0.95 : -0.98) + sudut + (suasana === "kapal" ? -0.2 + Math.sin(waktu * 0.35) * 0.55 : Math.sin(waktu * 0.12) * 0.04), pamer = suasana === "kapal", el = (pamer ? 0.11 : 0.215) + naik, lebar = 2 * Math.atan(Math.tan((cam.fov * Math.PI) / 360) * cam.aspect), d = Math.max((l * 0.56) / Math.tan(Math.min(lebar, 0.9) / 2), l * (pamer ? (l < 18 ? 1.62 : 1.32) : cam.aspect > 1.3 ? 1.5 : 1.2)) + (pamer ? 1 : 4);
+      if (!pegang) { putar *= 1 - Math.min(1, dt * 4); sudut += putar; } const az = (s.laut ? -0.95 : -0.98) + sudut + (suasana === "kapal" ? -0.2 + Math.sin(waktu * 0.35) * 0.55 : Math.sin(waktu * 0.12) * 0.04), pamer = suasana === "kapal", el = (pamer ? 0.11 : 0.215) + naik, lebar = 2 * Math.atan(Math.tan((cam.fov * Math.PI) / 360) * cam.aspect), d = (s.laut ? (jarak += (jarakTuju - jarak) * Math.min(1, dt * 9)) : 1) * Math.max((l * 0.56) / Math.tan(Math.min(lebar, 0.9) / 2), l * (pamer ? (l < 18 ? 1.62 : 1.32) : cam.aspect > 1.3 ? 1.5 : 1.2)) + (pamer ? 1 : 4);
       cam.position.set(Math.sin(az) * Math.cos(el) * d, Math.sin(el) * d + 1, z - Math.cos(az) * Math.cos(el) * d); if (suasana === "kota") { const jauh = Math.max(46, 30 / cam.aspect), q = -1.2 + sudut * 0.5 + Math.sin(waktu * 0.1) * 0.05; cam.position.set(tepi + 8 + Math.sin(q) * jauh, 9 + naik * 30 + jauh * 0.12, -Math.cos(q) * jauh); cam.lookAt(tepi + 8, 7, 0); } else cam.lookAt(0, l * (pamer ? (l < 18 ? 0.42 : 0.33) : H > 300 && H < 520 ? 0.07 : 0.17), z);      // layar pendek: kapal naik sedikit supaya lautnya kelihatan
       const dk = suasana === "kota" ? 60 : d; adegan.fog.near = dk * 1.05; adegan.fog.far = dk + 230;      // benda jauh melebur ke warna langit
       sinar.position.set(-40, 62, z - 26); sinar.target.position.set(4, 0, z); const c = sinar.shadow.camera, j = l * 0.9 + 14; if (c.right !== j) { c.left = c.bottom = -j; c.right = c.top = j; c.far = 190; c.updateProjectionMatrix(); }
@@ -126,8 +128,9 @@ export function buatDermaga(cv, M) {
       const dek = suasana === "dek"; peti.visible = dek && s.peti; if (peti.visible) { const x = -t().lebar / 2 - 4.5, pz = z - l * 0.34; peti.position.set(x, M.tinggiAir(x, pz, waktu) + 0.25, pz); peti.rotation.set(Math.sin(waktu) * 0.2, 0.6, Math.sin(waktu * 1.3) * 0.2); }
       gerakRombongan(s.biota, z, l); efek.jalan(dt); mesin.render(adegan, cam);
     },
-    /** Letak gelembung tiap alat di layar, dalam piksel. */
-    titik() { const o = {}; if (!W || !kapal) return o; for (const [n, p] of [...Object.entries(kait), ["peti", peti.visible ? peti.position : null], ...rombongan.map((r, n) => [`b${n}`, r.G.visible ? r.G.position : null])]) { if (!p) continue; v1.copy(p); if (n === "peti") v1.y += 1.6; else if (!kait[n]) v1.y += 0.5; else kapal.G.localToWorld(v1); o[n] = letak(v1); } return o; },
+    zum,
+    /** Letak gelembung tiap alat di layar, dalam piksel. Yang di belakang kamera tidak ikut. */
+    titik() { const o = {}; if (!W || !kapal) return o; for (const [n, p] of [...Object.entries(kait), ["peti", peti.visible ? peti.position : null], ...rombongan.map((r, n) => [`b${n}`, r.G.visible ? r.G.position : null])]) { if (!p) continue; v1.copy(p); if (n === "peti") v1.y += 1.6; else if (!kait[n]) v1.y += 0.5; else kapal.G.localToWorld(v1); const p2 = letak(v1); if (v1.z < 1) o[n] = p2; } return o; },
     /** Letak papan nama di kota dan kabin, dalam piksel. */
     label() { if (!W) return {}; if (ruang.kamera(suasana)) return Object.fromEntries(Object.entries(ruang.titik()).map(([n, p]) => [n, letak(v1.set(...p))])); return kapal ? Object.fromEntries(Object.entries({ ...papan, kapal: [0, kapal.L * 0.3, 0] }).map(([n, p]) => [n, letak(v1.set(...p))])) : {}; },
   };

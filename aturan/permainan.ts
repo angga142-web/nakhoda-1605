@@ -43,7 +43,7 @@ type Palka = Partial<Record<Barang, Isi>>;
 export interface Catatan { hari: number; harga: Record<Barang, number> }
 export type JenisSoal = "perompak" | "patroli" | "pungutan" | "badai" | "karam" | "papasan" | "tenang" | "sakit" | "karang" | "ikan" | "berontak" | "legenda" | "sarang" | "cakrawala" | "barter";
 export interface Pilihan { id: string; label: string; ket?: string; mati?: boolean }
-export interface Soal { jenis: JenisSoal; legenda?: IdLegenda; judul: string; teks: string; musuh?: IdTempur; terpojok?: boolean; tebusan?: number; /** perahu yang masih harus dikalahkan di sarang */ sisa?: number; layar?: Cakrawala; barter?: { barang: Barang; ton: number; harga: number }; pilihan: Pilihan[] }
+export interface Soal { jenis: JenisSoal; legenda?: IdLegenda; judul: string; teks: string; musuh?: IdTempur; terpojok?: boolean; tebusan?: number; /** perahu yang masih harus dikalahkan di sarang */ sisa?: number; /** pemain minta waktu, jadi hitung mundurnya berhenti */ tahan?: boolean; layar?: Cakrawala; barter?: { barang: Barang; ton: number; harga: number }; pilihan: Pilihan[] }
 export interface Pelayaran { dari: Pelabuhan; ke: Pelabuhan; berangkat: number; sisa: number; total: number; tunda: number; rencana: { pada: number; jenis: JenisSoal; /** ancamannya sudah lewat, jadi kapal di cakrawala bukan perompak */ aman?: boolean }[]; /** sarang yang dikitari, untuk menggambar jalurnya */ putar?: IdRawan; /** sudah dibayar token, jadi sisa jalannya tidak menunggu */ lewat?: boolean }
 export interface Permainan {
   versi: 12; lama: LamaMain; sikap: Record<Pihak, Record<string, number>>; jalan: Jalan | null; tamat: Warisan | null; terus: boolean; rng: number; mulai: number; asal: Pelabuhan; dunia: E.Dunia; saingan: Pedagang[]; papan: Papan;
@@ -756,14 +756,19 @@ function tiba(g: Permainan) {
 }
 /* ---------- waktu nyata ---------- */
 /** Satu hari di laut sama dengan sekian milidetik nyata, jadi pelayaran 6 hari sekitar 2 menit. Tetap jalan walau halamannya ditutup. */
-export const HARI_NYATA = 20000, TOKEN_AWAL = 3, TOKEN_TIAP = 5;
-/** Jalankan semua hari yang sudah lewat sampai waktu `kini`. Berhenti di kejadian supaya tidak ada keputusan yang diambil tanpa pemain, kecuali ia menyerahkannya (`g.wakil`) dan `putuskan` dikirim. Mengembalikan jumlah harinya. */
+export const HARI_NYATA = 20000, /** Lama kejadian menunggu jawaban pemain sebelum penasihat yang memutuskan. */ TUNGGU_SOAL = 30000, TOKEN_AWAL = 3, TOKEN_TIAP = 5;
+/** Jalankan semua hari yang sudah lewat sampai waktu `kini`. Di kejadian, `putuskan` langsung dipakai kalau pemain menyerahkannya (`g.wakil`), atau sesudah `TUNGGU_SOAL` kalau ia tidak menjawab. Selama menunggu, `g.jam` adalah awal hitung mundurnya. Tanpa `putuskan`, atau kalau ditahan pemain, kapal berhenti. Mengembalikan jumlah harinya. */
 export function majukan(g: Permainan, kini: number, kemudi = 1, putuskan?: (g: Permainan) => void): number {
-  const boleh = g.wakil ? putuskan : undefined;
   let n = 0; if (!g.jam || g.jam > kini) g.jam = kini;      // simpanan lama, atau jam HP dimundurkan
-  while (g.laut && (g.soal ? boleh : g.laut.lewat || kini - g.jam >= HARI_NYATA)) { if (g.soal) { boleh!(g); continue; } if (!g.laut.lewat) g.jam += HARI_NYATA; hariLaut(g, kemudi); n++; }
-  if (!g.laut || g.soal) g.jam = kini; return n;
+  while (g.laut) {
+    if (g.soal) { if (!putuskan || (!g.wakil && sisaTunggu(g, kini) > 0)) break; if (!g.wakil) g.jam += TUNGGU_SOAL; putuskan(g); continue; }
+    if (g.laut.lewat) g.jam = kini; else if (kini - g.jam >= HARI_NYATA) g.jam += HARI_NYATA; else break;
+    hariLaut(g, kemudi); n++;
+  }
+  if (!g.laut || (g.soal && (!putuskan || g.soal.tahan))) g.jam = kini; return n;
 }
+/** Sisa waktu menjawab kejadian sebelum penasihat yang memutuskan. */
+export const sisaTunggu = (g: Permainan, kini: number) => g.soal?.tahan ? Infinity : Math.max(0, TUNGGU_SOAL - (kini - g.jam));
 /** Perkiraan hari yang tersisa di laut, dengan angin yang akan datang. */
 export function hariSisa(g: Permainan): number {
   const v = g.laut; if (!v) return 0; let n = Math.ceil(v.tunda), s = v.sisa; while (s > 0 && n < 300) s -= 147 * (1 + ketMudi(g).laju) * laju(g) * E.faktorAngin(v.dari, v.ke, g.dunia.hari + ++n); return Math.max(1, n);

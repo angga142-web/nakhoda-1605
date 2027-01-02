@@ -1063,23 +1063,27 @@ function tiba(g) {
   }
   cekTujuan(g);
 }
-const HARI_NYATA = 2e4, TOKEN_AWAL = 3, TOKEN_TIAP = 5;
+const HARI_NYATA = 2e4, TUNGGU_SOAL = 3e4, TOKEN_AWAL = 3, TOKEN_TIAP = 5;
 function majukan(g, kini, kemudi = 1, putuskan) {
-  const boleh = g.wakil ? putuskan : void 0;
   let n = 0;
   if (!g.jam || g.jam > kini) g.jam = kini;
-  while (g.laut && (g.soal ? boleh : g.laut.lewat || kini - g.jam >= HARI_NYATA)) {
+  while (g.laut) {
     if (g.soal) {
-      boleh(g);
+      if (!putuskan || !g.wakil && sisaTunggu(g, kini) > 0) break;
+      if (!g.wakil) g.jam += TUNGGU_SOAL;
+      putuskan(g);
       continue;
     }
-    if (!g.laut.lewat) g.jam += HARI_NYATA;
+    if (g.laut.lewat) g.jam = kini;
+    else if (kini - g.jam >= HARI_NYATA) g.jam += HARI_NYATA;
+    else break;
     hariLaut(g, kemudi);
     n++;
   }
-  if (!g.laut || g.soal) g.jam = kini;
+  if (!g.laut || g.soal && (!putuskan || g.soal.tahan)) g.jam = kini;
   return n;
 }
+const sisaTunggu = (g, kini) => g.soal?.tahan ? Infinity : Math.max(0, TUNGGU_SOAL - (kini - g.jam));
 function hariSisa(g) {
   const v = g.laut;
   if (!v) return 0;
@@ -1645,6 +1649,7 @@ export {
   TOKEN_AWAL,
   TOKEN_TIAP,
   TUJUAN,
+  TUNGGU_SOAL,
   adaPenjualPeta,
   adaPeti,
   adu,
@@ -1750,6 +1755,7 @@ export {
   sikap,
   sisaNyata,
   sisaTahun,
+  sisaTunggu,
   stokDijual,
   sudutAngin,
   taksir,
