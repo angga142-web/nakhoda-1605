@@ -569,6 +569,14 @@ function terima(g, id) {
   g.kontrak.push(k);
   return ya("Kontrak diterima.");
 }
+function tugas(g) {
+  const v = g.laut, mendesak = { siap: 0, telat: 1, mepet: 2, aman: 3 };
+  return g.kontrak.map((k) => {
+    const sisa = Math.ceil(k.batas - g.dunia.hari), lanjut = v ? Math.ceil(v.sisa) : 0, hari = !v ? lama(g, k.ke) : v.ke === k.ke ? lanjut : lanjut + E.lamaBerlayar(v.ke, k.ke, g.dunia.hari + lanjut, laju(g));
+    const ada = k.jenis !== "pesanan" || (g.palka[k.barang]?.ton ?? 0) >= k.ton - 0.05, longgar = sisa - hari;
+    return { k, sisa, hari, ada, keadaan: longgar < 0 ? "telat" : !v && k.ke === g.di && ada ? "siap" : longgar <= (ada ? 4 : 10) ? "mepet" : "aman" };
+  }).sort((a, b) => mendesak[a.keadaan] - mendesak[b.keadaan] || a.sisa - a.hari - (b.sisa - b.hari));
+}
 function serahkanPesanan(g, id) {
   const k = g.kontrak.find((x) => x.id === id);
   if (!k || k.jenis !== "pesanan" || k.ke !== g.di || !k.barang) return tidak("Bukan di sini.");
@@ -1753,6 +1761,7 @@ export {
   terimaSayembara,
   tingkat,
   traktir,
+  tugas,
   tungguDiPelabuhan,
   tutup,
   ubahSikap,

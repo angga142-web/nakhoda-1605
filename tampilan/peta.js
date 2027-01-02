@@ -9,17 +9,17 @@ const GUNUNG = [[105.42, -6.1, 0.6], [107.6, -7, 0.9], [110.4, -7.45, 1.1], [112
 const LABEL = { Banten: [-10, 22, "left"], Gresik: [2, 23, "center"], Banjarmasin: [0, -14, "center"], Makassar: [4, 23, "center"], Banda: [7, -13, "right"], Palembang: [-12, 5, "right"], Aceh: [12, -2, "left"] };
 
 /** Bagian bumi yang bisa dilihat dengan menggeser. */
-const BUMI = { b0: 92, b1: 133, l0: -12, l1: 10 };
+const BUMI = { b0: 92, b1: 133, l0: -12, l1: 13 };
 
-export function buatPeta(cv, saatKetuk) {
+export function buatPeta(cv, tinggiAtas, saatKetuk) {
   const x = cv.getContext("2d"), dasar = document.createElement("canvas"); let W = 0, H = 0, sk = 1, dpr = 1;
   // pusat adalah titik bumi di tengah layar. Selama pemain tidak menggeser, peta menyesuaikan sendiri supaya tujuan atau kapalnya kelihatan.
-  let pusat = null, kunci = "", geser = false, tuju = null, BW = 0, BH = 0, tepi = [];
+  let pusat = null, kunci = "", geser = false, tuju = null, BW = 0, BH = 0, tepi = [], atap = 0;   // atap: tinggi label di atas peta, jangan ada pelabuhan di baliknya
   const PD = (b, l) => [(BW - (BUMI.b1 - BUMI.b0) * sk) / 2 + (b - BUMI.b0) * sk, (BH - (BUMI.l1 - BUMI.l0) * sk) / 2 + (BUMI.l1 - l) * sk];
   const P = (b, l) => [W / 2 + (b - pusat[0]) * sk, H / 2 - (l - pusat[1]) * sk];
   const jepit = (v, a, z, r) => a + r > z - r ? (a + z) / 2 : Math.max(a + r, Math.min(z - r, v)), batasi = ([b, l]) => [jepit(b, BUMI.b0, BUMI.b1, W / 2 / sk), jepit(l, BUMI.l0, BUMI.l1, H / 2 / sk)];
   /** Pusat terdekat dari c yang membuat titik itu tidak mepet tepi atau tertutup label. */
-  const muatkan = ([b, l], [pb, pl]) => { const s = Math.min(75, W / 3) / sk, v = Math.min(62, H / 3) / sk, hb = W / 2 / sk - s, hl = H / 2 / sk - v; return batasi([Math.max(pb - hb, Math.min(pb + hb, b)), Math.max(pl - hl, Math.min(pl + hl, l))]); };
+  const muatkan = ([b, l], [pb, pl]) => { const s = Math.min(75, W / 3) / sk, hb = W / 2 / sk - s, hl = H / 2 / sk, va = Math.min(atap + 22, H * 0.6) / sk, vb = Math.min(40, H / 4) / sk; return batasi([Math.max(pb - hb, Math.min(pb + hb, b)), Math.max(pl - hl + va, Math.min(pl + hl - vb, l))]); };
   const butir = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), u: Math.random() }));
   function ukur() {
     const r = cv.getBoundingClientRect(); if (!r.width || !r.height) return;
@@ -62,7 +62,7 @@ export function buatPeta(cv, saatKetuk) {
     if (!g) { pusat ??= batasi([112.6, -2.2]); return; }
     const k = `${g.di} ${g.laut?.ke} ${ke}`; if (k !== kunci) { kunci = k; geser = false; tuju = null; }
     const kapal = g.laut ? titik(lewat(g, g.laut.dari, g.laut.ke, putar), maju) : ttk(g.di); if (!pusat) pusat = batasi(kapal);
-    const c = tuju ?? (geser ? null : g.laut ? batasi(kapal) : ke ? muatkan(muatkan(pusat, kapal), ttk(ke)) : muatkan(pusat, kapal)); if (!c) return;
+    atap = tinggiAtas(); const c = tuju ?? (geser ? null : g.laut ? batasi(kapal) : ke ? muatkan(muatkan(pusat, kapal), ttk(ke)) : muatkan(pusat, kapal)); if (!c) return;
     const f = tenang ? 1 : Math.min(1, dt * 8); pusat = [pusat[0] + (c[0] - pusat[0]) * f, pusat[1] + (c[1] - pusat[1]) * f];
   }
   /** Satu penunjuk per tepi, menyebut pelabuhan terdekat di arah itu. Diketuk untuk menggeser ke sana. */
@@ -75,7 +75,7 @@ export function buatPeta(cv, saatKetuk) {
     x.font = '800 14px "Alegreya Sans",sans-serif'; x.textAlign = "center"; x.textBaseline = "middle"; tepi = [];
     for (const s in dekat) {
       const { p } = dekat[s], t = { kiri: `‹ ${p}`, kanan: `${p} ›`, atas: `↑ ${p}`, bawah: `↓ ${p}` }[s], w = x.measureText(t).width + 20;
-      const tempat = { kiri: [0.42, 0.56, 0.3].map((f) => [6 + w / 2, H * f]), kanan: [0.42, 0.56, 0.7, 0.3].map((f) => [W - 6 - w / 2, H * f]), atas: [0.5, 0.7, 0.3].map((f) => [W * f, 72]), bawah: [0.5, 0.65, 0.38].map((f) => [W * f, H - 24]) }[s];
+      const tempat = { kiri: [0.22, 0.38, 0.5].map((f) => [6 + w / 2, atap + (H - atap) * f]), kanan: [0.3, 0.5, 0.7, 0.1].map((f) => [W - 6 - w / 2, atap + (H - atap) * f]), atas: [0.5, 0.7, 0.3].map((f) => [W * f, atap + 24]), bawah: [0.5, 0.65, 0.38].map((f) => [W * f, H - 24]) }[s];
       const bebas = ([a, e]) => Object.keys(LETAK).every((q) => { const [i, j] = P(...ttk(q)); return Math.abs(i - a) > w / 2 + 14 || Math.abs(j - e) > 34; }), [a, e] = tempat.find(bebas) ?? tempat[0];
       x.beginPath(); x.roundRect(a - w / 2, e - 15, w, 30, 9); x.fillStyle = "#0a1330d9"; x.fill(); x.lineWidth = 1.5; x.strokeStyle = "#f2a65a"; x.stroke(); x.fillStyle = "#f2faf6"; x.fillText(t, a, e + 0.5); tepi.push({ p, a, e, w });
     }
@@ -115,7 +115,7 @@ export function buatPeta(cv, saatKetuk) {
   cv.onpointercancel = (ev) => { if (ev.isPrimary) jari = null; };
   // Bukan onclick: di layar sentuh, ketukan sesudah menggeser kadang tidak menghasilkan click.
   cv.onpointerup = (ev) => { if (!jari || !ev.isPrimary) return; jari = null; if (seret || !pusat) return; const r = cv.getBoundingClientRect(), a = ev.clientX - r.left, e = ev.clientY - r.top;
-    const c = tepi.find((c) => Math.abs(a - c.a) < Math.max(22, c.w / 2) && Math.abs(e - c.e) < 22); if (c) { geser = true; tuju = batasi(ttk(c.p)); return; }
+    const c = tepi.find((c) => Math.abs(a - c.a) < Math.max(22, c.w / 2) && Math.abs(e - c.e) < 22); if (c) { geser = true; tuju = muatkan(ttk(c.p), ttk(c.p)); return; }
     let t = null, d = 46; for (const p in LETAK) { const [b, l] = P(...ttk(p)), s = Math.hypot(a - b, e - l); if (s < d) { d = s; t = p; } } if (t) saatKetuk(t); };
   const mata = new ResizeObserver(ukur); mata.observe(cv); ukur(); document.fonts?.ready.then(ukur);
   return { gambar, letak: (p) => P(...ttk(p)) };

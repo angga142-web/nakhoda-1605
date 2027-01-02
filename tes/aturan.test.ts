@@ -318,3 +318,10 @@ test("Asih tidak pernah buntu: kalau tidak ada dagangan, dia menyebut tempat pin
     if (x && s[0].aksi!.jenis === "tujuan") { pindah++; assert.equal(s[0].aksi!.ke, x.ke); assert.ok(x.ke !== p && !G.tutup(g, x.ke) && x.untung > 0); assert.ok(soalRute(g, x.ke).teks.startsWith("Setuju")); } }
   assert.ok(pindah > 600, `${pindah} dari 1050`);
 });
+
+test("pengingat kontrak: yang siap dan yang bakal telat paling atas, di laut dihitung dari tujuan, dan tidak mengubah permainan", () => {
+  const g = G.permainanBaru(5, "Gresik"), h = g.dunia.hari, k = (id: number, x: object) => ({ id, jenis: "antar", dari: "Banten", ke: "Aceh", barang: "beras", ton: 2, bayar: 50, batas: h + 300, jaminan: 0, siapa: "X", ...x }) as G.Kontrak;
+  g.kontrak = [k(1, {}), k(2, { ke: "Banda", batas: h + 3 }), k(3, { jenis: "pesanan", ke: "Gresik", barang: "lada", batas: h + 20 }), k(4, { jenis: "pesanan", ke: "Gresik", barang: "garam", batas: h + 20 })]; g.palka.garam = { ton: 2, biaya: 1 };
+  const a = JSON.stringify(g), t = G.tugas(g); assert.equal(JSON.stringify(g), a); assert.deepEqual(t.map((x) => [x.k.id, x.keadaan]), [[4, "siap"], [2, "telat"], [3, "aman"], [1, "aman"]]);
+  G.beliBekal(g, 30); assert.ok(G.berangkat(g, "Banten").ok); const l = G.tugas(g); assert.ok(l.every((x) => x.keadaan !== "siap")); assert.ok(l.find((x) => x.k.id === 1)!.hari > Math.ceil(g.laut!.sisa));
+});

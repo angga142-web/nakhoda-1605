@@ -448,6 +448,16 @@ export function terima(g: Permainan, id: number): Jawab {
   if (k.jenis !== "pesanan" && ruang(g) < k.ton) return tidak("Palka tidak cukup.");
   t.kontrak = t.kontrak.filter((x) => x !== k); g.kontrak.push(k); return ya("Kontrak diterima.");
 }
+/** Kontrak yang dipegang, yang paling mendesak dulu. `hari` adalah lama jalan ke sana dari posisi sekarang. */
+export interface Tugas { k: Kontrak; sisa: number; hari: number; /** barang pesanannya sudah di palka */ ada: boolean; keadaan: "siap" | "telat" | "mepet" | "aman" }
+export function tugas(g: Permainan): Tugas[] {
+  const v = g.laut, mendesak = { siap: 0, telat: 1, mepet: 2, aman: 3 };
+  return g.kontrak.map((k): Tugas => {
+    const sisa = Math.ceil(k.batas - g.dunia.hari), lanjut = v ? Math.ceil(v.sisa) : 0, hari = !v ? lama(g, k.ke) : v.ke === k.ke ? lanjut : lanjut + E.lamaBerlayar(v.ke, k.ke, g.dunia.hari + lanjut, laju(g));
+    const ada = k.jenis !== "pesanan" || (g.palka[k.barang!]?.ton ?? 0) >= k.ton - 0.05, longgar = sisa - hari;
+    return { k, sisa, hari, ada, keadaan: longgar < 0 ? "telat" : !v && k.ke === g.di && ada ? "siap" : longgar <= (ada ? 4 : 10) ? "mepet" : "aman" };
+  }).sort((a, b) => mendesak[a.keadaan] - mendesak[b.keadaan] || (a.sisa - a.hari) - (b.sisa - b.hari));
+}
 export function serahkanPesanan(g: Permainan, id: number): Jawab {
   const k = g.kontrak.find((x) => x.id === id); if (!k || k.jenis !== "pesanan" || k.ke !== g.di || !k.barang) return tidak("Bukan di sini.");
   if ((g.palka[k.barang]?.ton ?? 0) < k.ton - 0.05) return tidak(`Butuh ${fmtTon(k.ton)} ${k.barang}.`);
