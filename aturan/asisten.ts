@@ -3,7 +3,7 @@
  * Ia tidak mengintip harga asli pelabuhan lain, tidak memakai pengacak, dan tidak mengubah permainan.
  */
 import { ALAMI, BARANG, INFO_BARANG, KAPAL_DAGANG, PELABUHAN, type Barang, type Pelabuhan } from "./data.js";
-import { PANGKAT, tahun } from "./ekonomi.js";
+import { lamaBerlayar, PANGKAT, tahun } from "./ekonomi.js";
 import { KAPAL } from "./perang.js";
 import { LEGENDA, type Akibat, type Legenda } from "./legenda.js";
 import { mendesak, saatCakrawala, saatDicegat } from "./panglima.js";
@@ -47,6 +47,19 @@ export function daganganTerbaik(g: G.Permainan): Dagang[] {
   return o.sort((a, b) => b.perHari - a.perHari);
 }
 
+/** Kalau di sini tidak ada yang untung: pelabuhan tempat kita bisa membeli sesuatu yang laku di tempat lain. Stoknya ditaksir dari musim, karena kejadian di sana belum tentu kita tahu. */
+export function pindahKe(g: G.Permainan): { ke: Pelabuhan; lalu: Pelabuhan; barang: Barang; untung: number; hari: number } | null {
+  const buka = PELABUHAN.filter((p) => p !== g.di && !G.tutup(g, p) && g.catatan[p] && G.lama(g, p) <= TERJAUH), biasa = { kapal: g.kapal, dunia: { ...g.dunia, kejadian: [] } }, sehari = G.ongkosHarian(g) + g.kru * G.HARGA_BEKAL;
+  let o: ReturnType<typeof pindahKe> = null;
+  for (const ke of buka) for (const lalu of buka) for (const barang of BARANG) {
+    if (ke === lalu || G.gelapDi(g, ke, barang)) continue;
+    const harga = g.catatan[ke]!.harga[barang] * 1.15, ton = Math.min(G.ruang(g) * 0.8, (g.uang * 0.8) / harga, G.wajarLapak(biasa, ke, barang) * 0.7); if (ton < 0.3) continue;
+    const hari = G.lama(g, ke) + lamaBerlayar(ke, lalu, g.dunia.hari + G.lama(g, ke), G.laju(g)) + 2, untung = taksirJual(g, barang, ton, lalu) - ton * harga - hari * sehari;
+    if (untung > 0 && (!o || untung / hari > o.untung / o.hari)) o = { ke, lalu, barang, untung, hari };
+  }
+  return o;
+}
+
 function diPelabuhan(g: G.Permainan): Saran[] {
   const o: Saran[] = mendesak(g), t = KAPAL_DAGANG[g.kapal];
   if (G.tutup(g, g.di)) return [{ teks: `${g.di} sedang ditutup. Kita pindah pelabuhan dulu.`, alasan: "Selama ditutup tidak ada jual beli di sini.", nada: "waspada" }];
@@ -66,7 +79,11 @@ function diPelabuhan(g: G.Permainan): Saran[] {
   if (d[0]) o.push({ teks: `Bawa ${G.fmtTon(d[0].ton)} ${d[0].barang} ke ${d[0].ke}.`, alasan: `Perkiraan untung bersih ${G.rp(d[0].untung)} perak dalam ${G.lama(g, d[0].ke)} hari. Kabar harganya dari ${kabar(d[0].ke)}, jadi bisa meleset.`, nada: "senang", aksi: { jenis: "beli", barang: d[0].barang, ton: d[0].ton, ke: d[0].ke } });
   const l = d.find((x) => x.ke !== d[0].ke);
   if (l) o.push({ teks: `Pilihan lain: ${G.fmtTon(l.ton)} ${l.barang} ke ${l.ke}.`, alasan: `Kira-kira ${G.rp(l.untung)} perak dalam ${G.lama(g, l.ke)} hari, bahaya ${G.bahaya(g, l.ke)}.`, nada: "biasa", aksi: { jenis: "beli", barang: l.barang, ton: l.ton, ke: l.ke } });
-  if (!d[0] && !o.length) o.push({ teks: "Belum ada dagangan yang pasti untung dari sini.", alasan: "Stok di sini mungkin lagi tipis. Cek kontrak di syahbandar, atau pindah ke pelabuhan yang sedang panen.", nada: "biasa", aksi: { jenis: "tab", tab: "kontrak" } });
+  if (!d[0] && !o.length) {
+    const p = pindahKe(g), titip = (g.tawaran[g.di]?.kontrak ?? []).filter((k) => k.jenis !== "pesanan" && k.ton <= G.ruang(g) && G.lama(g, k.ke) + 2 < k.batas - g.dunia.hari).sort((a, b) => b.bayar / hariPerjalanan(g, b.ke) - a.bayar / hariPerjalanan(g, a.ke))[0];
+    if (p) o.push({ teks: `Di sini sepi. Kita pindah ke ${p.ke}.`, alasan: `Di sana ${p.barang} bisa dibeli buat dijual di ${p.lalu}. Dua perjalanan itu kira-kira untung bersih ${G.rp(p.untung)} perak dalam ${p.hari} hari.`, nada: "biasa", aksi: { jenis: "tujuan", ke: p.ke } });
+    o.push({ teks: titip ? `Ada titipan ke ${titip.ke}, bayarannya ${G.rp(titip.bayar)}.` : "Belum ada dagangan yang pasti untung dari sini.", alasan: titip ? `Ambil di syahbandar, ${G.lama(g, titip.ke)} hari perjalanan. Lumayan daripada palka kosong.` : "Stok di sini mungkin lagi tipis. Cek kontrak di syahbandar, atau menginap di kedai sampai stoknya pulih.", nada: "biasa", aksi: { jenis: "tab", tab: "kontrak" } });
+  }
   if (g.utang > 0 && g.uang > g.utang * 2.5) o.push({ teks: "Uang kita cukup buat melunasi utang.", alasan: `Utang ${G.rp(g.utang)} perak, bunganya ${G.SULIT.bunga * 100}% per bulan.`, nada: "biasa", aksi: { jenis: "tab", tab: "kapal" } });
   return o.slice(0, 4);
 }
@@ -87,6 +104,8 @@ export function saranRute(g: G.Permainan, ke: Pelabuhan): Saran {
   }
   const d = daganganTerbaik(g), a = d.find((y) => y.ke === ke), b = d[0];
   if (a) return { teks: `Isi dulu ${G.fmtTon(a.ton)} ${a.barang}.`, alasan: `Ke ${ke} kira-kira untung bersih ${G.rp(a.untung)} perak ${dalam(ke)}.${b.ke !== ke && b.perHari > a.perHari * 1.25 ? ` Lebih bagus lagi ${b.barang} ke ${b.ke}, ${G.rp(b.untung)} perak ${dalam(b.ke)}.` : ""}`, nada: "biasa", aksi: { jenis: "beli", barang: a.barang, ton: a.ton, ke } };
+  const p = b ? null : pindahKe(g); if (p?.ke === ke) return { teks: `Setuju, kita pindah ke ${ke}.`, alasan: `Di sana ${p.barang} bisa dibeli buat dijual di ${p.lalu}, kira-kira untung bersih ${G.rp(p.untung)} perak dalam ${p.hari} hari.`, nada: "biasa" };
+  if (p) return { teks: `Belum ada dagangan yang untung ke ${ke}.`, alasan: `Lebih baik pindah ke ${p.ke}, di sana ada ${p.barang} buat dijual di ${p.lalu}.`, nada: "waspada", aksi: { jenis: "tujuan", ke: p.ke } };
   return { teks: `Belum ada dagangan yang untung ke ${ke}.`, alasan: b ? `Lebih bagus bawa ${b.barang} ke ${b.ke}, kira-kira ${G.rp(b.untung)} perak ${dalam(b.ke)}.` : "Palka kita kosong. Coba cari kontrak di syahbandar.", nada: "waspada", aksi: b ? { jenis: "beli", barang: b.barang, ton: b.ton, ke: b.ke } : { jenis: "tab", tab: "kontrak" } };
 }
 

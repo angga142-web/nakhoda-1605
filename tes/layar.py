@@ -9,7 +9,7 @@ from playwright.async_api import async_playwright
 
 AKAR = pathlib.Path(__file__).resolve().parent.parent
 GAMBAR = AKAR / "hasil" / "layar"; GAMBAR.mkdir(parents=True, exist_ok=True)
-BUJUR = {"Banten": (106.15, -6.03), "Gresik": (112.65, -7.16), "Banjarmasin": (114.6, -3.3), "Makassar": (119.4, -5.13), "Banda": (129.9, -4.5), "Palembang": (104.76, -2.99), "Aceh": (95.32, 5.57)}
+KOTA = ["Banten", "Gresik", "Banjarmasin", "Makassar", "Banda", "Palembang", "Aceh"]
 
 class Diam(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -42,11 +42,14 @@ async def main():
         foto = lambda n: pg.screenshot(path=str(GAMBAR / f"{n}.png"))
 
         async def pilih(kota):
-            """Buka peta dan ketuk satu pelabuhan. Rumusnya harus sama dengan ukur() di peta.js."""
-            await pg.click('#rute [data-a="atas:peta"]'); await pg.wait_for_timeout(120)
+            """Buka peta, geser sampai pelabuhannya kelihatan seperti pemain, lalu ketuk."""
+            await pg.click('#rute [data-a="atas:peta"]'); await pg.wait_for_timeout(900)
             k = await pg.locator("#peta").bounding_box(); w, h = k["width"], k["height"]
-            sk = min(w / 37.2, h / 15.5); x, y = BUJUR[kota]
-            await pg.mouse.click(k["x"] + w / 2 + (x - 112.6) * sk, k["y"] + h / 2 - (y + 2.2) * sk)
+            for _ in range(12):
+                x, y = await pg.evaluate("k => nakhoda.peta.letak(k)", kota); dx = 40 - x if x < 40 else w - 40 - x if x > w - 40 else 0; dy = 60 - y if y < 60 else h - 30 - y if y > h - 30 else 0
+                if not dx and not dy: break
+                a, b = k["x"] + w / 2, k["y"] + h / 2; await pg.mouse.move(a, b); await pg.mouse.down(); await pg.mouse.move(a + max(-w * .4, min(w * .4, dx)), b + max(-h * .4, min(h * .4, dy)), steps=4); await pg.mouse.up(); await pg.wait_for_timeout(60)
+            await pg.mouse.click(k["x"] + x, k["y"] + y)
 
         async def kejadian(jenis):
             await pg.evaluate("j => { nakhoda.g.laut.rencana = [{ pada: 0, jenis: j }]; }", jenis)
@@ -61,7 +64,7 @@ async def main():
         assert await pg.evaluate("document.getElementById('app').classList.contains('tiga')"), "latar kota belum 3D"
         await pg.click("#jaga"); await pg.wait_for_timeout(300); await foto("02-angga"); assert await pg.locator("#tirai .sosok.jaga").count() == 1, "laporan Angga tidak terbuka"; await pg.click("#tirai [data-a=tutup]")
         await pg.click('#nav [data-a="atas:kabin"]'); await pg.wait_for_timeout(500); await foto("02-kabin"); await pg.click('#nav [data-a="atas:kota"]')
-        for kota in BUJUR:
+        for kota in KOTA:
             if kota == "Gresik": continue
             await pilih(kota); await pg.wait_for_timeout(120); assert kota in await pg.locator("#rute").inner_text(), f"{kota} tidak bisa diketuk di peta"
             if kota == "Aceh": await foto("03-peta-aceh")

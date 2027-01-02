@@ -5,13 +5,13 @@
 <title>Nakhoda 1605</title>
 <meta name="claude:search" content="Game dagang laut di Nusantara abad ke-17. Pemain memilih pelabuhan di peta, membandingkan harga, mengisi palka dengan beras, lada, pala, atau kain, lalu berlayar mengikuti angin muson. Ada kontrak, awak, gudang, perompak, patroli VOC, dan duel kapal 3D. Peta laut berwarna dengan panel gelap, dibuat untuk HP. Trading simulation, mirip High Seas Trader, Patrician, dan Pirates.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@800&family=Alegreya+Sans:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@800&family=Alegreya+Sans:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{--kayu:none;--kertas:none;--jati:#0a1330;--papir:#122146;--papir2:#1d3560;--tinta:#eaf6f4;--redup:#a9c8d6;--api:#e4572e;--emas:#f2a65a;--laut:#0e5f86;--untung:#8fe6a4;--rugi:#ff9f8c;--garis:#4f86ac}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--jati);color:var(--tinta);color-scheme:dark;font:500 16px/1.4 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
-button{font:inherit;font-weight:700;color:var(--tinta);border:1.5px solid var(--garis);background:#1d3560;border-radius:9px;min-height:44px;padding:6px 14px;cursor:pointer;touch-action:manipulation}
+button{font:inherit;font-weight:700;color:var(--tinta);border:1.5px solid var(--garis);background:#1d3560;border-radius:9px;min-height:44px;min-width:44px;padding:6px 14px;cursor:pointer;touch-action:manipulation}
 button:focus-visible,[tabindex]:focus-visible{outline:3px solid #6fd6ff;outline-offset:2px}
 button:active:not(:disabled){transform:translateY(1px)}
 button:disabled{opacity:.45;cursor:default}
@@ -36,7 +36,7 @@ small,.redup{color:var(--redup);font-size:14px}
 #waktu{flex:1;line-height:1.15;font-size:14px;color:#eaf6f4;font-weight:700}#waktu small{display:block;font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #menu{flex:none}
 #wadah{grid-area:peta;position:relative;overflow:hidden;background:#0e5f86}
-#latar,#peta,#laut3d{position:absolute;inset:0;width:100%;height:100%;display:block}#peta{cursor:pointer}
+#latar,#peta,#laut3d{position:absolute;inset:0;width:100%;height:100%;display:block}#peta{cursor:grab;touch-action:none}
 #tuju{position:absolute;left:8px;top:8px;max-width:calc(100% - 100px);pointer-events:none;font-size:14px;line-height:1.25;font-weight:700;color:#f2faf6;background:#0a1330c7;border-radius:8px;padding:5px 10px}
 #ganti{position:absolute;right:8px;top:8px}
 #app:not(.peta) #peta,#app:not(.laut) #laut3d,#app.peta #latar,#app.laut #latar,#app.tiga #latar{visibility:hidden;pointer-events:none}
@@ -135,8 +135,10 @@ input[type=range]{width:100%;height:44px;accent-color:var(--api);margin:0}
 .tombol{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .sikap{display:grid;grid-template-columns:1fr auto;gap:2px 10px}.sikap b.n{font-size:19px}.sikap ul{grid-column:1/-1;list-style:none;margin:6px 0 0;padding:0;font-size:15px}.sikap li{display:flex;justify-content:space-between;gap:10px;color:var(--redup)}
 .tangga{list-style:none;margin:0;padding:0}.tangga li{display:flex;gap:12px;align-items:center;padding:8px 4px;border-bottom:1px solid #4f86ac66;color:var(--redup)}.tangga i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 15px Alegreya,serif;border:2px solid var(--garis)}.tangga .kini{color:var(--tinta);font-weight:800}.tangga .sudah i,.tangga .kini i{background:var(--emas);color:var(--tinta)}
+details{border:1.5px solid var(--garis);border-radius:9px;margin-top:8px}summary{min-height:44px;padding:10px 14px;font-weight:700;cursor:pointer}details p{margin:0;padding:0 14px 12px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
 th,td{padding:9px 3px;text-align:right;border-bottom:1px solid #4f86ac66}th{font-size:13px;line-height:1.1;color:var(--redup);font-weight:700;vertical-align:bottom}
+@media(max-width:599px){table.harga{font-size:14px}table.harga th{font-size:11.5px}table.harga th,table.harga td{padding:9px 1.5px}}
 td:first-child,th:first-child{text-align:left}td.murah{color:var(--untung);font-weight:800}td.mahal{color:var(--rugi);font-weight:800}
 .pilihan{display:grid;gap:8px;margin-top:12px}
 .pilihan button{text-align:left;padding:8px 14px;min-height:56px;font-size:18px;line-height:1.2}
@@ -144,6 +146,7 @@ td:first-child,th:first-child{text-align:left}td.murah{color:var(--untung);font-
 .jejak{height:9px;border-radius:5px;background:linear-gradient(90deg,var(--emas) var(--n),#ffffff30 0);margin-top:4px}
 #kabar{position:fixed;left:50%;top:66px;transform:translateX(-50%);width:min(92vw,420px);display:grid;gap:6px;z-index:12;pointer-events:none}
 #kabar div{background:#2a4a7c;color:var(--tinta);font-weight:700;border:2px solid var(--garis);border-radius:10px;padding:9px 14px;box-shadow:0 4px 16px #0007}
+#muat{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:#0a1330;color:#f2faf6;font-size:20px}
 .tirai{position:fixed;inset:0;background:#060b22a8;display:grid;align-items:end;justify-items:center;z-index:6}
 .tirai>div{width:min(100%,560px);background:var(--papir) var(--kertas) 0 0/320px;padding:20px 18px 22px;max-height:88%;overflow-y:auto;border:3px solid var(--emas);border-bottom:0;border-radius:16px 16px 0 0;box-shadow:0 0 0 5px var(--jati),0 -8px 30px #0008}
 .tirai.depan{background:linear-gradient(#060b2280,#060b2200 45%)}.tirai.depan>div{max-height:74%}
@@ -161,7 +164,7 @@ td:first-child,th:first-child{text-align:left}td.murah{color:var(--untung);font-
   <header id="atas" class="kayu"><b id="uang"></b><span id="waktu"></span><button id="menu">Menu</button></header>
   <canvas id="dek3d" aria-label="Kapal dan pelabuhan. Geser untuk memutar."></canvas>
   <div id="bingkai" aria-hidden="true"><svg class="daun" viewBox="0 0 200 190"><path d="M190 2Q180 -7 169 -6Q179 0 186 6zM190 2Q183 17 176 42Q181 19 186 6zM180 4Q167 -7 155 -8Q167 0 176 8zM180 4Q171 22 163 50Q170 24 176 8zM169 6Q155 -6 141 -9Q155 1 165 10zM169 6Q160 27 150 57Q159 28 165 10zM159 10Q143 -5 128 -10Q144 3 155 14zM159 10Q149 32 138 64Q148 33 155 14zM149 13Q132 -3 115 -8Q133 6 145 17zM149 13Q138 37 126 71Q137 38 145 17zM139 17Q121 1 104 -6Q122 10 135 21zM139 17Q127 42 115 77Q126 42 135 21zM129 22Q111 5 93 -2Q111 14 125 26zM129 22Q117 47 105 82Q116 47 125 26zM118 27Q101 10 83 4Q101 19 114 31zM118 27Q107 52 95 87Q106 52 114 31zM108 33Q91 16 74 10Q91 25 104 37zM108 33Q97 57 85 91Q96 57 104 37zM98 39Q82 24 66 18Q82 32 94 43zM98 39Q87 61 76 94Q86 62 94 43zM88 45Q73 31 58 28Q73 40 84 49zM88 45Q78 66 68 97Q77 67 84 49zM78 52Q65 40 51 39Q64 48 74 56zM78 52Q69 71 60 100Q68 73 74 56zM67 60Q56 50 45 50Q56 57 63 64zM67 60Q60 76 53 102Q59 78 63 64zM57 68Q49 60 40 63Q47 67 53 72zM57 68Q51 81 46 104Q50 84 53 72zM47 76Q41 71 35 77Q39 78 43 80zM47 76Q43 86 39 106Q41 89 43 80zM37 85Q33 83 29 91Q31 89 33 89zM37 85Q34 92 32 108Q32 96 33 89zM200 0Q113 20 27 94Q113 26 200 6zM192 6Q178 2 164 9Q178 9 188 10zM192 6Q192 23 191 49Q189 25 188 10zM184 12Q167 8 150 13Q167 14 180 16zM184 12Q183 32 183 62Q181 33 180 16zM176 18Q156 13 137 18Q157 20 172 22zM176 18Q175 41 175 74Q172 42 172 22zM168 26Q146 20 125 24Q148 26 164 30zM168 26Q167 50 167 85Q164 51 164 30zM160 33Q137 27 114 30Q138 33 156 37zM160 33Q159 60 158 96Q156 60 156 37zM152 41Q128 34 104 37Q130 41 148 45zM152 41Q151 69 150 106Q148 69 148 45zM144 50Q119 43 95 46Q121 50 140 54zM144 50Q143 78 142 116Q140 78 140 54zM136 59Q111 52 87 55Q113 59 132 63zM136 59Q135 87 134 124Q132 87 132 63zM128 68Q104 62 81 65Q106 68 124 72zM128 68Q127 95 126 132Q124 95 124 72zM120 78Q98 72 75 76Q99 79 116 82zM120 78Q119 104 118 140Q116 104 116 82zM111 89Q91 84 71 88Q92 90 107 93zM111 89Q111 113 110 146Q108 113 107 93zM103 100Q86 95 68 101Q86 102 99 104zM103 100Q103 121 102 152Q100 122 99 104zM95 111Q80 108 65 114Q80 114 91 115zM95 111Q95 130 95 158Q92 131 91 115zM87 123Q75 121 64 129Q75 127 83 127zM87 123Q87 138 87 163Q84 141 83 127zM79 136Q71 135 62 144Q69 140 75 140zM79 136Q79 147 79 168Q76 150 75 140zM71 149Q66 149 61 159Q64 154 67 153zM71 149Q71 156 71 174Q68 160 67 153zM200 0Q132 54 63 162Q132 60 200 6zM197 7Q182 12 168 27Q182 17 193 11zM197 7Q204 22 212 47Q200 24 193 11zM194 15Q176 21 159 36Q177 25 190 19zM194 15Q203 32 212 60Q198 34 190 19zM191 23Q170 29 150 45Q171 33 187 27zM191 23Q201 43 212 73Q196 44 187 27zM188 32Q165 38 143 55Q167 42 184 36zM188 32Q199 54 211 85Q194 55 184 36zM184 41Q160 48 136 65Q162 52 180 45zM184 41Q197 64 209 97Q191 65 180 45zM181 51Q156 58 131 75Q158 62 177 55zM181 51Q194 75 207 109Q189 75 177 55zM178 61Q153 68 127 85Q155 72 174 65zM178 61Q191 85 205 120Q186 86 174 65zM175 71Q150 79 125 96Q152 83 171 75zM175 71Q188 96 201 130Q183 96 171 75zM172 82Q148 89 123 107Q149 93 168 86zM172 82Q185 106 197 140Q179 107 168 86zM169 94Q146 101 123 118Q147 105 165 98zM169 94Q181 116 193 149Q175 117 165 98zM166 106Q145 112 124 129Q146 117 162 110zM166 106Q177 127 188 157Q172 128 162 110zM163 119Q144 125 125 140Q145 129 159 123zM163 119Q172 137 182 165Q167 139 159 123zM160 132Q144 137 128 152Q144 141 156 136zM160 132Q168 148 176 173Q163 150 156 136zM156 145Q144 150 132 164Q143 154 152 149zM156 145Q163 158 169 181Q159 161 152 149zM153 159Q144 163 135 177Q143 168 149 163zM153 159Q158 169 163 189Q154 173 149 163zM150 174Q145 177 140 190Q143 182 146 178zM150 174Q153 180 156 197Q149 184 146 178zM200 0Q174 67 147 189Q174 73 200 6z"/></svg><svg class="semak" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 60V46L0 50L9 7L6 50L9 50L18 1L15 50L19 50L21 26L25 50L29 50L42 14L35 50L35 50L32 19L41 50L43 50L34 19L49 50L50 50L63 26L56 50L59 50L69 30L65 50L65 50L59 24L71 50L71 50L67 21L77 50L78 50L90 22L84 50L85 50L89 24L91 50L94 50L108 35L100 50L103 50L115 29L109 50L110 50L105 36L116 50L116 50L114 40L122 50L125 50L132 42L131 50L132 50L143 41L138 50L140 50L143 42L146 50L149 50L163 44L155 50L155 50L166 42L161 50L161 50L161 43L167 50L169 50L161 47L175 50L175 50L171 46L181 50L184 50L198 47L190 50L191 50L195 48L197 50L200 50L209 49L206 50L209 50L201 48L215 50L219 50L218 48L225 50L228 50L227 45L234 50L238 50L236 44L244 50L245 50L238 45L251 50L251 50L266 42L257 50L257 50L272 44L263 50L265 50L262 41L271 50L273 50L275 36L279 50L281 50L294 41L287 50L287 50L298 36L293 50L293 50L307 32L299 50L302 50L296 30L308 50L310 50L321 35L316 50L317 50L332 30L323 50L327 50L329 21L333 50L335 50L337 22L341 50L342 50L337 26L348 50L349 50L363 14L355 50L358 50L357 20L364 50L364 50L374 23L370 50L374 50L384 19L380 50L383 50L390 10L389 50L392 50L400 15L398 50L399 50L408 11L405 50L400 60z"/></svg></div>
-  <div id="wadah"><canvas id="latar" aria-hidden="true"></canvas><canvas id="peta" aria-label="Peta laut Nusantara. Ketuk pelabuhan untuk memilih tujuan."></canvas><canvas id="laut3d" aria-label="Laut dari belakang roda kemudi"></canvas>
+  <div id="wadah"><canvas id="latar" aria-hidden="true"></canvas><canvas id="peta" aria-label="Peta laut Nusantara. Geser untuk melihat bagian lain, ketuk pelabuhan untuk memilih tujuan."></canvas><canvas id="laut3d" aria-label="Laut dari belakang roda kemudi"></canvas>
     <div id="adegan" hidden></div><div id="papan"></div><div id="geladak"></div><div id="ruangan"></div><div id="kompas"><i></i></div><div id="angka"></div><div id="tuju"></div><button id="ganti" data-a="ganti"></button><button id="harta" data-a="petaHarta" hidden>Peta harta</button><div id="asih"></div><button id="jaga" data-a="angga"></button></div>
   <div id="kemudi"><div id="roda" role="slider" tabindex="0" aria-label="Roda kemudi. Geser kiri atau kanan supaya jarum tetap di tengah." aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"></div></div>
   <section id="rute" class="kayu"></section>
@@ -171,6 +174,13 @@ td:first-child,th:first-child{text-align:left}td.murah{color:var(--untung);font-
 <div id="kabar" aria-live="polite"></div>
 <div id="judul" hidden><h1>Nakhoda 1605</h1><p>Beli murah, jual mahal, pulang sebelum angin berbalik</p></div>
 <div id="tirai" class="tirai" hidden><div></div></div>
-<script type="module" src="./utama.js"></script>
+<div id="muat" role="status">Memuat permainan…</div>
+<script>
+// Satu file yang gagal diunduh membuat modulnya tidak jalan sama sekali. Coba ulang dua kali, lalu beri tahu pemain. Font dimuat terpisah supaya tidak menahan permainan.
+function gagalMuat() { var n = 2; try { n = +sessionStorage.getItem("muat") || 0; sessionStorage.setItem("muat", n + 1); } catch (e) {} if (n < 2) return setTimeout(function () { location.reload(); }, 1200);
+  try { sessionStorage.removeItem("muat"); } catch (e) {} document.getElementById("muat").innerHTML = 'Permainan gagal dimuat. Cek sinyal lo.<button onclick="location.reload()">Coba lagi</button>'; }
+addEventListener("error", function (e) { if (e.message && document.getElementById("muat")) gagalMuat(); });
+</script>
+<script type="module" src="./utama.js" onerror="gagalMuat()"></script>
 </body>
 </html>

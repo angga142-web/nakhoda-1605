@@ -311,3 +311,10 @@ test("wakil: kapal tidak berhenti di kejadian, semua jenis bisa diputuskan, dan 
   }
   const g = G.permainanBaru(4, "Gresik"); g.kapal = "lancaran"; g.kru = 60; g.uang = 5000; G.beliBekal(g, 900); g.rawan = { di: "makassar", sampai: g.dunia.hari + 50, bubar: false }; G.terimaSayembara(g); G.majukan(g, 1e6); g.wakil = true; assert.ok(G.berangkat(g, "Makassar", "serbu").ok); g.laut!.rencana = [{ pada: 0.5, jenis: "sarang" }]; G.majukan(g, 1e9, 1, putuskan); assert.equal(g.hitung.sarang, 1); assert.equal(g.di, "Makassar");
 });
+
+import { pindahKe, saranRute as soalRute } from "../aturan/asisten.js";
+test("Asih tidak pernah buntu: kalau tidak ada dagangan, dia menyebut tempat pindah yang bisa dituju dan tidak membantahnya di peta", () => {
+  let pindah = 0; for (let i = 1; i <= 150; i++) for (const p of G.PELABUHAN) { const g = G.permainanBaru(i, p); for (const b of G.BARANG) g.lapak[p][b] = 0; const a = JSON.stringify(g), s = saran(g), x = pindahKe(g); assert.equal(JSON.stringify(g), a); assert.ok(s[0].aksi);
+    if (x && s[0].aksi!.jenis === "tujuan") { pindah++; assert.equal(s[0].aksi!.ke, x.ke); assert.ok(x.ke !== p && !G.tutup(g, x.ke) && x.untung > 0); assert.ok(soalRute(g, x.ke).teks.startsWith("Setuju")); } }
+  assert.ok(pindah > 600, `${pindah} dari 1050`);
+});
